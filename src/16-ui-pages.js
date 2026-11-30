@@ -430,8 +430,8 @@ function migrateLoaded(){
   let added=false;
   try{if(!S.prv){S.prv=1;if(pruneSquads())added=true}}catch(e){console.warn(e)}
   try{if(renamePlayersOnce()){added=true;setTimeout(()=>toast('Neu: Spieler mit vielfältigeren Namen und Nationalitäten'),900)}}catch(e){console.warn(e)}
-  if(restorePresets())added=true;
-  for(const p of PRESETS){
+  if(!S.only&&restorePresets())added=true;
+  for(const p of (S.only?[]:PRESETS)){
     const lg=S.leagues.find(l=>l.name===p.name); if(!lg) continue;
     const have=new Set(Object.values(S.teams).map(t=>t.name));
     const miss=p.teams.map(n=>n.split('|')).filter(([n])=>!have.has(n));
@@ -445,7 +445,7 @@ function migrateLoaded(){
     const removed=dedupeLeagues();
     if(removed){startSeason();added=true;setTimeout(()=>toast(`${removed} doppelte Vereine entfernt – die laufende Saison startet neu`),400)}
   }
-  if(!S.pool){addForeign();if(S.cups.every(c=>c.played===0)) buildCups();buildEuro();added=true}
+  if(!S.pool&&!S.only){addForeign();if(S.cups.every(c=>c.played===0)) buildCups();buildEuro();added=true}
   if(added){
     if(S.cups.every(c=>c.played===0)) buildCups();
     else{const keep=S.cups.filter(c=>c.played>0||c.type==='dfb');buildCups();S.cups=S.cups.map(c=>keep.find(k=>k.id===c.id)||c)}

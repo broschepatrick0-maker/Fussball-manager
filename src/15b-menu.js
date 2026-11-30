@@ -60,7 +60,7 @@ async function menuAct(k,v){const nw=MENU.nw;
 function readMenuInputs(){const a=document.getElementById('mName'),b=document.getElementById('mQ'),c=document.getElementById('fName'),d=document.getElementById('fCity');if(a)MENU.nw.name=a.value;if(b)MENU.nw.q=b.value;if(c)MENU.nw.fname=c.value;if(d)MENU.nw.fcity=d.value}
 // ---------- Verein gründen ----------
 // unterste Ligen eines Verbands: Ligen ab Stufe 8, in die keine andere Liga aufsteigt
-function bottomLeagues(vb){const ups=new Set(PRESETS.map(p=>p.up).filter(Boolean));return PRESETS.filter(p=>p.vb===vb&&p.level>=8&&!ups.has(p.name)).sort((a,b)=>(a.kreis||'').localeCompare(b.kreis||'','de')||a.name.localeCompare(b.name,'de'))}
+function bottomLeagues(vb){const ups=new Set(PRESETS.map(p=>p.up).filter(Boolean));return PRESETS.filter(p=>ONLY_LEAGUES.includes(p.name)&&p.vb===vb&&p.level>=8&&!ups.has(p.name)).sort((a,b)=>(a.kreis||'').localeCompare(b.kreis||'','de')||a.name.localeCompare(b.name,'de'))}
 function foundVbs(){return Object.keys(VB).filter(k=>bottomLeagues(k).length).sort((a,b)=>VB[a].localeCompare(VB[b],'de'))}
 function foundHTML(back){const nw=MENU.nw,vbs=foundVbs();if(!nw.fvb||!vbs.includes(nw.fvb))nw.fvb=vbs.includes('BY')?'BY':vbs[0];
   const lgs=bottomLeagues(nw.fvb);if(!nw.flg||!lgs.some(p=>p.name===nw.flg))nw.flg=lgs[0]&&lgs[0].name;const sel=lgs.find(p=>p.name===nw.flg);

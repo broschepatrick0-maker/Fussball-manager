@@ -17,12 +17,14 @@ function relResolve(p){const m=p.m2;let [ga,gb]=relAgg(p);
   p.w=m.pen?(m.pen[0]>m.pen[1]?p.b:p.a):(ga>gb?p.a:p.b)}
 function relTxt(p){const [ga,gb]=relAgg(p),m=p.m2;return `${T(p.a).name} – ${T(p.b).name} ${p.m1.hg}:${p.m1.ag}, ${m.ag}:${m.hg}${m.et?' n.V.':''} (${ga}:${gb}${m.pen?`, ${m.pen[1]}:${m.pen[0]} i.E.`:''})`}
 // Auf- und Abstiegsentscheidungen (ohne sie anzuwenden) – wird auch vorab genutzt, um die Relegationspaarungen zu planen
+const rlsOk=()=>['rln','rlno','rlw','rlsw','rlby'].every(id=>L(id));
 function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
   // Relegation
   S.leagues.forEach(l=>{if(!l.tgt&&!l.foreign)l.tgt=l.teams.length});
   const move={}; // id -> ziel-liga-id
   const DL=deLevels(); const lvF=id=>move[id]?L(move[id]).level:DL.lv[id];
   const okAt=(id,lv)=>lv>=resMinLevel(T(id).name,DL.byName,lvF);
+  if(bl&&b2&&l3&&rlsOk()){
   const r1=twoLeg(b2[2],bl[15]); log.push('Relegation BL: '+r1.txt);
   [bl[16],bl[17]].forEach(id=>move[id]='bl2'); [b2[0],b2[1]].forEach(id=>move[id]='bl');
   if(r1.w===b2[2]){move[b2[2]]='bl';move[bl[15]]='bl2'}
@@ -40,6 +42,7 @@ function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
     return{id:c.id,ppg:c.p/Math.max(1,c.sp),lg:id}}).filter(Boolean).sort((a,b)=>b.ppg-a.ppg);
   ch.slice(0,3).forEach(c=>{move[c.id]='l3';log.push(`Aufstieg in die 3. Liga: ${T(c.id).name}`)});
   if(ch[4]){const r3=twoLeg(ch[4].id,ch[3].id); move[r3.w]='l3'; log.push('Aufstiegsspiele 3. Liga: '+r3.txt)} else if(ch[3]) move[ch[3].id]='l3';
+  }
   // Oberliga-Meister in die Regionalliga
   const ob=S.leagues.filter(l=>l.level===5);
   const nordRunde=[];
@@ -96,7 +99,7 @@ function newSeason(){
   const insolvent=seasonFinances(st,log);
   for(const c of S.cups) if(c.type!=='kp'||true) {}
   const dfb=S.cups.find(c=>c.type==='dfb'); if(dfb) log.push(`DFB-Pokalsieger: ${T(dfb.winner).name}`);
-  const move=decideMoves(st,log);const homes=homeLeagues;const DL=deLevels(),lvF=id=>move[id]?L(move[id]).level:DL.lv[id],okAt=(id,lv)=>lv>=resMinLevel(T(id).name,DL.byName,lvF);const rls=['rln','rlno','rlw','rlsw','rlby'];
+  const move=decideMoves(st,log);const homes=homeLeagues;const DL=deLevels(),lvF=id=>move[id]?L(move[id]).level:DL.lv[id],okAt=(id,lv)=>lv>=resMinLevel(T(id).name,DL.byName,lvF);const rls=['rln','rlno','rlw','rlsw','rlby'].filter(id=>L(id));
   S.relLast=S.rel&&S.rel.season===S.season?S.rel:null;S.rel=null;
   // Bewegungen anwenden
   const lvOld={};S.leagues.forEach(l=>l.teams.forEach(id=>lvOld[id]=l.level));

@@ -71,8 +71,8 @@ function buildCups(){
   }
   // DFB-Pokal: 36 Profis + 4 aus der 3. Liga + 24 Amateure
   const pros=teamsOf(l=>l.level<=2&&!l.foreign);
-  const l3=table(L('l3')).map(r=>r.id);
-  const l3ids=(S.lastL3||L('l3').teams).filter(id=>!isRes(T(id).name)&&L('l3').teams.includes(id)).slice(0,4);
+  const L3=L('l3');
+  const l3ids=L3?(S.lastL3||L3.teams).filter(id=>!isRes(T(id).name)&&L3.teams.includes(id)).slice(0,4):[];
   const used=new Set([...pros,...l3ids]);
   const am=[];
   const pool=teamsOf(l=>l.level>=3).filter(id=>!isRes(T(id).name)&&!used.has(id));

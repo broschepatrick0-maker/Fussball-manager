@@ -14,6 +14,7 @@ function sancWeek(){if(S.done)return;const wk=1/44,R=Math.random;
     for(const id of l.teams){const t=T(id);if(!t)continue;
       for(const [k,d] of Object.entries(SANC)){if(lv<d.lv[0]||lv>d.lv[1])continue;let p=d.p;
         if(l.foreign&&k!=='fans')continue;
+        if(l.live&&l.played<=l.live.md&&k!=='fans')continue; // echter Stand: keine erfundenen Punktabzüge
         if(k==='lizenz'){const z=t.fz;if(!z)continue;const h=z.h&&z.h[0];const rev=h?h[1]:1e6;if(!((z.c<0&&z.d>rev*.3)||z.d>rev*1.1))continue;p=.35}
         if(k==='fans'&&lv<=3)p*=1.6;
         if(R()<p*wk)sanction(id,l,k)}}}}

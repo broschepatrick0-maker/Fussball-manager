@@ -46,12 +46,14 @@ function L(id){return S.leagues.find(l=>l.id===id)}
 
 function fresh(pre){
   S={nmv:2,season:2026,round:0,next:0,teams:{},leagues:[],cups:[],log:[],pokalWinners:{},done:false};
-  for(const p of PRO){
+  // Nur die Ligen aus deiner Excel-Tabelle (alle anderen wurden gelöscht)
+  S.only=ONLY_LEAGUES.slice();
+  for(const p of PRO.filter(p=>ONLY_LEAGUES.includes(p.id))){
     const ids=p.teams.split(';').map(s=>{const [n,v,r]=s.split('|');return addTeam(n,v,+r)});
     S.leagues.push({id:p.id,name:p.name,level:p.level,vb:null,kreis:null,teams:ids,size:ids.length,real:true});
   }
-  PRESETS.forEach(p=>addAmateurLeague(p.name,p.vb,p.level,p.kreis,p.teams,true));
-  addForeign();
+  PRESETS.filter(p=>ONLY_LEAGUES.includes(p.name)).forEach(p=>addAmateurLeague(p.name,p.vb,p.level,p.kreis,p.teams,true));
+  if(ONLY_LEAGUES.includes('ausland'))addForeign();else S.pool=[];
   if(pre)pre();
   startSeason();
   try{ensureRealOwners()}catch(e){}

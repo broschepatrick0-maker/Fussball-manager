@@ -10,6 +10,7 @@ function euroDefaultQual(){ // 1. Saison: Reihenfolge nach Stärke
 }
 function buildEuro(){
   if(!S.pool) return;
+  if(!S.pool.length){S.euro=[];return} // Ausland gelöscht: keine Europapokale
   const q=S.euroQual||euroDefaultQual(),used=new Set();
   const pool=[...S.pool].sort((a,b)=>(T(b).r+Math.random()*6)-(T(a).r+Math.random()*6));
   S.euro=EURO.map(def=>{

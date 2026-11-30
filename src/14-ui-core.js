@@ -2,7 +2,12 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
-function zone(lg,i,n){
+function zone(lg,i,n){const z=zone0(lg,i,n);if(!z||lg.foreign)return z;
+  if(['cl','el','ecl'].includes(z)&&!(S.pool&&S.pool.length))return '';
+  if(['rel','down'].includes(z)&&!S.leagues.some(l=>!l.foreign&&l.level===lg.level+1))return '';
+  if(z==='up'&&!S.leagues.some(l=>!l.foreign&&l.level===lg.level-1))return '';
+  return z}
+function zone0(lg,i,n){
   const L1=lg.level;
   if(lg.foreign) return i<4?'cl':i<6?'el':i<8?'ecl':'';
   if(L1===1) return i<4?'cl':i<6?'el':i<8?'ecl':i===15?'rel':i>=16?'down':'';
@@ -15,7 +20,10 @@ function legend(lg){
   const eu=[['cl','Champions League'],['el','Europa League'],['ecl','Conference League']];
   if(lg.foreign) return `<div class="legend">${eu.map(([k,t])=>`<span><i style="background:var(--${k})"></i>${t}</span>`).join('')}<span>Ohne Auf- und Abstieg</span></div>`;
   const z={1:[...eu,['rel','Relegation'],['down','Abstieg']],2:[['up','Aufstieg'],['rel','Relegation'],['down','Abstieg']],3:[['up','Aufstieg'],['rel','Relegation'],['down','Abstieg']],4:[['up','Meister (Aufstieg/Aufstiegsspiele)'],['down','Abstiegszone']]}[lg.level]||[['up','Aufstieg'],['down','Abstieg']];
-  return `<div class="legend">${z.map(([k,t])=>`<span><i style="background:var(--${k})"></i>${t}</span>`).join('')}</div>`;
+  const ok={cl:S.pool&&S.pool.length,el:S.pool&&S.pool.length,ecl:S.pool&&S.pool.length,rel:S.leagues.some(l=>!l.foreign&&l.level===lg.level+1),down:S.leagues.some(l=>!l.foreign&&l.level===lg.level+1),up:S.leagues.some(l=>!l.foreign&&l.level===lg.level-1)};
+  const zz=z.filter(([k])=>!(k in ok)||!!ok[k]);
+  if(!zz.length)return `<div class="legend"><span>Ohne Auf- und Abstieg – weitere Ligen kommen über deine Excel-Tabelle</span></div>`;
+  return `<div class="legend">${zz.map(([k,t])=>`<span><i style="background:var(--${k})"></i>${t}</span>`).join('')}</div>`;
 }
 function navBtn(on,label,count,act,lv){return `<button class="nav-i${on?' on':''}" data-act="${act}"><span>${lv?`<span class="lv">${lv}</span>`:''}${esc(label)}</span>${count!=null?`<em>${count}</em>`:''}</button>`}
 const AREAS=[['home','Übersicht','Start'],['news','News & Prognosen','News'],['fav','Mein Verein','Verein'],['de','Deutschland','Ligen'],['eu','Europa','Europa'],['cups','Pokale','Pokale'],['tr','Transfers & Finanzen','Markt'],['hist','Historie','Historie']];
