@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning')errs.push(m.text())});
+await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(1000);
+const r=await p.evaluate(()=>{const lg=L('bl');const R=lg.rounds;let ok=true;const pairs={};
+ R.forEach(rd=>{const s=new Set();rd.forEach(m=>{s.add(m.h);s.add(m.a);const k=m.h+'>'+m.a;pairs[k]=(pairs[k]||0)+1});if(s.size!==18||rd.length!==9)ok=false});
+ const dup=Object.values(pairs).some(c=>c>1),cnt=Object.keys(pairs).length;
+ const homes={};R.forEach(rd=>rd.forEach(m=>homes[m.h]=(homes[m.h]||0)+1));
+ let g=0;while(lg.played<11&&g++<300)simDay();
+ const tb=table(lg).map(r=>T(r.id).name+' '+r.p+' '+(r.gf??r.tf??'')+':'+(r.ga??''));
+ const d11=fmtDay(lg.dates[10],{y:1}),d12=fmtDay(lg.dates[11],{y:1});
+ g=0;while(!S.done&&g++<420)simDay();
+ return {ok,dup,cnt,homes:[Math.min(...Object.values(homes)),Math.max(...Object.values(homes))],tb:tb.slice(0,5).concat(tb.slice(-3)),d11,d12,live:lg.live,final:table(lg).slice(0,3).map(r=>T(r.id).name+' '+r.p)}});
+console.log(JSON.stringify(r,null,1));console.log(errs);await b.close()})();
