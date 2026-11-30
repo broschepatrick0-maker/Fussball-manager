@@ -24,6 +24,12 @@ function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
   const move={}; // id -> ziel-liga-id
   const DL=deLevels(); const lvF=id=>move[id]?L(move[id]).level:DL.lv[id];
   const okAt=(id,lv)=>lv>=resMinLevel(T(id).name,DL.byName,lvF);
+  // nur 1. und 2. Liga im Spiel (Excel-Modus): Auf-/Abstieg und Relegation zwischen beiden, die 2. Liga hat nach unten keinen Abstieg
+  if(bl&&b2&&!(l3&&rlsOk())){
+  const r1=twoLeg(b2[2],bl[15]); log.push('Relegation BL: '+r1.txt);
+  [bl[16],bl[17]].forEach(id=>move[id]='bl2'); [b2[0],b2[1]].forEach(id=>move[id]='bl');
+  if(r1.w===b2[2]){move[b2[2]]='bl';move[bl[15]]='bl2'}
+  }
   if(bl&&b2&&l3&&rlsOk()){
   const r1=twoLeg(b2[2],bl[15]); log.push('Relegation BL: '+r1.txt);
   [bl[16],bl[17]].forEach(id=>move[id]='bl2'); [b2[0],b2[1]].forEach(id=>move[id]='bl');
