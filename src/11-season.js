@@ -42,7 +42,18 @@ function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
   if(ch[4]){const r3=twoLeg(ch[4].id,ch[3].id); move[r3.w]='l3'; log.push('Aufstiegsspiele 3. Liga: '+r3.txt)} else if(ch[3]) move[ch[3].id]='l3';
   // Oberliga-Meister in die Regionalliga
   const ob=S.leagues.filter(l=>l.level===5);
-  ob.forEach(l=>{const c=st[l.id].find(id=>!move[id]&&okAt(id,4));if(!c)return;if(c!==st[l.id][0])log.push(`${l.name}: ${T(st[l.id][0]).name} darf als Zweitvertretung nicht aufsteigen`);move[c]=REGION[l.vb]||'rlw';log.push(`Aufstieg in die ${L(move[c]).name}: ${T(c).name}`)});
+  const nordRunde=[];
+  ob.forEach(l=>{const c=st[l.id].find(id=>!move[id]&&okAt(id,4));if(!c)return;if(c!==st[l.id][0])log.push(`${l.name}: ${T(st[l.id][0]).name} darf als Zweitvertretung nicht aufsteigen`);
+    // Regionalliga Nord: Meister aus Hamburg, Schleswig-Holstein und Bremen spielen eine Aufstiegsrunde
+    if(['HH','SH','HB'].includes(l.vb)&&(REGION[l.vb]==='rln')){nordRunde.push(c);return}
+    move[c]=REGION[l.vb]||'rlw';log.push(`Aufstieg in die ${L(move[c]).name}: ${T(c).name}`)});
+  if(nordRunde.length===1){move[nordRunde[0]]='rln';log.push(`Aufstieg in die Regionalliga Nord: ${T(nordRunde[0]).name}`)}
+  else if(nordRunde.length>1){const pts={},gd={};nordRunde.forEach(id=>{pts[id]=0;gd[id]=0});const res=[];
+    for(let i=0;i<nordRunde.length;i++)for(let j=i+1;j<nordRunde.length;j++){const a=nordRunde[i],b=nordRunde[j];const [x,y]=play(a,b,true);res.push(`${T(a).name} – ${T(b).name} ${x}:${y}`);
+      gd[a]+=x-y;gd[b]+=y-x;if(x>y)pts[a]+=3;else if(y>x)pts[b]+=3;else{pts[a]++;pts[b]++}}
+    const ord=nordRunde.slice().sort((a,b)=>pts[b]-pts[a]||gd[b]-gd[a]||Math.random()-.5),n=nordRunde.length>=3?2:1;
+    log.push(`Aufstiegsrunde Regionalliga Nord: ${res.join(', ')}`);
+    ord.forEach((id,i)=>{if(i<n){move[id]='rln';log.push(`Aufstieg in die Regionalliga Nord: ${T(id).name} (Aufstiegsrunde, ${pts[id]} Punkte)`)}else log.push(`Aufstiegsrunde Regionalliga Nord: ${T(id).name} scheitert (${pts[id]} Punkte)`)})}
   // Amateurligen: Meister tauscht mit Letztem der nächsthöheren Liga im Verband
   const ams=S.leagues.filter(l=>l.level>=6).sort((a,b)=>a.level-b.level);
   const downIdx={},relGrp={};
@@ -118,6 +129,9 @@ function newSeason(){
       const vl=S.leagues.filter(l=>l.level===6&&!l.foreign&&(l.vbs||[l.vb]).includes(T(victim).vb)),hl=homeLeagues(victim);
       const dest=vl.find(l=>hl.includes(l.name))||vl.sort((a,b)=>a.teams.length-b.teams.length)[0];
       ol.teams=ol.teams.filter(x=>x!==victim);dest.teams.push(victim);order.splice(order.indexOf(victim),1);log.push(`Abstieg aus der ${ol.name}: ${T(victim).name} → ${dest.name}`)}
+    // ohne Verbandsliga im Spiel: höchstens 2 Teams über Sollgröße, die übrigen Schlusslichter steigen in die (nicht gespielte) Landesliga ab
+    g=0;while(ol.teams.length>ol.size+2&&g++<8){const victim=order.slice().reverse().find(x=>ol.teams.includes(x)&&x!==S.fav);if(!victim)break;
+      ol.teams=ol.teams.filter(x=>x!==victim);order.splice(order.indexOf(victim),1);log.push(`Abstieg aus der ${ol.name}: ${T(victim).name} (in die Landesliga, nicht eingetragen)`)}
     // zu klein: zusätzliche Aufsteiger aus den Verbandsligen (nach Abschlusstabelle)
     g=0;while(ol.teams.length<ol.size&&g++<6){const feeders=S.leagues.filter(l=>l.level===6&&!l.foreign&&(l.up===ol.name||(PRESETS.find(p=>p.name===l.name)||{}).up===ol.name));
       let best=null;for(const f of feeders){const c=(st[f.id]||[]).find(x=>f.teams.includes(x)&&okAt(x,5));if(c&&(!best||table(f).findIndex(r=>r.id===c)<best.i))best={id:c,f,i:table(f).findIndex(r=>r.id===c)}}
