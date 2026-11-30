@@ -281,7 +281,7 @@ function trophyCount(id){
 }
 function weight(x){ // Ruhmes-Punkte je Titel
   if(x.k==='liga') return Math.max(1,12-2*x.lv);
-  return x.t==='ucl'?20:x.t==='uel'?12:x.t==='uecl'?9:x.t==='dfb'?8:x.t==='lp'?3:1;
+  return x.t==='ucl'?20:x.t==='uel'?12:x.t==='uecl'?9:x.t==='dfb'?8:x.t==='sc'?3:x.t==='lp'?3:1;
 }
 function renderHall(){
   const h=H(),ids=Object.keys(h.titles).filter(T);

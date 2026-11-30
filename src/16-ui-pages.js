@@ -123,12 +123,13 @@ function renderSave(){
   ${Object.keys(CRIMG).length?`<div class="crlist">${Object.keys(CRIMG).sort((a,b)=>a.localeCompare(b,'de')).map(n=>`<span title="${esc(n)}"><img src="${CRIMG[n].img}" alt="">${esc(n)}</span>`).join('')}</div>`:''}</div>`;
 }
 function renderCup(c){
-  const sub=c.type==='dfb'?'Bundesweit · 64 Teilnehmer, Amateure mit Heimrecht':c.type==='lp'?`Landespokal · ${VB[c.vb]} · Sieger qualifiziert sich für den DFB-Pokal`:`Kreispokal · ${VB[c.vb]}`;
+  const scH=c.type==='dfb'&&typeof supercupCard==='function'?supercupCard():'';
+  const sub=c.type==='dfb'?`Bundesweit · ${c.teams.length} Teilnehmer${c.teams.length>=64?', Amateure mit Heimrecht':''}`:c.type==='lp'?`Landespokal · ${VB[c.vb]} · Sieger qualifiziert sich für den DFB-Pokal`:`Kreispokal · ${VB[c.vb]}`;
   let h=`<div class="card"><div class="hd"><div><div class="meta">${sub}</div><h2>${esc(c.name)}</h2></div><div><span class="tag">${c.teams.length} Teams</span> <span class="tag">${c.played}/${c.R} Runden</span> ${c.winner?'':`<button class="btn" data-act="cupnext:${c.id}">Nächste Runde spielen</button>`}</div></div>`;
   if(c.winner) h+=`<div class="champ"><span class="meta">Pokalsieger</span><b>${esc(T(c.winner).name)}</b></div>`;
   h+=`<div class="rounds">${c.rounds.map((rd,k)=>`<div class="rnd"><h4>${ROUNDN(c.R,k)}</h4><div class="matches">${rd.filter(m=>!m.bye).map(m=>matchRow(m,true,ctxC(c,k))).join('')}${rd.some(m=>m.bye)?`<div class="meta" style="padding-top:6px">Freilos: ${rd.filter(m=>m.bye).map(m=>esc(T(m.h).name)).join(', ')}</div>`:''}</div></div>`).reverse().join('')}</div>`;
   if(c.type==='lp') h+=`<p class="note" style="margin-top:14px">Teilnehmer: Drittligisten, Regionalligisten und alle Vereine aus Amateurligen, die du für ${VB[c.vb]} importiert hast. Zweitvertretungen sind ausgeschlossen.</p>`;
-  return h+`</div>`;
+  return scH+h+`</div>`;
 }
 // Standard-Ligen (aus den Presets) wiederherstellen – Vereine ohne Liga werden wiederverwendet
 function missingPresets(){const have=new Set(S.leagues.map(l=>l.name));return PRESETS.filter(p=>!have.has(p.name))}

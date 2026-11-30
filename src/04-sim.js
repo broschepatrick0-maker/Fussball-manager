@@ -34,6 +34,7 @@ function simDayCore(){
   if(S.day==null)ensureCalendar();
   const d=++S.day,last=seasonLen(S.season)-1;let played=false;
   for(const l of S.leagues){while(l.played<l.rounds.length&&l.dates&&l.dates[l.played]<=d){playRound(l);played=true}}
+  try{if(scDay(d))played=true}catch(e){console.warn(e)}
   for(const c of S.cups){while(!c.winner&&c.dates&&(c.dates[c.played]??0)<=d){playCupRound(c);played=true}}
   for(const e of S.euro||[]){while(!e.winner&&e.dates&&(e.dates[e.step]??0)<=d){euroStep(e);played=true}}
   const wk=wdOf(d)===1;if(wk)S.round++;

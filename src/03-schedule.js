@@ -28,6 +28,7 @@ function startSeason(){
   buildEuro();
   buildCalendar();
   try{applyLive()}catch(e){console.warn(e)}
+  try{buildSupercup()}catch(e){console.warn(e)}
   try{rested()}catch(e){}
   try{sancPurge();gcPlayers()}catch(e){}
 }

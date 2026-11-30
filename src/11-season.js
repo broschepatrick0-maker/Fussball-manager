@@ -105,6 +105,7 @@ function newSeason(){
   const insolvent=seasonFinances(st,log);
   for(const c of S.cups) if(c.type!=='kp'||true) {}
   const dfb=S.cups.find(c=>c.type==='dfb'); if(dfb) log.push(`DFB-Pokalsieger: ${T(dfb.winner).name}`);
+  if(bl)S.scNext={m:bl[0],v:bl[1],p:dfb&&dfb.winner};if(S.sc&&S.sc.w)log.push(`Supercup-Sieger: ${T(S.sc.w).name}`);
   const move=decideMoves(st,log);const homes=homeLeagues;const DL=deLevels(),lvF=id=>move[id]?L(move[id]).level:DL.lv[id],okAt=(id,lv)=>lv>=resMinLevel(T(id).name,DL.byName,lvF);const rls=['rln','rlno','rlw','rlsw','rlby'].filter(id=>L(id));
   S.relLast=S.rel&&S.rel.season===S.season?S.rel:null;S.rel=null;
   // Bewegungen anwenden
