@@ -26,7 +26,8 @@ namespace FP.Core
         public double ValueFlat(Player p) { double am = p.a <= 21 ? 1.25 : p.a <= 24 ? 1.1 : p.a <= 28 ? 1 : p.a <= 30 ? .8 : p.a <= 32 ? .55 : .3; return Math.Min(1.8e8, Math.Pow(10, 4.3 + (Math.Min(p.s, 99) - 30) * 0.055) * am); }
         public double ClubValue(int id) { return Squad(id).Sum(pid => (double)PlayerValue(S.players[pid])); }
         public double Wage(Player p, int lv) { return ValueFlat(p) * Get(WRATIO, lv, .03); }
-        public double WageBill(int id) { int lv = FinLv(id); return Squad(id).Sum(pid => Wage(S.players[pid], lv)); }
+        public double WageBill(int id) { int lv = FinLv(id); if (lv >= 8) return 0; // Amateure (ab Bezirksliga abwärts) spielen ohne Profivertrag
+            return Squad(id).Sum(pid => Wage(S.players[pid], lv)); }
         public double EstRevenue(int id)
         {
             int lv = FinLv(id); bool f = FinForeign(id); double med = Med(id);
