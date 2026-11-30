@@ -15,7 +15,16 @@ function liveFill(ids,played,nRounds){
     return rec()?m:null}
   function go(pool,r){if(r===nRounds)return true;for(let tries=0;tries<30;tries++){const m=matching(pool);if(!m)return false;const rest=new Set([...pool].filter(k=>!m.includes(k)));out.push(m);if(go(rest,r+1))return true;out.pop()}return false}
   return go(left,0)?out:null}
+// Startmodus: true = genau am echten Stand einsteigen (wird nur beim Erstellen eines Spiels gesetzt)
+let FRESH_LIVE=false;
+function liveInfo(){const L_=LIVESTAND.find(x=>x.season===2026);if(!L_)return null;const lg=(PRO.find(p=>p.id===L_.lg)||{}).name||L_.lg;return `${lg} nach dem ${L_.stand}`}
+// Neues Spiel bis zum Stichtag vorspulen
+function liveJump(){const ls=S.leagues.filter(l=>l.live);if(!ls.length)return;let g=0;
+  while(!S.done&&g++<400&&ls.some(l=>l.played<l.live.md))simDay();
+  // bis zum Tag vor dem nächsten Spieltag weiter, damit der Kalender auf „heute“ steht
+  const nx=Math.min(...ls.map(l=>l.dates[l.played]??Infinity));g=0;while(!S.done&&g++<14&&S.day<nx-2)simDay()}
 function applyLive(){
+  if(S.liveMode==='start')return;
   for(const L_ of LIVESTAND){if(S.season!==L_.season)continue;const lg=S.leagues.find(l=>l.id===L_.lg);if(!lg)continue;
     const byName={};lg.teams.forEach(id=>byName[T(id).name]=id);
     const games=L_.res.split(';').map(x=>{const [md,dt,h,a,x1,y1]=x.split('|');return {md:+md,dt,h:byName[h],a:byName[a],hg:+x1,ag:+y1}});

@@ -1,5 +1,5 @@
 // ---------- Hauptmenü: Weiterspielen, neue Karriere, freies Spiel, Speicherplätze, Einstellungen ----------
-const MENU={metas:{},scr:'main',nw:{name:'',start:'zero',club:null,slot:null,q:''}};
+const MENU={metas:{},scr:'main',nw:{name:'',start:'zero',club:null,slot:null,q:'',live:'now'}};
 function applyTheme(){let t='auto';try{t=localStorage.getItem('fp-theme')||'auto'}catch(e){}if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 async function readMetas(){for(const n of [1,2,3]){try{const k=n===1?'meta':`s${n}:meta`;let m=await DB.get(k);if(!m&&n===1){const st=await DB.get('state');if(st)m={season:st.season,round:st.round,mode:st.mode||'free',club:st.fav&&st.teams[st.fav]?st.teams[st.fav].name:null}}MENU.metas[n]=m||null}catch(e){MENU.metas[n]=null}}}
 async function openMenu(scr){MENU.scr=scr||'main';await readMetas();view.ov={t:'menu'};render()}
@@ -29,13 +29,15 @@ function menuHTML(){const scr=MENU.scr,cur=MENU.metas[SLOT];
   const needClub=free||nw.start==='club';
   const q=(nw.q||'').toLowerCase();const hits=q.length>=2?Object.values(S.teams).filter(t=>t.name.toLowerCase().includes(q)&&lgOf(t.id)).slice(0,10):[];
   const sugg=hits.length?hits:['bl','bl2','l3'].map(L).filter(Boolean).map(l=>T(l.teams[Math.floor(Math.random()*l.teams.length)])).concat(S.leagues.filter(l=>l.level>=7&&!l.foreign).sort(()=>Math.random()-.5).slice(0,4).map(l=>T(l.teams[0])));
+  if(!hits.length&&sugg.filter(Boolean).length<6){const have=new Set(sugg.filter(Boolean).map(t=>t.id));S.leagues.filter(l=>!l.foreign).flatMap(l=>l.teams).filter(id=>!have.has(id)).sort(()=>Math.random()-.5).slice(0,8-have.size).forEach(id=>sugg.push(T(id)))}
   return `<div class="menu"><div class="mhead">${back}<h2>${free?'Freies Spiel':'Neue Karriere'}</h2></div><div class="mlist">
    ${free?'':`<label class="mfield">Dein Name als Trainer<input id="mName" class="search" value="${esc(nw.name)}" placeholder="z. B. Max Mustermann" autocomplete="off"></label>
    <div class="mmodes">${modes.map(([k,n,d])=>`<button class="mbtn${nw.start===k?' pri':''}" data-act="mstart:${k}"><span>${n}</span><span class="meta">${d}</span></button>`).join('')}</div>`}
    ${needClub?`<label class="mfield">${free?'Verein (optional, jederzeit änderbar)':'Dein Verein'}<input id="mQ" class="search" value="${esc(nw.q)}" placeholder="Verein suchen …" autocomplete="off"></label>
    <div class="chips">${sugg.filter(Boolean).map(t=>`<button class="chip${nw.club===t.id?' on':''}" data-act="mclub:${t.id}">${esc(t.name)} <span class="meta">${esc((lgOf(t.id)||{}).name||'')}</span></button>`).join('')}</div>`:''}
+   ${liveInfo()?`<div class="mslot"><div><b>Saisonstart</b><span class="meta">${nw.live==='now'?`Echter Stand: ${esc(liveInfo())} – das Spiel startet genau dort`:'Ganz normal am 1. Juli, alle Spiele werden simuliert'}</span></div><div class="seg" style="margin:0"><button class="${nw.live!=='now'?'on':''}" data-act="mlive:start">Ab Saisonbeginn</button><button class="${nw.live==='now'?'on':''}" data-act="mlive:now">Aktueller Stand</button></div></div>`:''}
    <div class="mslot"><div><b>Speicherplatz</b><span class="meta">${MENU.metas[nw.slot]?'Achtung: Der vorhandene Spielstand wird überschrieben':'Freier Platz'}</span></div><div class="seg" style="margin:0">${slots.map(n=>`<button class="${nw.slot===n?'on':''}" data-act="mslot:${n}">Platz ${n}${MENU.metas[n]?' ●':''}</button>`).join('')}</div></div>
-   <button class="mbtn pri" data-act="mgo:${free?'free':'career'}"><span>${free?'Spiel starten':'Karriere starten'}</span><span class="meta">Eine neue Welt mit allen Ligen wird erstellt</span></button>
+   <button class="mbtn pri" data-act="mgo:${free?'free':'career'}"><span>${free?'Spiel starten':'Karriere starten'}</span><span class="meta">${liveInfo()&&nw.live==='now'?'Die Saison wird bis zum echten Stand vorgespult – das dauert einen Moment':'Eine neue Welt wird erstellt'}</span></button>
   </div></div>`}
 async function menuAct(k,v){const nw=MENU.nw;
   if(k==='mscr'){MENU.scr=v;if(v==='set'&&typeof appVersion==='function')setTimeout(async()=>{const e=document.getElementById('appVer');if(e)e.textContent=e.textContent.replace('…',await appVersion())},80);if(v==='found'){const sl=[1,2,3];if(nw.slot==null)nw.slot=sl.find(n=>!MENU.metas[n])||SLOT}if(v==='new'||v==='free'){nw.club=null;nw.q=''}}
@@ -43,6 +45,7 @@ async function menuAct(k,v){const nw=MENU.nw;
   else if(k==='mstart'){readMenuInputs();nw.start=v}
   else if(k==='mclub'){readMenuInputs();nw.club=v}
   else if(k==='mslot'){readMenuInputs();nw.slot=+v}
+  else if(k==='mlive'){readMenuInputs();nw.live=v}
   else if(k==='mtheme'){try{localStorage.setItem('fp-theme',v)}catch(e){}applyTheme()}
   else if(k==='mspeed'){S.liveSpeed=+v;save()}
   else if(k==='mupd'){checkUpdate();return}
@@ -51,7 +54,7 @@ async function menuAct(k,v){const nw=MENU.nw;
   else if(k==='mgo'&&v==='found'){readMenuInputs();if(!foundStart())return}
   else if(k==='mgo'){readMenuInputs();if(v==='career'&&nw.start==='club'&&!nw.club){toast('Wähle zuerst deinen Verein');return}if(v==='career'&&!nw.name.trim()){toast('Gib deinen Namen ein');return}
     const clubName=nw.club&&T(nw.club)?T(nw.club).name:null;
-    switchSlot(nw.slot);fresh();S.liveSpeed=S.liveSpeed||1;
+    switchSlot(nw.slot);FRESH_LIVE=nw.live==='now';fresh();FRESH_LIVE=false;S.liveSpeed=S.liveSpeed||1;
     const club=clubName?Object.values(S.teams).find(t=>t.name===clubName&&lgOf(t.id)):null;
     if(v==='free'){S.mode='free';if(club){S.fav=club.id;ensureSquad(club.id);initBudget()}}
     else newCareer(nw.name.trim(),nw.start==='club'&&club?club.id:null,nw.start);

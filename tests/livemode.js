@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(1200);
+await p.evaluate(()=>openMenu('free'));await p.waitForTimeout(300);
+await p.screenshot({path:'/tmp/claude-0/-home-claude/fefefd0a-d0a2-5c84-8f2a-a9cae70994d7/scratchpad/menu.png'});
+const r=await p.evaluate(async()=>{const out={};
+ await menuAct('mlive','start');await menuAct('mgo','free');out.start={day:fmtDay(S.day+1,{y:1}),played:L('bl').played,live:!!L('bl').live,mode:S.liveMode};
+ let t0=Date.now();await menuAct('mscr','free');await menuAct('mlive','now');await menuAct('mgo','free');
+ out.now={ms:Date.now()-t0,day:fmtDay(S.day,{y:1}),played:L('bl').played,top:table(L('bl')).slice(0,3).map(r=>T(r.id).name+' '+r.p),mode:S.liveMode,next:fmtDay(L('bl').dates[L('bl').played])};
+ return out});
+console.log(JSON.stringify(r,null,1),errs);await b.close()})();

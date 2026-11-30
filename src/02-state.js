@@ -47,7 +47,7 @@ function L(id){return S.leagues.find(l=>l.id===id)}
 function fresh(pre){
   S={nmv:2,season:2026,round:0,next:0,teams:{},leagues:[],cups:[],log:[],pokalWinners:{},done:false};
   // Nur die Ligen aus deiner Excel-Tabelle (alle anderen wurden gelöscht)
-  S.only=ONLY_LEAGUES.slice();
+  S.only=ONLY_LEAGUES.slice();S.liveMode=FRESH_LIVE?'now':'start';
   for(const p of PRO.filter(p=>ONLY_LEAGUES.includes(p.id))){
     const ids=p.teams.split(';').map(s=>{const [n,v,r]=s.split('|');return addTeam(n,v,+r)});
     S.leagues.push({id:p.id,name:p.name,level:p.level,vb:null,kreis:null,teams:ids,size:ids.length,real:true});
@@ -58,6 +58,7 @@ function fresh(pre){
   startSeason();
   try{ensureRealOwners()}catch(e){}
   try{applyRealSquads()}catch(e){console.warn(e)}
+  if(S.liveMode==='now')try{liveJump()}catch(e){console.warn(e)}
 }
 function addForeign(){
   for(const f of FOREIGN){
