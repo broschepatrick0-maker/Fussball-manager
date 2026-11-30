@@ -143,7 +143,7 @@ const _feed={k:null,m:{}};function feederTeams(lg){const k=S.season+'-'+S.league
 const isAmClub=id=>{const l=lgOf(id);return !!l&&!l.foreign&&l.level>=8};
 function aiTransfer(force){
   const bid=force||wpick(buyers()); if(!bid||(bid===S.fav&&!favAuto())) return;
-  const b=T(bid); ensureSquad(bid); const money_=bud(bid); if(money_<5e3) return;
+  const b=T(bid); ensureSquad(bid); const money_=bud(bid); if(money_<5e3&&!(bid===S.fav&&isAmClub(bid))) return; // Mein Verein im Amateurbereich: Wechsel ablösefrei
   const need=posNeed(b),blv=b.lv||9;
   const md=regMax(blv);
   buyers();const by=buyers.c.by,pool=[...(by[blv-1]||[]),...(by[blv]||[]),...(by[blv+1]||[])];
@@ -166,7 +166,7 @@ function aiTransfer(force){
   if(st.sq.filter(id=>P()[id].p===pp).length<=2) return;
   // stärkere Vereine geben Stammspieler nicht an schwächere ab (wie im echten Fußball – höchstens ganz selten)
   if(pick.sid!==S.fav&&(st.r||0)>(b.r||0)+1&&Math.random()>.08&&(typeof starters==='function'?starters(pick.sid):[]).includes(pick.pid)) return;
-  if(pick.sid===S.fav&&st.sq.length<=18) return;
+  if(pick.sid===S.fav&&(st.sq.length<=21||(typeof starters==='function'&&starters(S.fav).includes(pick.pid)))) return; // der Vorstand gibt keine Stammspieler ab und hält den Kader voll
   if(pick.sid!==S.fav&&st.sq.length<=21) return; // KI-Vereine verkaufen ihren Kader nicht leer
   st.sq=st.sq.filter(x=>x!==pick.pid);b.sq.push(pick.pid);addBud(bid,-pick.fee);addBud(pick.sid,pick.fee);
   addTr(pick.pid,pick.sid,bid,pick.fee);
@@ -177,7 +177,16 @@ function aiTransfer(force){
     if(lower.length){const to=rnd(lower);ensureSquad(to).push(w);addTr(w,bid,to,0,true);recalc(to)}else delete P()[w];
   }
   recalc(bid);recalc(pick.sid);
+  if(pick.sid===S.fav&&favAuto()&&!boardBuy.busy&&ensureSquad(S.fav).length<23){boardBuy.busy=true;try{for(let i=0;i<4;i++)if(aiTransfer(S.fav))break}finally{boardBuy.busy=false}} // Abgang ersetzen
+  return true;
 }
+// Vorstand von Mein Verein (wenn er Transfers übernimmt): kauft gezielt nach – Kadergröße, Schwachstellen, Ersatz für Abgänge
+function boardBuy(n){if(!favAuto()||!T(S.fav))return 0;const F=FV();if(!F.bb||F.bb.s!==S.season)F.bb={s:S.season,n:0};
+  const cap=isAmClub(S.fav)?4:6;let bought=0; // höchstens 6 Neuzugänge pro Saison durch den Vorstand
+  const short=()=>ensureSquad(S.fav).length<22;
+  for(let i=0;i<n*8&&bought<n&&F.bb.n<cap;i++){if(aiTransfer(S.fav)){bought++;F.bb.n++}}
+  for(let i=0;i<12&&short()&&F.bb.n<cap+3;i++){if(aiTransfer(S.fav)){bought++;F.bb.n++}}
+  return bought}
 function aiOffer(){ // Angebot an Mein Verein
   if(!S.fav||!T(S.fav)||Math.random()>.35||isAmClub(S.fav)) return; // Amateure: keine Ablöse-Angebote
   const f=T(S.fav),sq=ensureSquad(S.fav).slice().sort((a,b)=>P()[b].s-P()[a].s),lst=sq.filter(x=>P()[x].tl),pid=lst.length&&Math.random()<.65?lst[Math.floor(Math.random()*lst.length)]:sq[Math.floor(Math.random()*Math.min(8,sq.length))];
@@ -191,6 +200,7 @@ function aiOffer(){ // Angebot an Mein Verein
 }
 function favAuto(){return !!S.fav&&FV().auto!==false}
 function transferDay(n,offer=true){for(let i=0;i<n;i++)aiTransfer();if(offer)aiOffer();
+  if(favAuto()){if(n>=50)boardBuy(2+Math.floor(Math.random()*2));else if(Math.random()<.06||ensureSquad(S.fav).length<22)boardBuy(1)}
   const rich=Object.values(S.inv||{}).filter(x=>x.club&&T(x.club)&&x.club!==S.fav);for(let i=0;i<Math.min(6,rich.length);i++)aiTransfer(rpick(rich,Math.random).club);
   // Spitzenclubs mit viel Geld werden zusätzlich aktiv – sonst horten sie Millionen und überaltern
   const cr=cashRich();for(let i=0;i<Math.min(3,cr.length);i++)aiTransfer(cr[Math.floor(Math.random()*cr.length)])}

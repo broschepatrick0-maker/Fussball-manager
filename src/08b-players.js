@@ -56,6 +56,11 @@ function contractsSeason(log,lvOld){
   const push=(o,k,id)=>{(o[k]=o[k]||[]).push(id)};
   buyers().map(x=>x[0]).forEach(id=>{const t=T(id);if(!t||!t.sq||id===S.fav)return;const k=Math.round(t.r/4);push(bins,k,id);if(!t.cc){push(bK,kkOf(id)+'|'+k,id);push(bV,t.vb+'|'+k,id)}});
   const touched=new Set();const span=(o,pre,k,w)=>{let a=[];for(let d=-w;d<=w;d++)a=a.concat(o[pre+'|'+(k+d)]||[]);return a};
+  // Vorstand von Mein Verein greift bei ablösefreien Spielern zu, die den Kader verstärken
+  if(favAuto()&&T(S.fav)){const f=T(S.fav),sq=ensureSquad(S.fav),taken=new Set();let got=0;
+    const cand=freeAgents.filter(([pid,from])=>{const p=P()[pid];return p&&from!==S.fav&&p.a<=31&&p.s>=f.r-2&&p.s<=f.r+8&&regDist(S.fav,from)<=Math.max(2,regMax(f.lv||9))}).sort((x,y)=>P()[y[0]].s-P()[x[0]].s);
+    for(const [pid,from] of cand){if(got>=3||sq.length>=26)break;if(Math.random()<.35)continue;sq.push(pid);addTr(pid,from,S.fav,0,true);taken.add(pid);got++}
+    if(got){recalc(S.fav);for(let i=freeAgents.length-1;i>=0;i--)if(taken.has(freeAgents[i][0]))freeAgents.splice(i,1);log.push(`${T(S.fav).name}: Der Vorstand verpflichtet ${got} ablösefreie${got>1?'':'n'} Spieler`)}}
   for(const [pid,from] of freeAgents){const p=P()[pid],ft=T(from);const k=Math.round(p.s/4),md=regMax(lvOfTeam(from)),ok=id=>id!==from&&T(id).sq.length<26;
     let opts=[];if(ft.cc||md>=4)opts=span(bins,'',k,1).filter(ok);
     else{const kk=kkOf(from),fl=lgOf(from);opts=span(bK,kk,k,1).filter(ok);
