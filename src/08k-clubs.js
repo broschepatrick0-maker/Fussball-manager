@@ -18,7 +18,7 @@ function clubEv(k,id,l,why){(S.clubEv=S.clubEv||[]).unshift({s:S.season,k,id,n:T
 function foundWhy(l,name){const town=newClubName.town||'dem Ort',others=l.teams.filter(id=>T(id)&&!isRes(T(id).name)&&T(id).name!==name),o=others.length?T(rnd(others)).name:null;
   const r=[`Junge Fußballer aus ${town} wollten endlich ihren eigenen Verein`,`Eine Freizeitmannschaft aus ${town} meldet sich zum Spielbetrieb an`,`Ein Unternehmer aus der Region gründet den Verein und stellt den Sportplatz`,`Nach Jahren ohne Fußball in ${town} wird wieder ein Verein gegründet`];
   if(o)r.push(`Abspaltung: Unzufriedene Spieler von ${o} gründen einen eigenen Verein`,`Ehemalige Spieler von ${o} wollen in ${town} etwas Eigenes aufbauen`);return rnd(r)}
-function clubLifecycle(st,log){const bl=bottomLeaguesNow(),gone=[],born=[];
+function clubLifecycle(st,log){const bl=bottomLeaguesNow().filter(l=>l.level>=8),gone=[],born=[]; // Auflösungen/Neugründungen nur im Kreisbereich, nie in Profi-, Regional- oder Oberligen
   const keep=new Set([S.fav,S.career&&S.career.club].filter(Boolean));
   for(const l of bl){const ord=(st[l.id]||[]).filter(x=>l.teams.includes(x)),n=l.teams.length,tgt=l.tgt||l.size||n;
     // Auflösung: Tabellenende, verschuldet oder Zweitvertretung ohne genug Spieler

@@ -22,13 +22,14 @@ function downLeague(cur,t){
 function enforceReserves(st,log){
   // zurückgezogene Zweitvertretungen kehren zurück, sobald die Regel es wieder erlaubt
   if(S.parked&&S.parked.length){const {lv,byName}=deLevels();S.parked=S.parked.filter(x=>{const t=T(x.id),l=L(x.lg);if(!t||!l)return false;
-    if(resMinLevel(t.name,byName,y=>lv[y])<=l.level){l.teams.push(x.id);t.lv=l.level;log.push(`${t.name} kehrt in die ${l.name} zurück`);return false}return true})}
+    if(S.only||resMinLevel(t.name,byName,y=>lv[y])<=l.level){l.teams.push(x.id);t.lv=l.level;log.push(`${t.name} kehrt in die ${l.name} zurück`);return false}return true})}
   for(let pass=0;pass<4;pass++){let changed=false;const {lv,lg,byName}=deLevels();
     for(const l of S.leagues.slice()) for(const id of l.teams.slice()){
       const t=T(id); if(!t||!t.vb||!isRes(t.name)) continue;
       const need=resMinLevel(t.name,byName,x=>lv[x]); if(lv[id]>=need) continue;
       const cur=lg[id],dest=downLeague(cur,t);
-      if(!dest){if(id===S.fav||cur.level>4)continue;cur.teams=cur.teams.filter(x=>x!==id);delete lv[id];(S.parked=S.parked||[]).push({id,lg:cur.id});
+      if(!dest){if(id===S.fav||cur.level>4)continue;
+        if(S.only){if(!pass)log.push(`${t.name} müsste laut Regel tiefer spielen als ${resBase(t.name)}, bleibt aber in der ${cur.name}, bis die Oberliga im Spiel ist`);continue} // nie ins Nichtscur.teams=cur.teams.filter(x=>x!==id);delete lv[id];(S.parked=S.parked||[]).push({id,lg:cur.id});
         log.push(`Zwangsabstieg: ${t.name} muss mind. zwei Ligen unter ${resBase(t.name)} spielen und zieht sich in die Oberliga zurück (nicht simuliert)`);changed=true;continue}
       const sub=(st[dest.id]||dest.teams).filter(x=>dest.teams.includes(x)).find(x=>{const n=T(x).name;return !isRes(n)||resMinLevel(n,byName,y=>lv[y])<=cur.level});
       cur.teams=cur.teams.filter(x=>x!==id);dest.teams.push(id);lv[id]=dest.level;lg[id]=dest;

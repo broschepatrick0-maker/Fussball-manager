@@ -136,8 +136,9 @@ function newSeason(){
     if(lg.teams.length<target) log.push(`${lg.name} spielt mit ${lg.teams.length} Teams – importiere eine Oberliga der Region, damit Aufsteiger nachrücken`);
     while(lg.teams.length>target){
       const victim=order.filter(x=>lg.teams.includes(x)).pop(); if(!victim) break;
-      lg.teams=lg.teams.filter(x=>x!==victim);
       const cands=S.leagues.filter(l=>l.level===5&&(l.vbs||[l.vb]).includes(T(victim).vb)),hl=homeLeagues(victim);
+      if(!cands.length){log.push(`${lg.name} spielt mit ${lg.teams.length} Teams – ohne Oberliga im Spiel steigt niemand ab`);break} // nie ins Nichts absteigen
+      lg.teams=lg.teams.filter(x=>x!==victim);
       const dest=cands.find(l=>hl.includes(l.name))||cands.sort((a,b)=>a.teams.length-b.teams.length)[0];
       if(dest){dest.teams.push(victim);log.push(`Abstieg aus der ${lg.name}: ${T(victim).name} → ${dest.name}`)}
       else log.push(`Abstieg aus der ${lg.name}: ${T(victim).name} (in die Oberliga, nicht eingetragen)`);
