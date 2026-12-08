@@ -38,7 +38,7 @@ function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
     // (der am schlechtesten platzierte aus dieser Region unter den letzten vier, sonst der Letzte)
     ['rln','rlno','rlw','rlsw','rlby'].filter(id=>st[id]).forEach(id=>{
       const ch=st[id].find(t=>!move[t]&&okAt(t,3));if(!ch)return;
-      const cand=l3.slice(-4).reverse().filter(t=>!move[t]);const dn=cand.find(t=>(REGION[T(t).vb]||'rlw')===id)||cand[0];if(!dn)return;
+      const cand=l3.slice(-4).reverse().filter(t=>!move[t]);const reg=t=>REGION[T(t).vb]||'rlw';const dn=cand.find(t=>reg(t)===id)||cand.find(t=>!st[reg(t)])||cand[0];if(!dn)return;
       move[ch]='l3';move[dn]=id;log.push(`Aufstieg in die 3. Liga: ${T(ch).name} (Meister ${L(id).name})`);log.push(`Abstieg aus der 3. Liga: ${T(dn).name} → ${L(id).name}`)});
   }
   }
