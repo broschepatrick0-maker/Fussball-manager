@@ -10,13 +10,13 @@ function play(h,a,neutral){
 }
 function playRound(lg){
   if(lg.played>=lg.rounds.length) return;
-  for(const m of lg.rounds[lg.played]){if(m.hg==null){const [x,y]=play(m.h,m.a);m.hg=x;m.ag=y}afterMatch(m,lg.foreign?1:lg.level);try{statMatch(m,lg)}catch(e){console.warn(e)}if(S.career&&(m.h===S.fav||m.a===S.fav))careerAfterMatch(m)}
+  for(const m of lg.rounds[lg.played]){if(m.post)continue;if(m.hg==null){const [x,y]=play(m.h,m.a);m.hg=x;m.ag=y}afterMatch(m,lg.foreign?1:lg.level);try{statMatch(m,lg)}catch(e){console.warn(e)}if(S.career&&(m.h===S.fav||m.a===S.fav))careerAfterMatch(m)}
   lg.played++;
 }
 function table(lg){
   const t={},pen=lg.pen||{};lg.teams.forEach(id=>t[id]={id,sp:0,s:0,u:0,n:0,tf:0,tg:0,p:pen[id]||0});
   for(let r=0;r<lg.played;r++)for(const m of lg.rounds[r]){
-    const H=t[m.h],A=t[m.a]; if(!H||!A) continue;
+    const H=t[m.h],A=t[m.a]; if(!H||!A||m.hg==null) continue;
     H.sp++;A.sp++;H.tf+=m.hg;H.tg+=m.ag;A.tf+=m.ag;A.tg+=m.hg;
     if(m.hg>m.ag){H.s++;A.n++;H.p+=3}else if(m.hg<m.ag){A.s++;H.n++;A.p+=3}else{H.u++;A.u++;H.p++;A.p++}
   }
@@ -34,6 +34,8 @@ function simDayCore(){
   if(S.day==null)ensureCalendar();
   const d=++S.day,last=seasonLen(S.season)-1;let played=false;
   for(const l of S.leagues){while(l.played<l.rounds.length&&l.dates&&l.dates[l.played]<=d){playRound(l);played=true}}
+  for(const l of S.leagues)if(l.nach)for(let r=0;r<l.played;r++)for(const m of l.rounds[r])if(m.post&&m.day<=d){ // Nachholspiel
+    const [x,y]=play(m.h,m.a);m.hg=x;m.ag=y;delete m.post;m.nach=1;afterMatch(m,l.level);try{statMatch(m,l)}catch(e){}if(S.career&&(m.h===S.fav||m.a===S.fav))careerAfterMatch(m);played=true}
   try{if(scDay(d))played=true}catch(e){console.warn(e)}
   for(const c of S.cups){while(!c.winner&&c.dates&&(c.dates[c.played]??0)<=d){playCupRound(c);played=true}}
   for(const e of S.euro||[]){while(!e.winner&&e.dates&&(e.dates[e.step]??0)<=d){euroStep(e);played=true}}
