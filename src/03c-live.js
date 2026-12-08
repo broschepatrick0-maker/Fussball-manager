@@ -73,6 +73,16 @@ function applyLiveScorers(lg){const src=TORJ[lg.id];if(!src)return;const byName=
   const slots={};lg.rounds.forEach(rd=>rd.forEach(m=>{if(!m.live)return;m.gs={h:[],a:[]};[['h',m.h,m.hg],['a',m.a,m.ag]].forEach(([k,id,n])=>{for(let i=0;i<n;i++)(slots[id]=slots[id]||[]).push([m,k])})}));
   Object.entries(slots).forEach(([id,sl])=>{const pl=shuffle((pool[id]||[]).slice());shuffle(sl).forEach(([m,k],i)=>{const sc=pl[i]||null;
     const mates=sc?ensureSquad(id).filter(x=>x!==sc):[];m.gs[k].push([sc,sc&&Math.random()<.7&&mates.length?mates[Math.floor(Math.random()*Math.min(14,mates.length))]:null])})})}
+// Traditionsnachfolger: rechtlich getrennte Vereine (eigene Statistik), aber auf den Vereinsseiten miteinander verknüpft
+const TRADITION=[
+ {alt:'SC Tasmania 1900 Berlin',neu:'SV Tasmania Berlin',ende:'1973 nach dem Konkurs aufgelöst',gesch:'Bundesliga 1965/66'},
+ {alt:'VfB Leipzig',neu:'1. FC Lokomotive Leipzig',ende:'2004 nach der Insolvenz aufgelöst (bis 1991: 1. FC Lokomotive Leipzig)',gesch:'Bundesliga 1993/94'}];
+function teamByName(n){let best=null;Object.values(S.teams).forEach(t=>{if(t.name===n&&(!best||lgOf(t.id)))best=t});return best}
+function tradNote(t){const a=TRADITION.find(x=>x.alt===t.name),b=TRADITION.find(x=>x.neu===t.name);let h='';
+  if(a){const n=teamByName(a.neu);h+=`<p class="note" style="margin:6px 0 0">${esc(a.ende)}. Traditionsnachfolger: ${n?tl(n.id):esc(a.neu)}</p>`}
+  if(b){const o=teamByName(b.alt);h+=`<p class="note" style="margin:6px 0 0">Traditionsnachfolger des ${o?tl(o.id):esc(b.alt)} (${esc(b.gesch)}) – dessen Statistik zählt getrennt.</p>`}
+  return h}
+function tradArrow(id){const a=TRADITION.find(x=>x.alt===T(id).name);if(!a)return '';const n=teamByName(a.neu);return n?` <span class="meta">→ ${tl(n.id)}</span>`:''}
 function applyLive(){
   if(S.liveMode==='start')return;
   try{applyLivePokal()}catch(e){console.warn('Live-Pokal',e)}

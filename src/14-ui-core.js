@@ -271,7 +271,7 @@ function renderEwig(lg,tabs){
   const rows=liveAll(lg.name),seasons=(S.season-2026)+(lg.played>0?1:0),part=!!(H().ewigPart||{})[lg.name];
   return `<div class="card"><div class="hd"><div><div class="meta">${lg.foreign?lg.land:LEVELS[lg.level]} · ${(H().ewigSrc||{})[lg.name]?`echte Geschichte (${esc(H().ewigSrc[lg.name])}), weiter live gezählt`:'alle Spielzeiten seit 2026/27'}, inkl. laufender Saison</div><h2>${esc(lg.name)}</h2></div>${(H().ewigSrc||{})[lg.name]?'':`<span class="tag">${seasons} ${seasons===1?'Saison':'Saisons'}</span>`}</div>${tabs}
   ${rows.length?`<div class="scroll"><table class="et"><thead><tr><th class="l">Pl.</th><th class="l">Verein</th><th>Saisons</th><th>Titel</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th><th>Pkt/Sp</th></tr></thead><tbody>
-  ${rows.map((r,i)=>`<tr class="${lg.teams.includes(r.id)?'':'gone'}"><td class="pos l">${i+1}</td><td class="team">${tl(r.id)}</td><td>${r.z}</td><td>${r.t||''}</td><td>${r.sp}</td>${part?'<td>–</td><td>–</td><td>–</td><td>–</td>':`<td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tf}:${r.tg}</td>`}<td>${(()=>{const d=(r.d||0)+r.tf-r.tg;return (d>0?'+':'')+d})()}</td><td class="pts">${r.p}</td><td>${r.sp?(r.p/r.sp).toFixed(2):'–'}</td></tr>`).join('')}
+  ${rows.map((r,i)=>`<tr class="${lg.teams.includes(r.id)?'':'gone'}"><td class="pos l">${i+1}</td><td class="team">${tl(r.id)}${typeof tradArrow==='function'?tradArrow(r.id):''}</td><td>${r.z}</td><td>${r.t||''}</td><td>${r.sp}</td>${part?'<td>–</td><td>–</td><td>–</td><td>–</td>':`<td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tf}:${r.tg}</td>`}<td>${(()=>{const d=(r.d||0)+r.tf-r.tg;return (d>0?'+':'')+d})()}</td><td class="pts">${r.p}</td><td>${r.sp?(r.p/r.sp).toFixed(2):'–'}</td></tr>`).join('')}
   </tbody></table></div><p class="note" style="margin-top:10px">Grau: Vereine, die aktuell nicht in dieser Liga spielen. Die laufende Saison zählt live mit.${part?' Für diese Liga sind nur Spiele, Tordifferenz und Punkte überliefert – Siege, Remis, Niederlagen und Tore bleiben daher leer.':''}</p>`:`<div class="empty">Noch kein Spiel in dieser Liga gespielt. Simuliere Spieltage, dann füllt sich die ewige Tabelle.</div>`}</div>`;
 }
 function trophyCount(id){
@@ -313,6 +313,9 @@ function renderHall(){
   </div>`;
 }
 function renderClub(id){if(T(id))T(id).seen=S.season;
+  if(T(id)&&T(id).histOnly&&!lgOf(id)){const t=T(id),all=H().all||{};const rows=Object.keys(all).map(n=>[n,all[n][id]]).filter(x=>x[1]);
+    return `<div class="card"><div class="hd"><div><div class="meta">${typeof TRADITION!=='undefined'&&TRADITION.some(x=>x.alt===t.name)?'Ehemaliger Verein · aufgelöst':'Spielt derzeit in keiner Liga des Spiels'}</div><h2 class="crh">${crestFor(id,40)}${esc(t.name)}</h2>${typeof tradNote==='function'?tradNote(t):''}</div></div>
+    ${rows.length?`<div class="scroll"><table class="et"><thead><tr><th class="l">Ewige Tabelle</th><th>Saisons</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>${rows.map(([n,e])=>`<tr><td class="l">${esc(n)}</td><td>${e.z}</td><td>${e.sp}</td><td>${e.s}</td><td>${e.u}</td><td>${e.n}</td><td>${e.tf}:${e.tg}</td><td class="pts">${e.p}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Echte Bilanz laut kicker. Saisons sind aus der Zahl der Spiele geschätzt.</p>`:''}</div>`}
   const t=T(id); if(!t) return '<div class="card empty">Verein nicht gefunden.</div>';
   const lg=S.leagues.find(l=>l.teams.includes(id));
   const car=careerOf(id);
@@ -323,7 +326,7 @@ function renderClub(id){if(T(id))T(id).seen=S.season;
   const best=car.length?car.reduce((b,e)=>(e.lv<b.lv||(e.lv===b.lv&&e.pos<b.pos))?e:b):null;
   const mv={up:'<span class="mv up">▲ Aufstieg</span>',down:'<span class="mv down">▼ Abstieg</span>',out:'<span class="mv">aus dem Ligensystem</span>'};
   const sl=s=>`${s}/${String(s+1).slice(2)}`;
-  return `<div class="card"><div class="hd"><div><div class="meta">${VB[t.vb]||t.cc||''}${lg?' · '+esc(lg.name):''}${isRes(t.name)?(()=>{const D=deLevels(),m=resMinLevel(t.name,D.byName,x=>D.lv[x]);return ' · Zweitvertretung'+(m?` · höchstens ${LEVELS[m]||'Stufe '+m}`:'')})():''}</div><h2 class="crh">${crestFor(t.id,40)}${esc(t.name)}</h2></div>
+  return `<div class="card"><div class="hd"><div><div class="meta">${VB[t.vb]||t.cc||''}${lg?' · '+esc(lg.name):''}${isRes(t.name)?(()=>{const D=deLevels(),m=resMinLevel(t.name,D.byName,x=>D.lv[x]);return ' · Zweitvertretung'+(m?` · höchstens ${LEVELS[m]||'Stufe '+m}`:'')})():''}</div><h2 class="crh">${crestFor(t.id,40)}${esc(t.name)}</h2>${typeof tradNote==='function'?tradNote(t):''}</div>
     <div class="ctrls">${isCareer()?(S.fav===id?'<span class="tag real">Dein Verein</span>':applyBtn(id)):`<button class="btn${S.fav===id?' pri':''}" data-act="fav:${id}">${S.fav===id?'★ Mein Verein':'☆ Als Mein Verein beobachten'}</button>${lgOf(id)&&!lgOf(id).foreign?`<button class="btn" data-act="takeover:${id}">🎓 Als Trainer übernehmen</button>`:''}`}${lg?`<button class="btn" data-act="lg:${lg.id}:${id}">Zur Tabelle</button>`:''}</div></div>
     <div class="facts"><div><small>Spielstärke</small><b>${t.r.toFixed(1)}</b></div>${teamFormHTML(id)}<div><small>Titel</small><b>${(H().titles[id]||[]).length}</b></div><div><small>Saisons</small><b>${car.length}</b></div><div><small>Beste Platzierung</small><b>${best?'Platz '+best.pos+' · '+esc(best.lg):'–'}</b></div><div><small>Kaderwert</small><b>${money(clubValue(id))}</b></div></div></div>
   ${lgOf(id)?finPanel(id,false):''}
