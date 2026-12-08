@@ -44,7 +44,8 @@ function ensureCalendar(){
     const ref=L('bl')||S.leagues[0];S.day=ref&&ref.played?ref.dates[Math.min(ref.played,ref.dates.length)-1]:-1;S.round=Math.max(0,Math.floor((S.day+1)/7))}
   return true}
 // Fenster und Phasen
-function transferOpenOn(d){const [a,b]=winDay();return d<=dayOf(9,1)||(d>=a&&d<=b)}
+function transferOpenOn(d){if(S.trLock&&S.trLock.s===S.season&&d<S.trLock.d)return false; // echte Kader: Sommerwechsel sind schon passiert
+  const [a,b]=winDay();return d<=dayOf(9,1)||(d>=a&&d<=b)}
 function nextOpen(){return S.done?null:transferOpenOn(S.day+1)?{open:true,until:S.day+1<=dayOf(9,1)?dayOf(9,1):winDay()[1]}:{open:false,from:S.day+1<winDay()[0]?winDay()[0]:null}}
 // Termine eines Vereins (Liga, Pokal, Europa) mit Datum
 function clubFixtures(id){return teamMatches(id).map(x=>({...x,day:x.day??-1})).filter(x=>x.day>=0).sort((a,b)=>a.day-b.day)}

@@ -59,6 +59,8 @@ function fresh(pre){
   try{ensureRealOwners()}catch(e){}
   try{applyRealSquads()}catch(e){console.warn(e)}
   try{seedEwig()}catch(e){console.warn(e)}
+  // Die Kader entsprechen dem echten Stand nach der Sommer-Wechselperiode: bis zum Winterfenster am 1. Januar keine Transfers
+  if(typeof LIVESTAND!=='undefined'&&LIVESTAND.some(x=>x.season===S.season))S.trLock={s:S.season,d:dayOf(1,1)};
   if(S.liveMode==='now')try{liveJump()}catch(e){console.warn(e)}
 }
 function addForeign(){
