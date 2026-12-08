@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning')errs.push(m.text().slice(0,200))});
+await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(1200);const tj=JSON.parse(fs.readFileSync('/home/claude/work/xl/torj.json'));
+const r=await p.evaluate(async(tj)=>{await menuAct('mscr','free');await menuAct('mlive','now');await menuAct('mgo','free');
+ const tab=SS().bl;const top=Object.entries(tab).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8).map(([pid,r])=>P()[pid].n+' '+r[0]);
+ const byClub={};L('bl').teams.forEach(id=>byClub[T(id).name]=id);let ok=0,bad=[];
+ tj.forEach(([n,c,g])=>{const pid=findPlayer(n,byClub[c]);const got=pid&&tab[pid]?tab[pid][0]:0;if(got===g)ok++;else bad.push(n+' '+g+'≠'+got)});
+ const tot=Object.values(tab).reduce((a,r)=>a+r[0],0);
+ const g=[];L('bl').rounds.slice(0,12).flat().forEach(m=>g.push(m.hg+m.ag));
+ return {top,ok,bad,tot,matchGoals:g.reduce((a,b)=>a+b,0)}},tj);
+console.log(JSON.stringify(r,null,1),errs);
+await p.evaluate(()=>{act('lg:bl');act('lmode:stats')});await p.waitForTimeout(400);await p.screenshot({path:'/home/claude/work/torj.png'});await b.close()})();

@@ -18,6 +18,7 @@ function statMatch(m,lg){if(!trackLg(lg)||m.hg==null||m.st)return;m.st=1;const t
   const row=(pid,id)=>{const r=tab[pid]||(tab[pid]=[0,0,0,id]);r[3]=id;return r};
   const side=(id,n,pre)=>{if(!T(id))return;const xi=starters(id);if(!xi.length)return;
     xi.forEach(pid=>{row(pid,id)[2]++;legRec(id,pid,0,0,1)});
+    if(pre){const ex=new Set();pre.forEach(([sc,as])=>[sc,as].forEach(x=>{if(x&&P()[x]&&!xi.includes(x))ex.add(x)}));ex.forEach(pid=>{row(pid,id)[2]++;legRec(id,pid,0,0,1)})} // echte Torschützen/Vorlagengeber haben mitgespielt
     (pre||genGoals(xi,n)).forEach(([sc,as])=>{if(sc&&P()[sc]){row(sc,id)[0]++;legRec(id,sc,1,0,0)}if(as&&P()[as]){row(as,id)[1]++;legRec(id,as,0,1,0)}})};
   side(m.h,m.hg,m.gs&&m.gs.h);side(m.a,m.ag,m.gs&&m.gs.a)}
 // Saisonende: Torschützenkönige merken, Statistik zurücksetzen, Legenden-Liste kürzen
