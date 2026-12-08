@@ -5,7 +5,10 @@ const isRes=n=>/\s(II+|[2-4])$/.test(n);
 const resBase=n=>n.replace(/\s(II+|[2-4])$/,'');
 // Zweitvertretungen: mind. 2 Ligen unter der 1. Mannschaft, III mind. 1 Liga unter der II
 function deLevels(){const lv={},lg={};S.leagues.forEach(l=>l.teams.forEach(id=>{if(T(id)&&T(id).vb){lv[id]=l.level;lg[id]=l}}));const byName={};Object.values(lg).forEach(()=>{});S.leagues.forEach(l=>l.teams.forEach(id=>{if(T(id)&&T(id).vb)byName[T(id).name]=id}));return{lv,lg,byName}}
-function resMinLevel(name,byName,lvOf){if(!isRes(name))return 0;const b=resBase(name);let need=0;const f=byName[b];if(f!=null&&lvOf(f)!=null)need=lvOf(f)+2;
+// DFB-Regel für Zweitvertretungen: Lizenzvereine (1./2. Liga) dürfen ihre Zweite bis in die 3. Liga bringen,
+// Drittligisten höchstens bis in die Oberliga, Amateurvereine mindestens eine Liga unter der Ersten (Ausnahme: unterste Spielklasse)
+function resMinFor(fl){if(fl<=2)return Math.max(fl+1,3);if(fl===3)return 5;if(fl>=8){const bottom=Math.max(...S.leagues.filter(l=>!l.foreign).map(l=>l.level));if(fl>=bottom)return fl}return fl+1}
+function resMinLevel(name,byName,lvOf){if(!isRes(name))return 0;const b=resBase(name);let need=0;const f=byName[b];if(f!=null&&lvOf(f)!=null)need=resMinFor(lvOf(f));
   if(/\sIII$/.test(name)){const s2=byName[b+' II'];if(s2!=null&&lvOf(s2)!=null)need=Math.max(need,lvOf(s2)+1)}return need}
 // Heimatligen: jeder Verein merkt sich je Spielklasse die erste Liga, in der er gespielt hat
 function noteHomes(){S.leagues.forEach(l=>{if(l.foreign||l.level<5)return;l.teams.forEach(id=>{const t=T(id);if(!t)return;t.hm=t.hm||{};if(!t.hm[l.level])t.hm[l.level]=l.name})})}
@@ -29,12 +32,12 @@ function enforceReserves(st,log){
       const need=resMinLevel(t.name,byName,x=>lv[x]); if(lv[id]>=need) continue;
       const cur=lg[id],dest=downLeague(cur,t);
       if(!dest){if(id===S.fav||cur.level>4)continue;
-        if(S.only){if(!pass)log.push(`${t.name} müsste laut Regel tiefer spielen als ${resBase(t.name)}, bleibt aber in der ${cur.name}, bis die Oberliga im Spiel ist`);continue} // nie ins Nichtscur.teams=cur.teams.filter(x=>x!==id);delete lv[id];(S.parked=S.parked||[]).push({id,lg:cur.id});
-        log.push(`Zwangsabstieg: ${t.name} muss mind. zwei Ligen unter ${resBase(t.name)} spielen und zieht sich in die Oberliga zurück (nicht simuliert)`);changed=true;continue}
+        if(S.only){if(!pass)log.push(`${t.name} müsste nach der Regel für Zweitvertretungen tiefer spielen, bleibt aber in der ${cur.name}, bis die Oberliga im Spiel ist`);continue} // nie ins Nichtscur.teams=cur.teams.filter(x=>x!==id);delete lv[id];(S.parked=S.parked||[]).push({id,lg:cur.id});
+        log.push(`Zwangsabstieg: ${t.name} darf nicht so hoch spielen wie ${resBase(t.name)} es erlaubt und zieht sich in die Oberliga zurück (nicht simuliert)`);changed=true;continue}
       const sub=(st[dest.id]||dest.teams).filter(x=>dest.teams.includes(x)).find(x=>{const n=T(x).name;return !isRes(n)||resMinLevel(n,byName,y=>lv[y])<=cur.level});
       cur.teams=cur.teams.filter(x=>x!==id);dest.teams.push(id);lv[id]=dest.level;lg[id]=dest;
       if(sub){dest.teams=dest.teams.filter(x=>x!==sub);cur.teams.push(sub);lv[sub]=cur.level;lg[sub]=cur}
-      log.push(`Zwangsabstieg: ${t.name} muss mind. zwei Ligen unter ${resBase(t.name)} spielen → ${dest.name}${sub?` · ${T(sub).name} rückt in die ${cur.name} nach`:''}`);changed=true;
+      log.push(`Zwangsabstieg: ${t.name} darf nach der Regel für Zweitvertretungen nicht so hoch spielen (erste Mannschaft: ${resBase(t.name)}) → ${dest.name}${sub?` · ${T(sub).name} rückt in die ${cur.name} nach`:''}`);changed=true;
     }
     if(!changed)break;
   }
