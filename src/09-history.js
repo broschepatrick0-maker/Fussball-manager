@@ -54,7 +54,7 @@ function markMoves(season){
 function liveAll(lgName){ // ewige Tabelle inkl. laufender Saison
   const base=JSON.parse(JSON.stringify(H().all[lgName]||{}));
   const lg=S.leagues.find(l=>l.name===lgName);
-  if(lg&&lg.played>0) addAll(base,lgName,table(lg).map((r,i)=>({...r,pos:0})));
+  if(lg&&lg.played>0) addAll({[lgName]:base},lgName,table(lg).map((r,i)=>({...r,pos:0}))); // laufende Saison live dazu
   return Object.entries(base).map(([id,e])=>({id,...e})).filter(e=>T(e.id)).sort((a,b)=>b.p-a.p||(b.tf-b.tg)-(a.tf-a.tg)||b.tf-a.tf);
 }
 const tl=id=>`<button class="tlink" data-act="club:${id}">${hasCrest(id)?crestMini(id):''}${esc(T(id).name)}</button>`;

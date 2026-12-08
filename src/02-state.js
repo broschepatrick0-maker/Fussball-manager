@@ -58,6 +58,7 @@ function fresh(pre){
   startSeason();
   try{ensureRealOwners()}catch(e){}
   try{applyRealSquads()}catch(e){console.warn(e)}
+  try{seedEwig()}catch(e){console.warn(e)}
   if(S.liveMode==='now')try{liveJump()}catch(e){console.warn(e)}
 }
 function addForeign(){

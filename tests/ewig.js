@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:1100}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning')errs.push(m.text().slice(0,200))});
+await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{await menuAct('mscr','free');await menuAct('mlive','now');await menuAct('mgo','free');
+ const f=()=>liveAll('Bundesliga').slice(0,4).map(e=>T(e.id).name+' '+e.sp+' '+e.p+' '+e.tf+':'+e.tg);const o={now:f(),n:liveAll('Bundesliga').length,hist:Object.values(S.teams).filter(t=>t.histOnly).map(t=>t.name)};
+ const k=liveAll('Bundesliga').find(e=>T(e.id).name==='1. FC Kaiserslautern');o.fck=k&&[k.sp,k.p];
+ await menuAct('mscr','free');await menuAct('mlive','start');await menuAct('mgo','free');o.start=f();
+ let g=0;while(!S.done&&g++<420)simDay();newSeason();o.after=f();return o});
+console.log(JSON.stringify(r,null,1),errs);
+await p.evaluate(async()=>{await menuAct('mscr','free');await menuAct('mlive','now');await menuAct('mgo','free');act('ewig:bl')});await p.waitForTimeout(400);
+await p.screenshot({path:'/home/claude/work/ewig.png'});await b.close()})();
