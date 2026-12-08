@@ -215,7 +215,7 @@ function searchRes(){
 function score(m,cup){
   if(m.bye) return `<span class="s open">Freilos</span>`;
   if(m.hg==null) return `<span class="s open">–:–</span>`;
-  const ex=m.pen?`i.E. ${m.pen[0]}:${m.pen[1]}`:m.et?'n.V.':'';
+  const ex=m.ne?'n.E.':m.pen?`i.E. ${m.pen[0]}:${m.pen[1]}`:m.et?'n.V.':'';
   return `<span class="s">${m.hg}:${m.ag}${ex?`<small>${ex}</small>`:''}</span>`;
 }
 function matchRow(m,cup,ctx){

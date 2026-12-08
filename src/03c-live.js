@@ -20,14 +20,29 @@ function liveFill(ids,played,nRounds){
   return go(left,0)?out:null}
 // Startmodus: true = genau am echten Stand einsteigen (wird nur beim Erstellen eines Spiels gesetzt)
 let FRESH_LIVE=false;
-function liveInfo(){const ls=LIVESTAND.filter(x=>x.season===2026);if(!ls.length)return null;return ls.map(L_=>`${(PRO.find(p=>p.id===L_.lg)||{}).name||L_.lg} nach dem ${L_.stand}`).join(', ')}
+function liveInfo(){const ls=LIVESTAND.filter(x=>x.season===2026);if(!ls.length)return null;return ls.map(L_=>`${(PRO.find(p=>p.id===L_.lg)||{}).name||L_.lg} nach dem ${L_.stand}`).concat(LIVEPOKAL.season===2026?[`DFB-Pokal bis zum ${LIVEPOKAL.stand}`]:[]).join(', ')}
 // Neues Spiel bis zum Stichtag vorspulen
 function liveJump(){const ls=S.leagues.filter(l=>l.live);if(!ls.length)return;let g=0;
-  while(!S.done&&g++<400&&ls.some(l=>l.played<l.live.md))simDay();
+  const lc=S.cups.filter(c=>c.live);while(!S.done&&g++<400&&(ls.some(l=>l.played<l.live.md)||lc.some(c=>c.pre&&Object.keys(c.pre).length)))simDay();
   // bis zum Tag vor dem nächsten Spieltag weiter, damit der Kalender auf „heute“ steht
   const nx=Math.min(...ls.map(l=>l.dates[l.played]??Infinity));g=0;while(!S.done&&g++<14&&S.day<nx-2)simDay()}
+// Echter DFB-Pokal (Runde|TT.MM|Heim|Gast|Tore|Tore|e=n.V., p=n.E. – Ergebnis wie in der App, also inkl. Elfmeterschießen)
+const LIVEPOKAL={season:2026,stand:'Achtelfinale',res:"1|21.08|SC St. Tönis 11/20|Eintracht Frankfurt|0|11|;1|21.08|SC Preußen Münster|Karlsruher SC|1|2|;1|21.08|Waldhof Mannheim|1. FC Kaiserslautern|0|1|e;1|21.08|Hansa Rostock|VfB Stuttgart|0|4|;1|22.08|Wehen Wiesbaden|Bayer 04 Leverkusen|0|4|;1|22.08|FC Energie Cottbus|FC Augsburg|0|2|;1|22.08|FC Erzgebirge Aue|TSG Hoffenheim|0|4|;1|22.08|SV Hemelingen|Hannover 96|1|9|;1|22.08|1. FC Saarbrücken|Hertha BSC|3|5|p;1|22.08|Viktoria Köln|1. FC Nürnberg|5|6|p;1|22.08|MSV Duisburg|SV Elversberg|1|3|;1|22.08|Lüneburger SK Hansa|Werder Bremen|0|3|;1|22.08|SV Eintracht Trier|RB Leipzig|0|6|;1|22.08|SG Sonnenhof Großaspach|Arminia Bielefeld|5|2|p;1|22.08|TSV 1860 München|Holstein Kiel|0|2|;1|23.08|SSV Jeddeloh|1. FC Heidenheim|5|2|;1|23.08|SpVgg Greuther Fürth|VfL Bochum|1|2|;1|23.08|Eintracht Braunschweig|1. FC Union Berlin|2|4|;1|23.08|TSV Schott Mainz|Borussia Mönchengladbach|0|5|;1|23.08|VfB 1921 Krieschow|1. FSV Mainz 05|0|9|;1|23.08|FC Carl Zeiss Jena|SV Darmstadt 98|1|2|;1|23.08|Bahlinger SC|1. FC Magdeburg|0|4|;1|23.08|SV Westfalia Rhynern|Dynamo Dresden|0|6|;1|23.08|Fortuna Düsseldorf|SC Freiburg|1|5|;1|23.08|Rot-Weiss Essen|FC St. Pauli|2|0|;1|23.08|1. FC Phönix Lübeck|SC Paderborn 07|2|4|;1|24.08|SC Verl|Hamburger SV|0|3|;1|24.08|VSG Altglienicke|VfL Wolfsburg|8|9|p;1|24.08|Würzburger Kickers|1. FC Köln|1|2|;1|24.08|Hallescher FC|FC Schalke 04|2|5|e;1|01.09|HEBC Hamburg|Borussia Dortmund|0|5|;1|02.09|VfL Osnabrück|FC Bayern München|1|4|;2|27.10|SG Sonnenhof Großaspach|FC Augsburg|2|4|;2|27.10|Rot-Weiss Essen|RB Leipzig|1|2|;2|27.10|VfL Bochum|1. FSV Mainz 05|2|0|;2|27.10|Hamburger SV|Eintracht Frankfurt|1|3|;2|27.10|1. FC Köln|1. FC Union Berlin|5|0|;2|27.10|Borussia Dortmund|Werder Bremen|3|2|;2|27.10|Borussia Mönchengladbach|Karlsruher SC|2|0|;2|27.10|SV Elversberg|SV Darmstadt 98|0|2|;2|28.10|SSV Jeddeloh|Hertha BSC|0|2|;2|28.10|Dynamo Dresden|FC Schalke 04|2|0|;2|28.10|SC Paderborn 07|VfB Stuttgart|0|1|;2|28.10|SC Freiburg|VfL Wolfsburg|3|2|;2|28.10|Holstein Kiel|TSG Hoffenheim|5|4|p;2|28.10|Bayer 04 Leverkusen|1. FC Nürnberg|5|2|;2|28.10|Hannover 96|1. FC Kaiserslautern|0|2|;2|28.10|FC Bayern München|1. FC Magdeburg|6|1|;3|01.12|VfB Stuttgart|Dynamo Dresden|2|1|;3|01.12|Holstein Kiel|1. FC Köln|5|2|;3|01.12|FC Bayern München|Hertha BSC|6|1|;3|01.12|Borussia Mönchengladbach|SV Darmstadt 98|1|2|;3|02.12|Bayer 04 Leverkusen|RB Leipzig|4|5|e;3|02.12|1. FC Kaiserslautern|SC Freiburg|1|2|;3|02.12|Eintracht Frankfurt|Borussia Dortmund|5|2|;3|02.12|VfL Bochum|FC Augsburg|1|2|"};
+function applyLivePokal(){
+  const P=LIVEPOKAL;if(S.season!==P.season)return;const c=S.cups.find(x=>x.type==='dfb');if(!c)return;
+  const byName={};Object.values(S.teams).forEach(t=>{if(!byName[t.name]||lgOf(t.id))byName[t.name]=t.id});
+  const id=n=>{if(!byName[n]){const t=addTeam(n,'',45);S.teams[t].cupOnly=1;byName[n]=t}return byName[n]};
+  const R={};P.res.split(';').forEach(x=>{const [rd,dt,h,a,x1,y1,fl]=x.split('|');const m={h:id(h),a:id(a),hg:+x1,ag:+y1,live:1,dt};
+    if(fl==='e')m.et=true;if(fl==='p'){m.et=true;m.ne=true}m.w=m.hg>m.ag?m.h:m.a;(R[rd]||(R[rd]=[])).push(m)});
+  const rds=Object.keys(R).map(Number).sort((a,b)=>a-b);if(!rds.length)return;
+  const all=[...new Set(R[rds[0]].flatMap(m=>[m.h,m.a]))];
+  c.teams=all;c.R=Math.log2(pow2(all.length));c.played=0;c.winner=null;c.rounds=[R[rds[0]]];c.pre={};rds.slice(1).forEach((r,i)=>c.pre[i+1]=R[r]);c.live={stand:P.stand};
+  const d=cupDates(c);rds.forEach((r,i)=>{const cnt={};R[r].forEach(m=>cnt[m.dt]=(cnt[m.dt]||0)+1);const dt=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0].split('.');d[i]=dayOf(+dt[1],+dt[0])});
+  for(let i=1;i<d.length;i++)if(d[i]<=d[i-1])d[i]=d[i-1]+7;c.dates=d;
+  R[rds[0]].concat(...rds.slice(1).map(r=>R[r])).forEach(m=>delete m.dt)}
 function applyLive(){
   if(S.liveMode==='start')return;
+  try{applyLivePokal()}catch(e){console.warn('Live-Pokal',e)}
   for(const L_ of LIVESTAND){if(S.season!==L_.season)continue;const lg=S.leagues.find(l=>l.id===L_.lg);if(!lg)continue;
     const byName={};lg.teams.forEach(id=>byName[T(id).name]=id);
     const games=L_.res.split(';').map(x=>{const [md,dt,h,a,x1,y1]=x.split('|');return {md:+md,dt,h:byName[h],a:byName[a],hg:+x1,ag:+y1}});

@@ -41,6 +41,7 @@ function playCupRound(c){
   c.played++;
   const winners=rd.map(m=>m.w);
   if(c.played===c.R){c.winner=winners[0];return}
+  if(c.pre&&c.pre[c.played]){c.rounds.push(c.pre[c.played]);delete c.pre[c.played];return} // echte Paarungen (Live-Stand)
   const sh=shuffle(winners),next=[];
   for(let i=0;i<sh.length;i+=2) next.push(pair(sh[i],sh[i+1]));
   c.rounds.push(next);
