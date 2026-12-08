@@ -49,7 +49,8 @@ function seedEwig(){if(S.season!==EWIG_BL.season)return;const lg=L('bl');if(!lg)
   const byName={};Object.values(S.teams).forEach(t=>{if(!byName[t.name]||lgOf(t.id))byName[t.name]=t.id});
   const a=(h.all||(h.all={}))[lg.name]={};
   EWIG_BL.rows.split(';').forEach(x=>{const [n,sp,s,u,nn,tf,tg,p]=x.split('|');let id=byName[n];if(!id){id=addTeam(n,'',40);S.teams[id].histOnly=1;byName[n]=id}
-    const c=cur[n]||{sp:0,s:0,u:0,n:0,tf:0,tg:0,p:0},e={sp:+sp-c.sp,s:+s-c.s,u:+u-c.u,n:+nn-c.n,tf:+tf-c.tf,tg:+tg-c.tg,p:+p-c.p,t:0};e.z=Math.max(1,Math.round(e.sp/34));a[id]=e});
+    const c=cur[n]||{sp:0,s:0,u:0,n:0,tf:0,tg:0,p:0},e={sp:+sp-c.sp,s:+s-c.s,u:+u-c.u,n:+nn-c.n,tf:+tf-c.tf,tg:+tg-c.tg,p:+p-c.p,t:0};if(e.sp<=0)return; // erste Bundesliga-Saison: keine Vorgeschichte, zählt nur live
+    e.z=Math.max(1,Math.round(e.sp/34));a[id]=e});
   h.ewigSrc=h.ewigSrc||{};h.ewigSrc[lg.name]=EWIG_BL.src}
 function applyLive(){
   if(S.liveMode==='start')return;
