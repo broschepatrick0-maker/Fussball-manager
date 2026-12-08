@@ -1,7 +1,7 @@
 # Excel (Vorlage) -> LIVESTAND-Einträge für src/03c-live.js, mit Prüfung
 import sys,collections,re
 from openpyxl import load_workbook
-MAP={'Sport-Club Freiburg':'SC Freiburg','SV Werder Bremen':'Werder Bremen','1. FC Heidenheim 1846':'1. FC Heidenheim','DSC Arminia Bielefeld':'Arminia Bielefeld','VfL Bochum 1848':'VfL Bochum','SG Dynamo Dresden':'Dynamo Dresden'}
+MAP={'Sport-Club Freiburg':'SC Freiburg','SV Werder Bremen':'Werder Bremen','1. FC Heidenheim 1846':'1. FC Heidenheim','DSC Arminia Bielefeld':'Arminia Bielefeld','VfL Bochum 1848':'VfL Bochum','SG Dynamo Dresden':'Dynamo Dresden','F.C. Hansa Rostock':'Hansa Rostock','FC Würzburger Kickers':'Würzburger Kickers','SC Fortuna Köln':'Fortuna Köln','SSV Jahn Regensburg':'Jahn Regensburg','SV Waldhof Mannheim':'Waldhof Mannheim','SV Wehen Wiesbaden':'Wehen Wiesbaden','TSV Alemannia Aachen':'Alemannia Aachen'}
 LGID={'Bundesliga':'bl','2. Bundesliga':'bl2','3. Liga':'l3'}
 w=load_workbook(sys.argv[1],data_only=True)
 vr=[r for r in w['Vereine'].iter_rows(min_row=3,values_only=True) if r[0] in LGID and r[6]]

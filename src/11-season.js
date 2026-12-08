@@ -29,6 +29,11 @@ function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
   const r1=twoLeg(b2[2],bl[15]); log.push('Relegation BL: '+r1.txt);
   [bl[16],bl[17]].forEach(id=>move[id]='bl2'); [b2[0],b2[1]].forEach(id=>move[id]='bl');
   if(r1.w===b2[2]){move[b2[2]]='bl';move[bl[15]]='bl2'}
+  if(l3){ // 3. Liga ohne Regionalligen: Auf-/Abstieg und Relegation mit der 2. Liga, nach unten kein Abstieg
+    const l3ok=l3.filter(id=>okAt(id,2)&&!isRes(T(id).name));
+    if(l3ok.length>=3){const r2=twoLeg(l3ok[2],b2[15]); log.push('Relegation 2. BL: '+r2.txt);
+      [b2[16],b2[17]].forEach(id=>move[id]='l3'); l3ok.slice(0,2).forEach(id=>move[id]='bl2');
+      if(r2.w!==b2[15]){move[r2.w]='bl2';move[b2[15]]='l3'}}}
   }
   if(bl&&b2&&l3&&rlsOk()){
   const r1=twoLeg(b2[2],bl[15]); log.push('Relegation BL: '+r1.txt);
