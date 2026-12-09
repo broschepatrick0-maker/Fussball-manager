@@ -40,7 +40,7 @@ function areaOf(v){
   if(v.tab==='euro'||v.tab==='stars') return 'eu';
   if(v.tab==='cup') return 'cups';
   if(v.tab==='rel')return 'de';
-  if(v.tab==='hall'||v.tab==='season'||v.tab==='save'||v.tab==='vl') return 'hist';
+  if(v.tab==='hall'||v.tab==='past'||v.tab==='season'||v.tab==='save'||v.tab==='vl') return 'hist';
   if(v.tab==='cal') return 'home';
   if(v.tab==='import') return 'de';
   return v.area||'home';
@@ -98,7 +98,7 @@ function sideHTML(a){
     h+=`<h3>Nach Liga</h3>`+['Bundesliga','2. Bundesliga','3. Liga','Premier League','LaLiga','Serie A','Ligue 1','International'].map(n=>navBtn(view.trf&&view.trf.lg===n,n,null,enc({lg:n}))).join('');
   }
   if(a==='hist'){
-    h+=`<h3>Historie</h3>`+navBtn(view.tab==='season','Saisonbilanz & Chronik',null,'season')+navBtn(false,'⏩ Zeitsprung (mehrere Jahre)',null,'jump')+navBtn(view.tab==='hall','Ruhmeshalle & Bestenlisten',null,'hall');
+    h+=`<h3>Historie</h3>`+navBtn(view.tab==='season','Saisonbilanz & Chronik',null,'season')+navBtn(false,'⏩ Zeitsprung (mehrere Jahre)',null,'jump')+navBtn(view.tab==='hall','Ruhmeshalle & Bestenlisten',null,'hall')+navBtn(view.tab==='past','Vergangenheit (bis 2025/26)',null,'past');
     h+=`<h3>Ewige Tabellen</h3>`+['bl','bl2','l3','pl','ll','sa','l1'].map(id=>L(id)).filter(Boolean).map(l=>navBtn(false,l.name,null,'ewig:'+l.id)).join('')+`<p class="note" style="margin:6px 8px">Jede andere Liga: Liga öffnen und über der Tabelle „Ewige Tabelle“ wählen.</p>`;
     h+=`<h3>Spielstand</h3>`+navBtn(view.tab==='save','Spielstand sichern & laden',null,'savev');
     h+=`<button class="nav-i" data-act="reset" style="color:var(--down);margin-top:8px">Spielstand zurücksetzen</button>`;
@@ -135,8 +135,8 @@ function ctxBar(){
     if(S.fav&&T(S.fav)) chips=[['ov','Überblick'],['kal','Kalender'],...(isCareer()?[['karriere','Vorstand']]:[]),['taktik','Taktik'],['kader',S.mgr&&S.mgr.talk&&S.mgr.talk.length?`Kader (${S.mgr.talk.length})`:'Kader'],['jugend','Jugend'],...(favAm()?[['verein','Vereinsleben']]:[]),['markt',favAm()?'Anwerben':'Transfermarkt'],['scout','Scouting'],['fin','Finanzen'],['erfolge','🏅 Erfolge']].map(([k,t])=>chip(view.tab==='fav'&&(view.ftab||'ov')===k,t,'ftab:'+k)).concat(chip(false,'Historie','club:'+S.fav));}
   if(a==='tr'){const enc=o=>'trf:'+encodeURIComponent(JSON.stringify(o)),f=view.trf||{};cur=view.tab==='fin'?'Finanzen':'Transfers';
     chips=[chip(view.tab==='fin','💶 Finanzen','finv'),chip(view.tab==='tr'&&!f.q&&!f.s&&!f.lg&&!f.sort,'Alle Transfers',enc({q:'',s:'',lg:'',p:'',t:'',min:'',sort:''})),chip(f.sort==='fee','Rekorde',enc({sort:'fee',t:'paid'})),chip(f.s===String(S.season),'Diese Saison',enc({s:String(S.season)})),S.fav&&T(S.fav)?chip(f.q===T(S.fav).name,'★ '+T(S.fav).name,enc({q:T(S.fav).name})):''].filter(Boolean);}
-  if(a==='hist'){cur={season:'Chronik',hall:'Ruhmeshalle',save:'Spielstand'}[view.tab]||cur;
-    chips=[chip(view.tab==='season','Chronik','season'),chip(view.tab==='hall','Ruhmeshalle','hall'),chip(false,'Ewige Tabelle BL','ewig:bl'),chip(view.tab==='save','Spielstand','savev')];}
+  if(a==='hist'){cur={season:'Chronik',hall:'Ruhmeshalle',past:'Vergangenheit',save:'Spielstand'}[view.tab]||cur;
+    chips=[chip(view.tab==='season','Chronik','season'),chip(view.tab==='hall','Ruhmeshalle','hall'),chip(view.tab==='past','Vergangenheit','past'),chip(false,'Ewige Tabelle BL','ewig:bl'),chip(view.tab==='save','Spielstand','savev')];}
   return `<div class="ctx"><button class="pick" data-act="ov:nav" title="Auswahl öffnen"><span>${esc(cur)}</span>${svg(CHEV)}</button><div class="chipbar">${chips.join('')}</div></div>`;
 }
 function renderOverlay(){
@@ -274,11 +274,12 @@ function renderEwig(lg,tabs){
   ${rows.map((r,i)=>`<tr class="${lg.teams.includes(r.id)?'':'gone'}"><td class="pos l">${i+1}</td><td class="team">${tl(r.id)}${typeof tradArrow==='function'?tradArrow(r.id):''}</td><td>${r.z}</td><td>${r.t||''}</td><td>${r.sp}</td>${part?'<td>–</td><td>–</td><td>–</td><td>–</td>':`<td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tf}:${r.tg}</td>`}<td>${(()=>{const d=(r.d||0)+r.tf-r.tg;return (d>0?'+':'')+d})()}</td><td class="pts">${r.p}</td><td>${r.sp?(r.p/r.sp).toFixed(2):'–'}</td></tr>`).join('')}
   </tbody></table></div><p class="note" style="margin-top:10px">Grau: Vereine, die aktuell nicht in dieser Liga spielen. Die laufende Saison zählt live mit.${part?' Für diese Liga sind nur Spiele, Tordifferenz und Punkte überliefert – Siege, Remis, Niederlagen und Tore bleiben daher leer.':''}</p>`:`<div class="empty">Noch kein Spiel in dieser Liga gespielt. Simuliere Spieltage, dann füllt sich die ewige Tabelle.</div>`}</div>`;
 }
+function cabHTML(tc){return `<div class="card"><h3 class="ct">Trophäenschrank</h3>${tc.length?`<div class="cab">${tc.map(x=>`<div class="tro ${x.k}${(()=>{const im=trophyImgs(x);return im.length?' img'+(im.length>1?' img2':''):''})()}">${(()=>{const im=trophyImgs(x);return im.length?`<span class="trimgs">${im.map(u=>`<img src="${u}" alt="">`).join('')}</span>`:''})()}<b>${x.n}×</b><span>${esc(x.c)}</span><small title="${esc(x.s.map((v,i)=>v!=null&&x.tr[i]?titleLbl(v,x.cal[i])+': '+x.tr[i]:'').filter(Boolean).join(' · '))}">${x.s.map((v,i)=>v==null?null:titleLbl(v,x.cal[i])).filter(Boolean).join(', ')}${x.s.some(v=>v==null)?(x.s.some(v=>v!=null)?' · ':'')+x.s.filter(v=>v==null).length+'× vor 2026/27':''}</small></div>`).join('')}</div>`:'<div class="empty">Noch kein Titel gewonnen.</div>'}</div>`}
 function trophyCount(id){
   const t=H().titles[id]||[],g={};
-  t.forEach(x=>{g[x.c]=(g[x.c]||{n:0,s:[],tr:[],k:x.k,lv:x.lv??({ucl:-3,uel:-2,uecl:-1,dfb:0.5,lp:3.5}[x.t]??9)});g[x.c].n++;g[x.c].s.push(x.s);g[x.c].tr.push(x.tr||'')});
+  t.forEach(x=>{g[x.c]=(g[x.c]||{n:0,s:[],tr:[],k:x.k,lv:x.lv??({ucl:-3,uel:-2,uecl:-1,dfb:0.5,lp:3.5}[x.t]??9)});g[x.c].n++;g[x.c].s.push(x.s);g[x.c].tr.push(x.tr||'');(g[x.c].cal||(g[x.c].cal=[])).push(x.cal?1:0)});
   // Saisons chronologisch sortieren (Trainer mitsortieren); unbekannte (null) zuletzt
-  Object.values(g).forEach(v=>{const o=v.s.map((s,i)=>[s,v.tr[i]]).sort((a,b)=>(a[0]??1e9)-(b[0]??1e9));v.s=o.map(x=>x[0]);v.tr=o.map(x=>x[1])});
+  Object.values(g).forEach(v=>{const o=v.s.map((s,i)=>[s,v.tr[i],v.cal[i]]).sort((a,b)=>(a[0]??1e9)-(b[0]??1e9));v.s=o.map(x=>x[0]);v.tr=o.map(x=>x[1]);v.cal=o.map(x=>x[2])});
   return Object.entries(g).map(([c,v])=>({c,...v})).sort((a,b)=>a.lv-b.lv||b.n-a.n);
 }
 function weight(x){ // Ruhmes-Punkte je Titel
@@ -317,7 +318,7 @@ function renderHall(){
 function renderClub(id){if(T(id))T(id).seen=S.season;
   if(T(id)&&T(id).histOnly&&!lgOf(id)){const t=T(id),all=H().all||{};const rows=Object.keys(all).map(n=>[n,all[n][id]]).filter(x=>x[1]);
     return `<div class="card"><div class="hd"><div><div class="meta">${typeof TRADITION!=='undefined'&&TRADITION.some(x=>x.alt===t.name)?'Ehemaliger Verein · aufgelöst':'Spielt derzeit in keiner Liga des Spiels'}</div><h2 class="crh">${crestFor(id,40)}${esc(t.name)}</h2>${typeof tradNote==='function'?tradNote(t):''}</div></div>
-    ${rows.length?`<div class="scroll"><table class="et"><thead><tr><th class="l">Ewige Tabelle</th><th>Saisons</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>${rows.map(([n,e])=>`<tr><td class="l">${esc(n)}</td><td>${e.z}</td><td>${e.sp}</td><td>${e.s}</td><td>${e.u}</td><td>${e.n}</td><td>${e.tf}:${e.tg}</td><td class="pts">${e.p}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Echte Bilanz laut kicker. Saisons sind aus der Zahl der Spiele geschätzt.</p>`:''}</div>`}
+    ${rows.length?`<div class="scroll"><table class="et"><thead><tr><th class="l">Ewige Tabelle</th><th>Saisons</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>${rows.map(([n,e])=>`<tr><td class="l">${esc(n)}</td><td>${e.z}</td><td>${e.sp}</td><td>${e.s}</td><td>${e.u}</td><td>${e.n}</td><td>${e.tf}:${e.tg}</td><td class="pts">${e.p}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Echte Bilanz laut kicker. Saisons sind aus der Zahl der Spiele geschätzt.</p>`:''}</div>${trophyCount(id).length?cabHTML(trophyCount(id)):''}`}
   const t=T(id); if(!t) return '<div class="card empty">Verein nicht gefunden.</div>';
   const lg=S.leagues.find(l=>l.teams.includes(id));
   const car=careerOf(id);
@@ -336,7 +337,7 @@ function renderClub(id){if(T(id))T(id).seen=S.season;
   ${clubTransfers(id)}
   <div class="card"><h3 class="ct">Spiele ${S.season}/${String(S.season+1).slice(2)}</h3>${tm.length?`${clubGamesMob(id,tm)}<div class="scroll deskonly"><table><thead><tr><th class="l">Wettbewerb</th><th class="l">Runde</th><th class="l">Heim</th><th>Ergebnis</th><th class="l">Gast</th><th></th></tr></thead><tbody>${tm.filter(x=>x.done).concat(tm.filter(x=>!x.done).slice(0,3)).map(x=>`<tr><td class="l meta">${esc(x.comp)}</td><td class="l meta">${x.rd}</td><td class="l${x.m.h===id?' w':''}">${tl(x.m.h)}</td><td>${x.m.hg!=null?`<button class="tlink" data-act="mt:${mref(x.m,x.ctx)}" title="Spielbericht">${x.m.hg+':'+x.m.ag+(x.m.pen?' i.E.':x.m.et?' n.V.':'')}</button>`:x.ctx.canLive?`<button class="btn sm live" data-act="mt:${mref(x.m,x.ctx)}">▶ Live</button>`:'–:–'}</td><td class="l${x.m.a===id?' w':''}">${tl(x.m.a)}</td><td>${x.m.hg!=null?`<i class="fi f-${res(x.m,id)}">${res(x.m,id)}</i>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Keine Spiele in dieser Saison.</div>'}</div>
   ${rivalsCard(id)}${kitCard(id)}
-  <div class="card"><h3 class="ct">Trophäenschrank</h3>${tc.length?`<div class="cab">${tc.map(x=>`<div class="tro ${x.k}${(()=>{const im=trophyImgs(x);return im.length?' img'+(im.length>1?' img2':''):''})()}">${(()=>{const im=trophyImgs(x);return im.length?`<span class="trimgs">${im.map(u=>`<img src="${u}" alt="">`).join('')}</span>`:''})()}<b>${x.n}×</b><span>${esc(x.c)}</span><small title="${esc(x.s.map((v,i)=>v!=null&&x.tr[i]?sl(v)+': '+x.tr[i]:'').filter(Boolean).join(' · '))}">${x.s.filter(v=>v!=null).map(sl).join(', ')}${x.s.some(v=>v==null)?(x.s.some(v=>v!=null)?' · ':'')+x.s.filter(v=>v==null).length+'× vor 2026/27':''}</small></div>`).join('')}</div>`:'<div class="empty">Noch kein Titel gewonnen.</div>'}</div>
+  ${cabHTML(tc)}
   <div class="card"><h3 class="ct">Saisonverlauf</h3>${car.length?`${clubCareerMob(car,mv)}<div class="scroll deskonly"><table><thead><tr><th class="l">Saison</th><th class="l">Liga</th><th>Platz</th><th>Pkt</th><th class="l">Pokale</th><th class="l"></th></tr></thead><tbody>
     ${car.slice().reverse().map(e=>`<tr><td class="l">${sl(e.s)}${e.live?' <span class="tag">läuft</span>':''}</td><td class="l">${esc(e.lg)}</td><td>${e.pos===1&&!e.live?'<b>1. 🏆</b>':e.pos+'.'}</td><td>${e.p}</td><td class="l team">${e.cups.map(c=>`${esc(c.c)}: ${c.r==='Sieger'?'<b>Sieger</b>':c.r}`).join('<br>')||'–'}</td><td class="l">${mv[e.mv]||''}</td></tr>`).join('')}
     </tbody></table></div>`:'<div class="empty">Noch keine Spiele gespielt.</div>'}</div>${clubSancHTML(id)}${legendsHTML(id)}`;

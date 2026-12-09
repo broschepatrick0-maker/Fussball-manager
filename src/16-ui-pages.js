@@ -197,6 +197,7 @@ function render(){
   else if(view.tab==='cup'&&S.cups.find(c=>c.id===view.id)) h=renderCup(S.cups.find(c=>c.id===view.id));
   else if(view.tab==='import') h=renderImport();
   else if(view.tab==='hall') h=renderHall();
+  else if(view.tab==='past') h=renderPast();
   else if(view.tab==='vl') h=renderClubLife();
   else if(view.tab==='stars') h=renderStars();
   else if(view.tab==='rel') h=renderRel();
@@ -229,6 +230,8 @@ function render(){
   {const fl=document.getElementById('finLv');if(fl)fl.onchange=()=>{view.finLv=fl.value;render()}}
   {const cs=document.getElementById('chronSel');if(cs)cs.onchange=()=>{view.chron=+cs.value;render()}}
   const hs=document.getElementById('hallLg'); if(hs) hs.onchange=()=>{view.hallLg=hs.value;render()};
+  const pl=document.getElementById('pastLg'); if(pl) pl.onchange=()=>{view.pastLg=pl.value;view.pastS=null;render()};
+  const ps=document.getElementById('pastS'); if(ps) ps.onchange=()=>{view.pastS=ps.value;render()};
   if(view.tab==='import'){['iName','iKreis','iTxt','iUp'].forEach(id=>$(id).oninput=readImport);['iVb','iLv'].forEach(id=>$(id).onchange=()=>{readImport();view.iup='';render()});
     const fi=$('ocrIn');if(fi)fi.onchange=()=>{readImport();const fs=[...fi.files];if(fs.length)ocrFiles(fs)}}
 }
@@ -362,6 +365,7 @@ function act(a){
     const d=old-xi(t.sq);t.sq.forEach(pid=>P()[pid].s=+(P()[pid].s+d).toFixed(1));recalc(t.id);save();toast(list.length+' echte Spieler übernommen')}
   else if(k==='ewig'){view={...view,tab:'league',id:v,md:null,lmode:'ewig'}}
   else if(k==='hall'){view={...view,tab:'hall'}}
+  else if(k==='past'){view={...view,tab:'past'};if(v){const [l,se]=v.split('|');view.pastLg=l;view.pastS=se||null}}
   else if(k==='relall'){view={tab:'rel'}}
   else if(k==='stars'){view={tab:'stars',st:view.st}}
   else if(k==='stf'){view.st=view.st||{};view.st[v]=w}
