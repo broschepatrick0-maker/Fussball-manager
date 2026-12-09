@@ -64,7 +64,9 @@ function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
   // Oberliga-Meister in die Regionalliga
   const ob=S.leagues.filter(l=>l.level===5);
   const nordRunde=[];
-  ob.forEach(l=>{const c=st[l.id].find(id=>!move[id]&&okAt(id,4));if(!c)return;if(c!==st[l.id][0])log.push(`${l.name}: ${T(st[l.id][0]).name} darf als Zweitvertretung nicht aufsteigen`);
+  // Übergang (nicht alle Oberligen im Spiel): Aufstieg nur, wenn die Regionalliga Platz hat oder unten ein Absteiger mit passender Oberliga steht
+  const rlRoom=id=>{if(!S.only||!L(id))return true;if(L(id).teams.length<18)return true;return (st[id]||[]).slice(-4).some(t=>S.leagues.some(l=>l.level===5&&(l.vbs||[l.vb]).includes(T(t).vb)))};
+  ob.forEach(l=>{const c=st[l.id].find(id=>!move[id]&&okAt(id,4));if(!c)return;if(!rlRoom(REGION[l.vb]||'rlw')){log.push(`${l.name}: Meister ${T(c).name} bleibt – in der ${L(REGION[l.vb]||'rlw').name} ist kein Platz frei, solange nicht alle Oberligen der Staffel im Spiel sind`);return}if(c!==st[l.id][0])log.push(`${l.name}: ${T(st[l.id][0]).name} darf als Zweitvertretung nicht aufsteigen`);
     // Regionalliga Nord: Meister aus Hamburg, Schleswig-Holstein und Bremen spielen eine Aufstiegsrunde
     if(['HH','SH','HB'].includes(l.vb)&&(REGION[l.vb]==='rln')){nordRunde.push(c);return}
     move[c]=REGION[l.vb]||'rlw';log.push(`Aufstieg in die ${L(move[c]).name}: ${T(c).name}`)});
@@ -136,9 +138,11 @@ function newSeason(){Object.values(S.teams).forEach(t=>{if(t.lr){delete t.lr;del
     const order=st[id].filter(x=>lg.teams.includes(x));
     if(lg.teams.length<target) log.push(`${lg.name} spielt mit ${lg.teams.length} Teams – importiere eine Oberliga der Region, damit Aufsteiger nachrücken`);
     while(lg.teams.length>target){
-      const victim=order.filter(x=>lg.teams.includes(x)).pop(); if(!victim) break;
-      const cands=S.leagues.filter(l=>l.level===5&&(l.vbs||[l.vb]).includes(T(victim).vb)),hl=homeLeagues(victim);
-      if(!cands.length){log.push(`${lg.name} spielt mit ${lg.teams.length} Teams – ohne Oberliga im Spiel steigt niemand ab`);break} // nie ins Nichts absteigen
+      // Absteiger: unter den letzten vier der am schlechtesten platzierte, für den es eine Oberliga im Spiel gibt (nie ins Nichts)
+      const ocands=t=>S.leagues.filter(l=>l.level===5&&(l.vbs||[l.vb]).includes(T(t).vb));
+      const zone=order.filter(x=>lg.teams.includes(x)).slice(-4).reverse(),victim=zone.find(x=>ocands(x).length&&x!==S.fav);
+      if(!victim){log.push(`${lg.name} spielt mit ${lg.teams.length} Teams – ohne passende Oberliga im Spiel steigt niemand ab`);break}
+      const cands=ocands(victim),hl=homeLeagues(victim);
       lg.teams=lg.teams.filter(x=>x!==victim);
       const dest=cands.find(l=>hl.includes(l.name))||cands.sort((a,b)=>a.teams.length-b.teams.length)[0];
       if(dest){dest.teams.push(victim);log.push(`Abstieg aus der ${lg.name}: ${T(victim).name} → ${dest.name}`)}
@@ -154,7 +158,7 @@ function newSeason(){Object.values(S.teams).forEach(t=>{if(t.lr){delete t.lr;del
       const dest=vl.find(l=>hl.includes(l.name))||vl.sort((a,b)=>a.teams.length-b.teams.length)[0];
       ol.teams=ol.teams.filter(x=>x!==victim);dest.teams.push(victim);order.splice(order.indexOf(victim),1);log.push(`Abstieg aus der ${ol.name}: ${T(victim).name} → ${dest.name}`)}
     // ohne Verbandsliga im Spiel: höchstens 2 Teams über Sollgröße, die übrigen Schlusslichter steigen in die (nicht gespielte) Landesliga ab
-    g=0;while(ol.teams.length>ol.size+2&&g++<8){const victim=order.slice().reverse().find(x=>ol.teams.includes(x)&&x!==S.fav);if(!victim)break;
+    g=0;while(!S.only&&ol.teams.length>ol.size+2&&g++<8){const victim=order.slice().reverse().find(x=>ol.teams.includes(x)&&x!==S.fav);if(!victim)break;
       ol.teams=ol.teams.filter(x=>x!==victim);order.splice(order.indexOf(victim),1);log.push(`Abstieg aus der ${ol.name}: ${T(victim).name} (in die Landesliga, nicht eingetragen)`)}
     // zu klein: zusätzliche Aufsteiger aus den Verbandsligen (nach Abschlusstabelle)
     g=0;while(ol.teams.length<ol.size&&g++<6){const feeders=S.leagues.filter(l=>l.level===6&&!l.foreign&&(l.up===ol.name||(PRESETS.find(p=>p.name===l.name)||{}).up===ol.name));
