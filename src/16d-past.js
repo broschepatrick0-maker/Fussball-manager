@@ -1,5 +1,5 @@
 // Vergangenheit: echte Wettbewerbe vor 2026/27 aus der Vergangenheits-Excel (PAST in 03d-past.js)
-function pastTeam(n){const t=n&&teamByName(n);return t?tl(t.id):esc(n)}
+function pastTeam(n){if(!n)return '';const t=teamByName(pastName(n));if(!t)return esc(n);return pastName(n)===n?tl(t.id):`<button class="tlink" data-act="club:${t.id}" title="heute: ${esc(t.name)}">${hasCrest(t.id)?crestMini(t.id):''}${esc(n)}</button>`}
 function pastSeasons(lg){
   const set=new Set();PAST.tab.forEach(r=>{if(r[0]===lg)set.add(r[1])});
   if(/Meisterschaft/.test(lg)){PAST.meister.forEach(r=>set.add(r[0]));PAST.end.forEach(r=>set.add(r[0]))}
@@ -18,8 +18,8 @@ function renderPast(){
   let body='';
   // Meister-Karte (Endrunden-Zeit)
   const m=PAST.meister.find(r=>r[0]===se&&/Meisterschaft/.test(lg));
-  if(m){const img=k.s<=1943?VIKTORIA_IMG:TROPHY_IMG['Deutscher Meister'];
-    body+=`<div class="pastm"><img src="${img}" alt=""><div><div class="meta">Deutscher Meister ${pastLbl(se)}</div><h3>${pastTeam(m[1])}</h3>
+  if(m){const img=pastNone(m[1])?'':k.s<=1943?VIKTORIA_IMG:TROPHY_IMG['Deutscher Meister'];
+    body+=`<div class="pastm">${img?`<img src="${img}" alt="">`:''}<div><div class="meta">Deutscher Meister ${pastLbl(se)}</div><h3>${pastNone(m[1])?'Kein Meister':pastTeam(m[1])}</h3>
     ${m[2]?`<div class="meta">Trainer: ${esc(m[2])}</div>`:''}${m[3]?`<div>Endspiel gegen ${pastTeam(m[3])}${m[4]?` <b>${esc(m[4])}</b>`:''}</div>`:''}${m[5]?`<div class="meta">${esc(m[5])}</div>`:''}</div></div>`}
   // Endrunde: Spiele nach Runden
   const games=PAST.end.filter(r=>r[0]===se&&/Meisterschaft/.test(lg));
@@ -32,7 +32,7 @@ function renderPast(){
     ${rows.map(r=>`<tr><td class="pos l">${r[2]??''}</td><td class="team">${pastTeam(r[3])}</td>${has(4)?`<td>${r[4]??''}</td>`:''}${has(5)?`<td>${r[5]??''}</td><td>${r[6]??''}</td><td>${r[7]??''}</td>`:''}${has(8)?`<td>${r[8]??''}:${r[9]??''}</td><td>${r[8]!=null&&r[9]!=null?(r[8]-r[9]>0?'+':'')+(r[8]-r[9]):''}</td>`:''}<td><b>${r[10]??''}</b>${r[11]!=null?':'+r[11]:''}</td><td class="l meta">${esc(r[12]||'')}</td></tr>`).join('')}</tbody></table></div>`}
   if(!body)body='<div class="empty">Für diese Saison sind noch keine Daten eingetragen.</div>';
   // Meisterliste
-  const ml=/Meisterschaft/.test(lg)&&PAST.meister.length>1?`<div class="card"><h3 class="ct">Alle Meister</h3><ol class="rank">${PAST.meister.map(r=>`<li><span class="rk">${pastLbl(r[0])}</span>${pastTeam(r[1])}${r[2]?` <small class="meta">${esc(r[2])}</small>`:''}</li>`).join('')}</ol></div>`:'';
+  const ml=/Meisterschaft/.test(lg)&&PAST.meister.length>1?`<div class="card"><h3 class="ct">Alle Meister</h3><ol class="rank pastml">${PAST.meister.map(r=>`<li><span class="rk">${pastLbl(r[0])}</span>${pastNone(r[1])?'<span class="meta">kein Meister</span>':pastTeam(r[1])}${r[2]?` <small class="meta">${esc(r[2])}</small>`:''}</li>`).join('')}</ol></div>`:'';
   return `<div class="card"><div class="hd"><div><div class="meta">${L_[1]?L_[1]+'. Spielklasse · ':''}${esc(L_[4]||'')} · ${esc(L_[2])}${L_[3]?'–'+esc(L_[3]):''}</div><h2 class="lgt">${logo}${esc(lg)}</h2></div></div>
   <div class="pastsel"><label class="meta">Wettbewerb<select id="pastLg" class="search">${opts}</select></label><label class="meta">Saison<select id="pastS" class="search">${sopts}</select></label></div>
   ${L_[5]?`<p class="note">${esc(L_[5])}</p>`:''}${body}</div>${ml}`;

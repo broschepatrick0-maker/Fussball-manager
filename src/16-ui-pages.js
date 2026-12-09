@@ -438,10 +438,13 @@ function migrateLoaded(){
   if(!S.only&&restorePresets())added=true;
   for(const p of (S.only?[]:PRESETS)){
     const lg=S.leagues.find(l=>l.name===p.name); if(!lg) continue;
-    const have=new Set(Object.values(S.teams).map(t=>t.name));
+    const have=new Set(Object.values(S.teams).filter(t=>!t.histOnly).map(t=>t.name));
     const miss=p.teams.map(n=>n.split('|')).filter(([n])=>!have.has(n));
     if(!miss.length) continue;
-    miss.forEach(([n,v])=>{const id=addTeam(n,v||p.vb,(BASE[p.level]||30)-2);T(id).lv=lg.level;lg.teams.push(id)});
+    // Ein ehemaliger Verein (Geist aus der Geschichte) mit gleichem Namen wird übernommen statt doppelt angelegt
+    miss.forEach(([n,v])=>{const g=Object.values(S.teams).find(t=>t.histOnly&&t.name===n&&!lgOf(t.id));let id;
+      if(g){id=g.id;delete g.histOnly;g.vb=g.vb||v||p.vb;g.r=(BASE[p.level]||30)-2}else id=addTeam(n,v||p.vb,(BASE[p.level]||30)-2);
+      T(id).lv=lg.level;lg.teams.push(id)});
     lg.rounds=schedule(lg.teams);lg.played=0;added=true;
   }
   if(S.pl){Object.values(S.pl).forEach(p=>p.s=+clampS(p.s).toFixed(1));Object.values(S.teams).forEach(t=>{if(t.sq)recalc(t.id);if(t.bud!=null)t.bud=Math.min(t.bud,1.5e9)});
