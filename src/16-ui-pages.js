@@ -450,6 +450,8 @@ function migrateLoaded(){
     const removed=dedupeLeagues();
     if(removed){startSeason();added=true;setTimeout(()=>toast(`${removed} doppelte Vereine entfernt – die laufende Saison startet neu`),400)}
   }
+  // echte Titel aus neueren Excel-Versionen in bestehende Spielstände nachtragen (nur Spiele mit echtem Stand)
+  try{const h=H();if(h&&h.titleSeed){const a=JSON.stringify([h.titleSeed,h.pastM||{}]);seedTitles();if(a!==JSON.stringify([h.titleSeed,h.pastM||{}]))added=true}}catch(e){console.warn('Titel',e)}
   if(!S.pool&&!S.only){addForeign();if(S.cups.every(c=>c.played===0)) buildCups();buildEuro();added=true}
   if(added){
     if(S.cups.every(c=>c.played===0)) buildCups();

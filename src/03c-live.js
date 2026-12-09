@@ -108,11 +108,14 @@ SIEGER.rl=[["Regionalliga Nord", 2011, "Hallescher FC", ""], ["Regionalliga Nord
 // Saison-Text aus der Vergangenheits-Excel: "1903" (Kalenderjahr/Endspieljahr) oder "1963/64"
 function pastKey(t){t=String(t||'').trim();let m=t.match(/^(\d{4})\/\d{2,4}$/);if(m)return{s:+m[1],cal:0};m=t.match(/^(\d{4})$/);return m?{s:+m[1]-1,cal:1}:null}
 function titleLbl(s,cal){return s==null?'?':cal?String(s+1):s+'/'+String(s+1).slice(2)}
-function seedTitles(){const h=H();const v=h.titleSeed||0;if(v>=3)return;h.titleSeed=3;h.titles=h.titles||{};
+// Deutsche Meister vor der Bundesliga (Jahr des Endspiels; s = Startjahr, cal = Anzeige als Jahr).
+// Je Jahr nur einmal – neue Jahre aus späteren Excel-Versionen kommen auch in alte Spielstände.
+function seedPastTitles(h){if(typeof PAST==='undefined')return;const done=h.pastM||(h.pastM={});
+  PAST.meister.forEach(([y,n,tr])=>{const k=pastKey(y);if(!k||done[y])return;let t=teamByName(n);if(!t){const id=addTeam(n,'',40);S.teams[id].histOnly=1;t=T(id)}
+    (h.titles[t.id]||(h.titles[t.id]=[])).push({s:k.s,cal:k.cal,c:LIGA_TITEL[1],k:'liga',lv:1,real:1,tr});done[y]=1})}
+function seedTitles(){const h=H();h.titles=h.titles||{};seedPastTitles(h);const v=h.titleSeed||0;if(v>=3)return;h.titleSeed=3;
   const tid=n=>{let t=teamByName(n);if(!t){const id=addTeam(n,'',40);S.teams[id].histOnly=1;t=T(id)}return t.id};
   const add=(n,e)=>{const id=tid(n);(h.titles[id]||(h.titles[id]=[])).push(e)};
-  // Stufe 3: Deutsche Meister vor der Bundesliga (Jahr des Endspiels; s = Startjahr der Saison, cal = Anzeige als Jahr)
-  if(typeof PAST!=='undefined')PAST.meister.forEach(([y,n,tr])=>{const k=pastKey(y);if(k)add(n,{s:k.s,cal:k.cal,c:LIGA_TITEL[1],k:'liga',lv:1,real:1,tr})});
   if(v>=2)return;
   SIEGER.sc.forEach(([y,n,tr])=>add(n,{s:y,c:'Supercup',k:'pokal',t:'sc',real:1,tr}));
   SIEGER.rl.forEach(([l,y,n,tr])=>add(n,{s:y,c:'Meister '+l,k:'liga',lv:4,real:1,tr}));
