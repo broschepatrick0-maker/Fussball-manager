@@ -10,7 +10,7 @@ S=lambda v:'' if v is None else str(v).strip()
 def num(v):
   try:return None if v in (None,'') else int(v)
   except Exception:return None
-ligen=[[S(r[0]),num(r[1]),S(r[2]),S(r[3]),S(r[4]),S(r[5])] for r in rows('Ligen') if S(r[0])]
+ligen=[[S(r[0]),num(r[1]),S(r[2]),S(r[3]),S(r[4]),S(r[5])]+([S(r[6])] if len(r)>6 and S(r[6]) else []) for r in rows('Ligen') if S(r[0])]
 tab=[[S(r[0]),S(r[1]),num(r[2]),S(r[3])]+[num(x) for x in r[4:12]]+[S(r[12])] for r in rows('Tabellen') if S(r[0]) and S(r[3])]
 meister=[[S(r[0]),S(r[1]),S(r[2]),S(r[3]),S(r[4]),S(r[5])] for r in rows('Meister vor 1963') if S(r[0]) and S(r[1])]
 end=[[S(r[0]),S(r[1]),S(r[2]),S(r[3]),S(r[4]),num(r[5]),num(r[6]),S(r[7])] for r in rows('Endrunden') if S(r[0]) and S(r[3])]
