@@ -22,7 +22,7 @@ const OL_RPS={name:'Oberliga Rheinland-Pfalz/Saar',vb:'SW',level:5,kreis:null,
 const OL_SH={name:'Oberliga Schleswig-Holstein',vb:'SH',level:5,kreis:null,
  teams:['FC Kilia Kiel','Holstein Kiel II','VfR Neumünster','Heider SV','TSB Flensburg','Oldenburger SV','TuS Rotenhof','PSV Union Neumünster','SV Eichede','SC Rapid Lübeck','Phönix Lübeck II','Eckernförder SV','TSV Nordmark Satrup','Kaltenkirchener TS','MTSV Hohenwestedt','VfB Lübeck II']};
 const OL_HH={name:'Oberliga Hamburg',vb:'HH',level:5,kreis:null,
- teams:['USC Paloma','Hamburger Turnerschaft 1816','SC Victoria Hamburg','TuS Dassendorf','Niendorfer TSV','SC Vorwärts-Wacker 04','Altona 93','Türk Birlikspor Pinneberg','TSV Sasel','ETSV Hamburg','FC Süderelbe','Hamburger Eisenbahner BC','FC Teutonia 05 Ottensen','Wandsbeker TSV Concordia','TSV Buchholz 08','Eintracht Norderstedt II','FK Nikola Tesla','TuRa Harksheide']};
+ teams:['USC Paloma Hamburg','Hamburger Turnerschaft 1816','SC Victoria Hamburg','TuS Dassendorf','Niendorfer TSV','SC Vorwärts-Wacker Billstedt','Altona 93','Türk Birlikspor','TSV Sasel','ETSV Hamburg','FC Süderelbe','HEBC Hamburg','FC Teutonia 05 Ottensen','Wandsbeker TSV Concordia','TSV Buchholz 08','Eintracht Norderstedt II','FK Nikola Tesla','TuRa Harksheide']};
 const OL_HB={name:'Bremen-Liga',vb:'HB',level:5,kreis:null,
  teams:['SV Hemelingen','Brinkumer SV','OSC Bremerhaven','Blumenthaler SV','Leher TS','ESC Geestemünde','SG Aumund-Vegesack','KSV Vatan Sport Bremen','TV Eiche Horn','BTS Neustadt','FC Union 60 Bremen','TuS Schwachhausen','SV Grohn','Werder Bremen III','SV Woltmershausen','FC Oberneuland']};
 const OL_NI={name:'Oberliga Niedersachsen',vb:'NI',level:5,kreis:null,
