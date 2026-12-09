@@ -250,16 +250,16 @@ function resBlocked(lg){if(lg.foreign||lg.level<=1)return [];const D=deLevels(),
   return out}
 function renderLeague(lg){
   const tabs=`<div class="seg" role="tablist"><button class="${view.lmode!=='ewig'?'on':''}" data-act="lmode:cur">Saison ${S.season}/${String(S.season+1).slice(2)}</button><button class="${view.lmode==='stats'?'on':''}" data-act="lmode:stats">Statistik</button><button class="${view.lmode==='arch'?'on':''}" data-act="lmode:arch">Vorjahre</button><button class="${view.lmode==='ewig'?'on':''}" data-act="lmode:ewig">Ewige Tabelle</button></div>`;
-  if(view.lmode==='arch') return `<div class="card"><div class="hd"><div><div class="meta">${LEVELS[lg.level]||''} · Abschlusstabellen</div><h2>${esc(lg.name)}</h2></div></div>${pyrNav(lg)}${tabs}<div style="margin-top:10px">${archHTML(lg)}</div></div>`;
+  if(view.lmode==='arch') return `<div class="card"><div class="hd"><div><div class="meta">${LEVELS[lg.level]||''} · Abschlusstabellen</div>${lgTitle(lg)}</div></div>${pyrNav(lg)}${tabs}<div style="margin-top:10px">${archHTML(lg)}</div></div>`;
   if(view.lmode==='ewig') return renderEwig(lg,tabs);
-  if(view.lmode==='stats') return `<div class="card"><div class="hd"><div><div class="meta">${LEVELS[lg.level]||''} · Saison ${sl2(S.season)}</div><h2>${esc(lg.name)}</h2></div></div>${pyrNav(lg)}${tabs}<div style="margin-top:10px">${statsHTML(lg)}</div></div>`;
+  if(view.lmode==='stats') return `<div class="card"><div class="hd"><div><div class="meta">${LEVELS[lg.level]||''} · Saison ${sl2(S.season)}</div>${lgTitle(lg)}</div></div>${pyrNav(lg)}${tabs}<div style="margin-top:10px">${statsHTML(lg)}</div></div>`;
   const t=table(lg),n=t.length;
   if(view.md==null||view.md>=lg.rounds.length) view.md=Math.min(Math.max(lg.played-1,0),lg.rounds.length-1);
   const md=view.md, rd=lg.rounds[md]||[];
   const sub=lg.foreign?`${lg.land} · 1. Liga · Saison ${S.season}/${String(S.season+1).slice(2)}`:lg.level<=4?`${LEVELS[lg.level]} · Saison ${S.season}/${String(S.season+1).slice(2)}`:`${LEVELS[lg.level]} · ${VB[lg.vb]}${lg.kreis?' · Kreis '+esc(lg.kreis):''}`;
   const bye=lg.teams.length%2?lg.teams.filter(id=>!rd.some(m=>m.h===id||m.a===id)):[];
   const noUp=resBlocked(lg);
-  return `<div class="card"><div class="hd"><div><div class="meta">${sub}</div><h2>${esc(lg.name)}</h2></div>
+  return `<div class="card"><div class="hd"><div><div class="meta">${sub}</div>${lgTitle(lg)}</div>
     <div>${lg.real?'<span class="tag real">Echte Vereine 26/27</span>':''} <span class="tag">${lg.played}/${lg.rounds.length} Spieltage</span>${lg.custom?` <button class="btn${view.delAsk===lg.id?' warn':''}" data-act="del:${lg.id}">${view.delAsk===lg.id?'Wirklich löschen?':'Liga entfernen'}</button>`:''}</div></div>
     ${pyrNav(lg)}${tabs}<div class="grid2"><div class="scroll"><table class="lt"><thead><tr><th class="l">Pl.</th><th class="l">Verein</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>
     ${t.map((r,i)=>`<tr class="z-${zone(lg,i,n)}${r.id===view.team?' hl':''}"><td class="pos l">${i+1}</td><td class="team">${tl(r.id)}${noUp.some(x=>x.id===r.id)?' <span class="tag nup" title="Darf nicht aufsteigen (Reserve-Regel)">⛔</span>':''}${lg.pen&&lg.pen[r.id]?` <span class="tag no" title="Punktabzug (Sportgericht/Insolvenz)">${lg.pen[r.id]}</span>`:''}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tf}:${r.tg}</td><td>${r.tf-r.tg>0?'+':''}${r.tf-r.tg}</td><td class="pts">${r.p}</td></tr>`).join('')}
@@ -269,7 +269,7 @@ function renderLeague(lg){
 }
 function renderEwig(lg,tabs){
   const rows=liveAll(lg.name),seasons=(S.season-2026)+(lg.played>0?1:0),part=!!(H().ewigPart||{})[lg.name];
-  return `<div class="card"><div class="hd"><div><div class="meta">${lg.foreign?lg.land:LEVELS[lg.level]} · ${(H().ewigSrc||{})[lg.name]?`echte Geschichte (${esc(H().ewigSrc[lg.name])}), weiter live gezählt`:'alle Spielzeiten seit 2026/27'}, inkl. laufender Saison</div><h2>${esc(lg.name)}</h2></div>${(H().ewigSrc||{})[lg.name]?'':`<span class="tag">${seasons} ${seasons===1?'Saison':'Saisons'}</span>`}</div>${tabs}
+  return `<div class="card"><div class="hd"><div><div class="meta">${lg.foreign?lg.land:LEVELS[lg.level]} · ${(H().ewigSrc||{})[lg.name]?`echte Geschichte (${esc(H().ewigSrc[lg.name])}), weiter live gezählt`:'alle Spielzeiten seit 2026/27'}, inkl. laufender Saison</div>${lgTitle(lg)}</div>${(H().ewigSrc||{})[lg.name]?'':`<span class="tag">${seasons} ${seasons===1?'Saison':'Saisons'}</span>`}</div>${tabs}
   ${rows.length?`<div class="scroll"><table class="et"><thead><tr><th class="l">Pl.</th><th class="l">Verein</th><th>Saisons</th><th>Titel</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th><th>Pkt/Sp</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr class="${lg.teams.includes(r.id)?'':'gone'}"><td class="pos l">${i+1}</td><td class="team">${tl(r.id)}${typeof tradArrow==='function'?tradArrow(r.id):''}</td><td>${r.z}</td><td>${r.t||''}</td><td>${r.sp}</td>${part?'<td>–</td><td>–</td><td>–</td><td>–</td>':`<td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tf}:${r.tg}</td>`}<td>${(()=>{const d=(r.d||0)+r.tf-r.tg;return (d>0?'+':'')+d})()}</td><td class="pts">${r.p}</td><td>${r.sp?(r.p/r.sp).toFixed(2):'–'}</td></tr>`).join('')}
   </tbody></table></div><p class="note" style="margin-top:10px">Grau: Vereine, die aktuell nicht in dieser Liga spielen. Die laufende Saison zählt live mit.${part?' Für diese Liga sind nur Spiele, Tordifferenz und Punkte überliefert – Siege, Remis, Niederlagen und Tore bleiben daher leer.':''}</p>`:`<div class="empty">Noch kein Spiel in dieser Liga gespielt. Simuliere Spieltage, dann füllt sich die ewige Tabelle.</div>`}</div>`;

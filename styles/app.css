@@ -520,3 +520,5 @@ html,body{max-width:100%;overflow-x:clip}
 .press h4{margin:14px 0 8px}
 .press .stage{text-align:left}.press .stage span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .press .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.lgt{display:flex;align-items:center;gap:10px}.lglogo{height:44px;width:auto;border-radius:4px}
