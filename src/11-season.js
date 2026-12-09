@@ -108,7 +108,8 @@ function decideMoves(st,log){const bl=st.bl,b2=st.bl2,l3=st.l3;
   }
   return move;
 }
-function newSeason(){
+function newSeason(){Object.values(S.teams).forEach(t=>{if(t.lr){delete t.lr;delete t.lrS}}); // Saisonform gilt nur für die Saison mit echtem Stand
+
   {let g=0;while(!S.done&&g++<400)simDay()}
   recordSeason();try{achSeason()}catch(e){console.warn(e)}try{reviewSnap()}catch(e){console.warn(e)}try{devSeasonEnd()}catch(e){console.warn(e)}const oldSeason=S.season;
   const log=[];try{statsSeasonEnd(log)}catch(e){console.warn(e)}try{amSeasonEnd(log)}catch(e){console.warn(e)}const st={};S.leagues.forEach(l=>st[l.id]=table(l).map(r=>r.id));

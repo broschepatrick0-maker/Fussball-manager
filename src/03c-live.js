@@ -27,7 +27,14 @@ function liveFill(ids,played,nRounds,pool){
 let FRESH_LIVE=false;
 function liveInfo(){const ls=LIVESTAND.filter(x=>x.season===2026);if(!ls.length)return null;return ls.map(L_=>`${(PRO.find(p=>p.id===L_.lg)||{}).name||L_.lg} nach dem ${L_.stand}`).concat(LIVEPOKAL.season===2026?[`DFB-Pokal bis zum ${LIVEPOKAL.stand}`]:[]).join(', ')}
 // Neues Spiel bis zum Stichtag vorspulen
-function liveJump(){const ls=S.leagues.filter(l=>l.live);if(!ls.length)return;let g=0;
+// Saisonform: wie viel besser/schlechter ein Verein real spielt, als sein Kader erwarten lässt – ein Teil davon zählt bis Saisonende
+function liveForm(){S.leagues.filter(l=>l.live).forEach(lg=>{const L_=LIVESTAND.find(x=>x.lg===lg.id);if(!L_)return;const by={};lg.teams.forEach(id=>by[T(id).name]=id);
+  const st={};lg.teams.forEach(id=>st[id]={sp:0,p:0});L_.res.split(';').forEach(x=>{const [md,dt,h,a,x1,y1]=x.split('|');const H=by[h],A=by[a];if(!H||!A)return;const g=+x1,k=+y1;st[H].sp++;st[A].sp++;if(g>k)st[H].p+=3;else if(g<k)st[A].p+=3;else{st[H].p++;st[A].p++}});
+  const ids=lg.teams.filter(id=>st[id].sp>0);if(ids.length<4)return;const ppg=ids.map(id=>st[id].p/st[id].sp),r=ids.map(id=>T(id).r);
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))||1};const mp=mean(ppg),sp=sd(ppg),mr=mean(r),sr=sd(r);
+  ids.forEach((id,i)=>{const n=st[id].sp,w=n/(n+LIVEFORM_K),target=mr+(ppg[i]-mp)/sp*sr;T(id).lr=+(w*(target-r[i])).toFixed(2);T(id).lrS=S.season})})}
+const LIVEFORM_K=12;
+function liveJump(){const ls=S.leagues.filter(l=>l.live);if(!ls.length)return;try{liveForm()}catch(e){console.warn('Saisonform',e)}let g=0;
   const lc=S.cups.filter(c=>c.live);while(!S.done&&g++<400&&(ls.some(l=>l.played<l.live.md)||lc.some(c=>c.pre&&Object.keys(c.pre).length)))simDay();
   // bis zum Tag vor dem nächsten Spieltag weiter, damit der Kalender auf „heute“ steht
   const nx=Math.min(...ls.map(l=>l.dates[l.played]??Infinity));g=0;while(!S.done&&g++<14&&S.day<nx-2)simDay()}
