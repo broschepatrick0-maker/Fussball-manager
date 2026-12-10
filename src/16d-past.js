@@ -88,3 +88,25 @@ function pastInfoHTML(lg,L_,ss){
   <div class="halls">${isM?rank('Rekordmeister',meisterR,v=>v.length+'×'):''}${games.length?rank('Meiste Endspiele',finR,v=>v+'×')+rank('Meiste Endrunden-Teilnahmen',teilR,v=>v+'×'):''}</div>
   ${etR.length?`<h3 class="ct" style="margin-top:14px">Ewige Tabelle der Endrunde <span class="meta">(2 Punkte pro Sieg)</span></h3><div class="scroll"><table class="et"><thead><tr><th class="l">Pl.</th><th class="l">Verein</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${etR.map(([k,e],i)=>`<tr><td class="pos l">${i+1}</td><td class="team">${pastClub(k,last[k])}</td><td>${e.sp}</td><td>${e.s}</td><td>${e.u}</td><td>${e.n}</td><td>${e.tf}:${e.tg}</td><td>${e.tf-e.tg>0?'+':''}${e.tf-e.tg}</td><td class="pts">${2*e.s+e.u}</td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
+
+// Saisonverlauf eines Vereins aus der Vergangenheit (Endrunden + eingetragene Tabellen), neueste zuerst
+function pastCareer(id){
+  if(typeof PAST==='undefined')return [];
+  const t=T(id);if(!t)return [];const me=n=>{const x=teamByName(pastName(n));return x&&x.id===id};
+  const out=[],gr=r=>((r[12]||'').match(/^Gruppe\s+[A-Za-z0-9]+/)||[''])[0];
+  // Endrunden
+  const seasons=[...new Set(PAST.end.filter(g=>me(g[3])||me(g[4])).map(g=>g[0]))];
+  seasons.forEach(se=>{const gs=PAST.end.filter(g=>g[0]===se&&(me(g[3])||me(g[4])));const lastR=gs[gs.length-1][1];
+    const m=PAST.meister.find(x=>x[0]===se);const champ=m&&!pastNone(m[1])&&me(m[1]);
+    const tr=PAST.tab.find(r=>r[1]===se&&/Meisterschaft/.test(r[0])&&me(r[3]));
+    let res=champ?'<b>Meister 🏆</b>':/^Finale/.test(lastR)?'Finale':/Platz 3/.test(lastR)?'Halbfinale':esc(lastR.replace(/\s+(Wiederholung|Hinspiel|Rückspiel)$/,''));
+    if(tr&&!champ&&/^Gruppe/.test(lastR))res=`${esc(gr(tr)||lastR)}: ${tr[2]}.`;
+    const w=gs.filter(g=>me(g[3])?g[5]>g[6]:g[6]>g[5]).length,d=gs.filter(g=>g[5]!=null&&g[5]===g[6]).length,l=gs.filter(g=>g[5]!=null&&(me(g[3])?g[5]<g[6]:g[6]<g[5])).length;
+    out.push({k:pastKey(se),se,lg:'Deutsche Meisterschaft (Endrunde)',res,info:`${w}-${d}-${l}`,lnk:'past:Deutsche Meisterschaft (Endrunde)|'+se})});
+  // Liga-Tabellen (Oberligen usw.)
+  PAST.tab.filter(r=>!/Meisterschaft/.test(r[0])&&me(r[3])).forEach(r=>out.push({k:pastKey(r[1]),se:r[1],lg:r[0],res:r[2]===1?'<b>1. 🏆</b>':(r[2]??'?')+'.',info:r[10]!=null?r[10]+(r[11]!=null?':'+r[11]:'')+' Pkt':'',bem:r[12],lnk:'past:'+r[0]+'|'+r[1]}));
+  return out.filter(e=>e.k).sort((a,b)=>b.k.s-a.k.s||a.lg.localeCompare(b.lg));
+}
+function pastCareerHTML(id){const c=pastCareer(id);if(!c.length)return '';
+  return `<h3 class="ct" style="margin-top:14px">Geschichte vor 2026/27 <span class="meta">(${c.length} Einträge)</span></h3><div class="scroll"><table class="pcar"><thead><tr><th class="l">Saison</th><th class="l">Wettbewerb</th><th class="l">Ergebnis</th><th class="l">Bilanz</th></tr></thead><tbody>
+  ${c.map(e=>`<tr><td class="l"><button class="tlink" data-act="${esc(e.lnk)}">${pastLbl(e.se)}</button></td><td class="l">${esc(e.lg)}</td><td class="l">${e.res}</td><td class="l meta">${e.info}${e.bem?' · '+esc(e.bem):''}</td></tr>`).join('')}</tbody></table></div>`}

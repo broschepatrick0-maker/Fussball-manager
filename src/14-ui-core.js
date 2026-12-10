@@ -318,7 +318,7 @@ function renderHall(){
 function renderClub(id){if(T(id))T(id).seen=S.season;
   if(T(id)&&T(id).histOnly&&!lgOf(id)){const t=T(id),all=H().all||{};const rows=Object.keys(all).map(n=>[n,all[n][id]]).filter(x=>x[1]);
     return `<div class="card"><div class="hd"><div><div class="meta">${typeof TRADITION!=='undefined'&&TRADITION.some(x=>x.alt===t.name)?'Ehemaliger Verein · aufgelöst':'Spielt derzeit in keiner Liga des Spiels'}</div><h2 class="crh">${crestFor(id,40)}${esc(t.name)}</h2>${typeof tradNote==='function'?tradNote(t):''}</div></div>
-    ${rows.length?`<div class="scroll"><table class="et"><thead><tr><th class="l">Ewige Tabelle</th><th>Saisons</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>${rows.map(([n,e])=>`<tr><td class="l">${esc(n)}</td><td>${e.z}</td><td>${e.sp}</td><td>${e.s}</td><td>${e.u}</td><td>${e.n}</td><td>${e.tf}:${e.tg}</td><td class="pts">${e.p}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Echte Bilanz laut kicker. Saisons sind aus der Zahl der Spiele geschätzt.</p>`:''}</div>${trophyCount(id).length?cabHTML(trophyCount(id)):''}`}
+    ${rows.length?`<div class="scroll"><table class="et"><thead><tr><th class="l">Ewige Tabelle</th><th>Saisons</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>${rows.map(([n,e])=>`<tr><td class="l">${esc(n)}</td><td>${e.z}</td><td>${e.sp}</td><td>${e.s}</td><td>${e.u}</td><td>${e.n}</td><td>${e.tf}:${e.tg}</td><td class="pts">${e.p}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Echte Bilanz laut kicker. Saisons sind aus der Zahl der Spiele geschätzt.</p>`:''}</div>${trophyCount(id).length?cabHTML(trophyCount(id)):''}${pastCareer(id).length?`<div class="card"><h3 class="ct">Saisonverlauf</h3>${pastCareerHTML(id)}</div>`:''}`}
   const t=T(id); if(!t) return '<div class="card empty">Verein nicht gefunden.</div>';
   const lg=S.leagues.find(l=>l.teams.includes(id));
   const car=careerOf(id);
@@ -340,7 +340,7 @@ function renderClub(id){if(T(id))T(id).seen=S.season;
   ${cabHTML(tc)}
   <div class="card"><h3 class="ct">Saisonverlauf</h3>${car.length?`${clubCareerMob(car,mv)}<div class="scroll deskonly"><table><thead><tr><th class="l">Saison</th><th class="l">Liga</th><th>Platz</th><th>Pkt</th><th class="l">Pokale</th><th class="l"></th></tr></thead><tbody>
     ${car.slice().reverse().map(e=>`<tr><td class="l">${sl(e.s)}${e.live?' <span class="tag">läuft</span>':''}</td><td class="l">${esc(e.lg)}</td><td>${e.pos===1&&!e.live?'<b>1. 🏆</b>':e.pos+'.'}</td><td>${e.p}</td><td class="l team">${e.cups.map(c=>`${esc(c.c)}: ${c.r==='Sieger'?'<b>Sieger</b>':c.r}`).join('<br>')||'–'}</td><td class="l">${mv[e.mv]||''}</td></tr>`).join('')}
-    </tbody></table></div>`:'<div class="empty">Noch keine Spiele gespielt.</div>'}</div>${clubSancHTML(id)}${legendsHTML(id)}`;
+    </tbody></table></div>`:'<div class="empty">Noch keine Spiele gespielt.</div>'}${pastCareerHTML(id)}</div>${clubSancHTML(id)}${legendsHTML(id)}`;
 }
 function renderEuro(e){
   const t=euroTable(e),lpDone=e.step>=e.nmd;
