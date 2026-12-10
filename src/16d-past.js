@@ -25,7 +25,7 @@ function renderPast(){
     ${m[2]?`<div class="meta">Trainer: ${esc(m[2])}</div>`:''}${m[3]?`<div>Endspiel gegen ${pastTeam(m[3])}${m[4]?` <b>${esc(m[4])}</b>`:''}</div>`:''}${m[5]?`<div class="meta">${esc(m[5])}</div>`:''}</div></div>`}
   // Tabellen (Abschluss- oder Gruppentabellen); Gruppe aus dem Anfang der Bemerkung ("Gruppe A – …")
   const allRows=PAST.tab.filter(r=>r[0]===lg&&r[1]===se);
-  const grp=r=>((r[12]||'').match(/^Gruppe\s+\S+/)||[''])[0];
+  const grp=r=>((r[12]||'').match(/^Gruppe\s+[A-Za-z0-9]+/)||[''])[0];
   const tabHTML=rows=>{rows=rows.slice().sort((a,b)=>(a[2]||99)-(b[2]||99));const has=i=>rows.some(r=>r[i]!=null);const bem=r=>{const g=grp(r);return (r[12]||'').slice(g.length).replace(/^\s*[–-]\s*/,'')};
     return `<div class="scroll" style="margin-top:8px"><table class="lt"><thead><tr><th class="l">Pl.</th><th class="l">Verein</th>${has(4)?'<th>Sp</th>':''}${has(5)?'<th>S</th><th>U</th><th>N</th>':''}${has(8)?'<th>Tore</th><th>Diff</th>':''}<th>Pkt</th><th class="l"></th></tr></thead><tbody>
     ${rows.map(r=>`<tr${/sieger|meister|halbfinale|finale/i.test(bem(r))?' class="z-up"':''}><td class="pos l">${r[2]??''}</td><td class="team">${pastTeam(r[3])}</td>${has(4)?`<td>${r[4]??''}</td>`:''}${has(5)?`<td>${r[5]??''}</td><td>${r[6]??''}</td><td>${r[7]??''}</td>`:''}${has(8)?`<td>${r[8]??''}:${r[9]??''}</td><td>${r[8]!=null&&r[9]!=null?(r[8]-r[9]>0?'+':'')+(r[8]-r[9]):''}</td>`:''}<td><b>${r[10]??''}</b>${r[11]!=null?':'+r[11]:''}</td><td class="l meta">${esc(bem(r))}</td></tr>`).join('')}</tbody></table></div>`};
@@ -33,7 +33,10 @@ function renderPast(){
   // Endrunde: Spiele nach Runden; bei Gruppen erst die Tabelle, dann die Spiele
   const games=PAST.end.filter(r=>r[0]===se&&/Meisterschaft/.test(lg));
   const gameRow=g=>`<div class="pastg"><span class="meta">${esc(g[2])}</span><span class="h">${pastTeam(g[3])}</span><b>${g[5]!=null&&g[6]!=null?g[5]+':'+g[6]:'–:–'}</b><span class="a">${pastTeam(g[4])}</span>${g[7]?`<span class="meta nb">${esc(g[7])}</span>`:''}</div>`;
-  if(games.length){const rounds=[...new Set(games.map(g=>g[1]))];
+  if(games.length){let rounds=[...new Set(games.map(g=>g[1]))];
+    // Gruppen (Gruppe A, B1 …) zusammen und alphabetisch an der Stelle der ersten Gruppe, sonst chronologisch
+    const isG=r=>/^Gruppe\s/.test(r),gs=rounds.filter(isG).sort((a,b)=>a.localeCompare(b,'de',{numeric:true})),fi=rounds.findIndex(isG);
+    if(fi>=0){const rest=rounds.filter(r=>!isG(r));rounds=[...rest.slice(0,fi),...gs,...rest.slice(fi)]}
     body+=rounds.map(r=>{const gr=allRows.filter(x=>grp(x)===r);gr.forEach(x=>used.add(x));
       return `<h3 class="ct" style="margin-top:14px">${esc(r)}</h3>${gr.length?tabHTML(gr):''}<div class="matches"${gr.length?' style="margin-top:6px"':''}>${games.filter(g=>g[1]===r).map(gameRow).join('')}</div>`}).join('')}
   // übrige Tabellen (Abschlusstabelle einer Liga oder Gruppen ohne Spiele)
