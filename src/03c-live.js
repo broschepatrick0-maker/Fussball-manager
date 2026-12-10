@@ -109,7 +109,7 @@ SIEGER.rl=[["Regionalliga Nord", 2011, "Hallescher FC", ""], ["Regionalliga Nord
 function pastKey(t){t=String(t||'').trim();let m=t.match(/^(\d{4})\/\d{2,4}$/);if(m)return{s:+m[1],cal:0};m=t.match(/^(\d{4})$/);return m?{s:+m[1]-1,cal:1}:null}
 function titleLbl(s,cal){return s==null?'?':cal?String(s+1):s+'/'+String(s+1).slice(2)}
 // Historische Namen aus der Vergangenheits-Excel -> Verein im Spiel (nur echte Vorgänger/gleicher Verein)
-const PAST_ALIAS={'SpVgg Fürth':'SpVgg Greuther Fürth','Phönix Karlsruhe':'Karlsruher SC','Victoria Hamburg':'SC Victoria Hamburg','SV Tasmania':'SV Tasmania Berlin','Dresdner SC':'Dresdner SC 1898','Schalke 04':'FC Schalke 04','Meidericher SV':'MSV Duisburg','SV Werder Bremen':'Werder Bremen','SV Waldhof Mannheim':'Waldhof Mannheim','FV Saarbrücken':'1. FC Saarbrücken'};
+const PAST_ALIAS={'SpVgg Fürth':'SpVgg Greuther Fürth','Phönix Karlsruhe':'Karlsruher SC','Victoria Hamburg':'SC Victoria Hamburg','Dresdner SC':'Dresdner SC 1898','Schalke 04':'FC Schalke 04','Meidericher SV':'MSV Duisburg','SV Werder Bremen':'Werder Bremen','SV Waldhof Mannheim':'Waldhof Mannheim','FV Saarbrücken':'1. FC Saarbrücken','Preußen Münster':'SC Preußen Münster','SSV Reutlingen':'SSV Reutlingen 05','Westfalia Herne':'SC Westfalia Herne','Viktoria 89 Berlin':'Viktoria Berlin'};
 const pastName=n=>PAST_ALIAS[n]||n,pastNone=n=>!n||/^(kein|–|-)/i.test(String(n).trim());
 // Deutsche Meister vor der Bundesliga (Jahr des Endspiels; s = Startjahr, cal = Anzeige als Jahr).
 // Je Jahr nur einmal – neue Jahre aus späteren Excel-Versionen kommen auch in alte Spielstände.
