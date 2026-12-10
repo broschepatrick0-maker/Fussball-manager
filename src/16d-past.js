@@ -136,7 +136,7 @@ function pastCareerHTML(id){const c=pastCareer(id);if(!c.length)return '';
 function pastChampCard(title,name,sub){return `<div class="pastm"><div><div class="meta">${esc(title)}</div><h3>${pastNone(name)?'Kein Meister':pastTeam(name)}</h3>${sub||''}</div></div>`}
 function pastSeasonGen(lg,se,typ){let top='',bottom='';
   if(typ==='cup'){const m=pastArr('rm').find(r=>r[0]===lg&&r[1]===se);
-    if(m)top+=pastChampCard(`${lg} ${pastLbl(se)}`,m[2],`${m[3]?`<div>Finale gegen ${pastTeam(m[3])}${m[4]?` <b>${esc(m[4])}</b>`:''}</div>`:''}${m[5]?`<div class="meta">${esc(m[5])}</div>`:''}`);
+    if(m)top+=pastChampCard(`${lg} ${pastLbl(se)}`,m[2],`${m[3]&&!pastNone(m[2])?`<div>Finale gegen ${pastTeam(m[3])}${m[4]?` <b>${esc(m[4])}</b>`:''}</div>`:''}${m[5]?`<div class="meta">${esc(m[5])}</div>`:''}`);
     const gs=pastArr('rend').filter(r=>r[0]===lg&&r[1]===se);const rounds=[...new Set(gs.map(g=>g[3]))];
     const gl=g=>`<div class="pastg pastg2"><span class="meta">${esc(g[4])}${g[9]?`<br>${esc(g[9])}`:''}</span><span class="h">${pastTeam(g[5])}</span><b>${g[7]!=null&&g[8]!=null?g[7]+':'+g[8]:'–:–'}</b><span class="a">${pastTeam(g[6])}</span>${g[10]?`<span class="meta nb">${esc(g[10])}</span>`:''}</div>`;
     top+=rounds.map(r=>{const rg=gs.filter(g=>g[3]===r),bz=[...new Set(rg.map(g=>g[2]))];

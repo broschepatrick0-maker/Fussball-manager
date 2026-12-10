@@ -110,7 +110,7 @@ function pastKey(t){t=String(t||'').trim();let m=t.match(/^(\d{4})\/\d{2,4}$/);i
 function titleLbl(s,cal){return s==null?'?':cal?String(s+1):s+'/'+String(s+1).slice(2)}
 // Historische Namen aus der Vergangenheits-Excel -> Verein im Spiel (nur echte Vorgänger/gleicher Verein)
 const PAST_ALIAS={'SpVgg Fürth':'SpVgg Greuther Fürth','Phönix Karlsruhe':'Karlsruher SC','Victoria Hamburg':'SC Victoria Hamburg','Dresdner SC':'Dresdner SC 1898','Schalke 04':'FC Schalke 04','Meidericher SV':'MSV Duisburg','SV Werder Bremen':'Werder Bremen','SV Waldhof Mannheim':'Waldhof Mannheim','FV Saarbrücken':'1. FC Saarbrücken','Preußen Münster':'SC Preußen Münster','SSV Reutlingen':'SSV Reutlingen 05','Westfalia Herne':'SC Westfalia Herne','Viktoria 89 Berlin':'Viktoria Berlin','FC Phönix Karlsruhe':'Karlsruher SC','Karlsruher FC Phönix':'Karlsruher SC'};
-const pastName=n=>PAST_ALIAS[n]||n,pastNone=n=>!n||/^(kein|–|-)/i.test(String(n).trim());
+const pastName=n=>PAST_ALIAS[n]||n,pastNone=n=>!n||/^(kein|nicht|–|-)/i.test(String(n).trim());
 // Deutsche Meister vor der Bundesliga (Jahr des Endspiels; s = Startjahr, cal = Anzeige als Jahr).
 // Je Jahr nur einmal – neue Jahre aus späteren Excel-Versionen kommen auch in alte Spielstände.
 function seedPastTitles(h){if(typeof PAST==='undefined')return;const done=h.pastM||(h.pastM={});
