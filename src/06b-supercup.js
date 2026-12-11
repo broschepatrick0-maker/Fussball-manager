@@ -1,6 +1,6 @@
 // ---------- Franz-Beckenbauer-Supercup: Meister gegen Pokalsieger, eine Woche vor dem 1. Bundesliga-Spieltag ----------
 // Echte Ergebnisse (Live-Stand); greift nur im Startmodus „Aktueller Stand“
-const SC_REAL={2026:{h:'Borussia Dortmund',a:'FC Bayern München',hg:1,ag:2,m:8,d:22}};
+const SC_REAL={};
 const SC_NAME='Franz-Beckenbauer-Supercup';
 function buildSupercup(){const bl=L('bl');S.sc=null;if(!bl||!bl.dates)return;
   const real=SC_REAL[S.season],byName=n=>{const t=Object.values(S.teams).find(x=>x.name===n&&lgOf(x.id));return t&&t.id};
