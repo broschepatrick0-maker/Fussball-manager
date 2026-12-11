@@ -8,12 +8,15 @@ const pastArr=k=>(typeof PAST!=='undefined'&&PAST[k])||[];
 // Art eines Wettbewerbs: dm = DM-Endrunde, cup = regionale Meisterschaft im Pokalmodus, liga = Liga mit Tabellen
 function pastType(lg){return lg===PAST_DM?'dm':(pastArr('rend').some(r=>r[0]===lg)||pastArr('rm').some(r=>r[0]===lg))&&!PAST.tab.some(r=>r[0]===lg)?'cup':'liga'}
 function pastEpoch(L){const e=L[7];if(e)return e;const n=L[0];return n===PAST_DM?'Deutsche Meisterschaft':/^Gauliga/.test(n)?'Gauligen 1933–1945':/^Oberliga/.test(n)?'Oberligen 1945–1963':/Meisterschaft/.test(n)?'Regionale Meisterschaften':'Weitere Ligen'}
-function pastAllLigen(){const L=PAST.ligen.slice(),have=new Set(L.map(l=>l[0]));
-  [...PAST.tab.map(r=>r[0]),...pastArr('lsp').map(r=>r[0]),...pastArr('rend').map(r=>r[0]),...pastArr('rm').map(r=>r[0])].forEach(n=>{if(!have.has(n)){have.add(n);L.push([n,null,'','','','','',''])}});return L}
+// Teilwettbewerb (z. B. "Süddeutsche Meisterschaft – Gau Pfalz") gehört zum Wettbewerb vor dem Gedankenstrich
+function pastParent(lg){const i=lg.indexOf(' – ');if(i<0)return null;const p=lg.slice(0,i);return PAST.ligen.some(l=>l[0]===p)||pastArr('rm').some(r=>r[0]===p)||pastArr('rend').some(r=>r[0]===p)?p:null}
+function pastChildren(lg){return pastAllLigen(1).filter(l=>pastParent(l[0])===lg)}
+function pastAllLigen(withKids){const L=PAST.ligen.slice(),have=new Set(L.map(l=>l[0]));
+  [...PAST.tab.map(r=>r[0]),...pastArr('lsp').map(r=>r[0]),...pastArr('rend').map(r=>r[0]),...pastArr('rm').map(r=>r[0])].forEach(n=>{if(!have.has(n)){have.add(n);L.push([n,null,'','','','','',''])}});return withKids?L:L.filter(l=>!pastParent(l[0]))}
 function pastSeasons(lg){
   const set=new Set();PAST.tab.forEach(r=>{if(r[0]===lg)set.add(r[1])});
   if(lg===PAST_DM){PAST.meister.forEach(r=>set.add(r[0]));PAST.end.forEach(r=>set.add(r[0]))}
-  pastArr('lsp').forEach(r=>{if(r[0]===lg)set.add(r[1])});pastArr('rend').forEach(r=>{if(r[0]===lg)set.add(r[1])});pastArr('rm').forEach(r=>{if(r[0]===lg)set.add(r[1])});
+  pastArr('lsp').forEach(r=>{if(r[0]===lg)set.add(r[1])});pastChildren(lg).forEach(c=>{PAST.tab.forEach(r=>{if(r[0]===c[0])set.add(r[1])});if(c[2])set.add(c[2])});pastArr('rend').forEach(r=>{if(r[0]===lg)set.add(r[1])});pastArr('rm').forEach(r=>{if(r[0]===lg)set.add(r[1])});
   return [...set].sort((a,b)=>((pastKey(a)||{}).s||0)-((pastKey(b)||{}).s||0));
 }
 function pastLbl(t){const k=pastKey(t);return k?titleLbl(k.s,k.cal):esc(t)}
@@ -125,7 +128,7 @@ function pastCareer(id){
     const w=gs.filter(g=>g[7]!=null&&(me(g[5])?g[7]>g[8]:g[8]>g[7])).length,d=gs.filter(g=>g[7]!=null&&g[7]===g[8]).length,l=gs.filter(g=>g[7]!=null&&(me(g[5])?g[7]<g[8]:g[8]<g[7])).length;
     out.push({k:pastKey(se),se,lg:wb,res:champ?'<b>Meister 🏆</b>':esc(lastR),info:`${w}-${d}-${l}`,lnk:'past:'+wb+'|'+se})});
   // Liga-Tabellen (Oberligen usw.)
-  PAST.tab.filter(r=>r[0]!==PAST_DM&&me(r[3])).forEach(r=>out.push({k:pastKey(r[1]),se:r[1],lg:r[0],res:r[2]===1?'<b>1. 🏆</b>':(r[2]??'?')+'.',info:r[10]!=null?r[10]+(r[11]!=null?':'+r[11]:'')+' Pkt':'',bem:r[12],lnk:'past:'+r[0]+'|'+r[1]}));
+  PAST.tab.filter(r=>r[0]!==PAST_DM&&me(r[3])).forEach(r=>out.push({k:pastKey(r[1]),se:r[1],lg:r[0],res:r[2]===1&&!pastParent(r[0])?'<b>1. 🏆</b>':r[2]===1?'<b>1.</b>':(r[2]??'?')+'.',info:r[10]!=null?r[10]+(r[11]!=null?':'+r[11]:'')+' Pkt':'',bem:r[12],lnk:'past:'+(pastParent(r[0])||r[0])+'|'+r[1]}));
   return out.filter(e=>e.k).sort((a,b)=>b.k.s-a.k.s||a.lg.localeCompare(b.lg));
 }
 function pastCareerHTML(id){const c=pastCareer(id);if(!c.length)return '';
@@ -137,6 +140,9 @@ function pastChampCard(title,name,sub){return `<div class="pastm"><div><div clas
 function pastSeasonGen(lg,se,typ){let top='',bottom='';
   if(typ==='cup'){const m=pastArr('rm').find(r=>r[0]===lg&&r[1]===se);
     if(m)top+=pastChampCard(`${lg} ${pastLbl(se)}`,m[2],`${m[3]&&!pastNone(m[2])?`<div>Finale gegen ${pastTeam(m[3])}${m[4]?` <b>${esc(m[4])}</b>`:''}</div>`:''}${m[5]?`<div class="meta">${esc(m[5])}</div>`:''}`);
+    const kids=pastChildren(lg).filter(c=>PAST.tab.some(r=>r[0]===c[0]&&r[1]===se)||(c[2]===se));
+    if(kids.length)top+=`<h3 class="ct" style="margin-top:14px">Bezirksrunde</h3>`+kids.map(c=>{const rows=PAST.tab.filter(r=>r[0]===c[0]&&r[1]===se).sort((a,b)=>(a[2]||99)-(b[2]||99));
+      return `<div class="pbz">${esc(c[0].slice(lg.length+3))}</div>${rows.length?pastMiniTable(rows):`<div class="meta">${esc(c[5]||'keine Tabelle überliefert')}</div>`}`}).join('');
     const gs=pastArr('rend').filter(r=>r[0]===lg&&r[1]===se);const rounds=[...new Set(gs.map(g=>g[3]))];
     const gl=g=>`<div class="pastg pastg2"><span class="meta">${esc(g[4])}${g[9]?`<br>${esc(g[9])}`:''}</span><span class="h">${pastTeam(g[5])}</span><b>${g[7]!=null&&g[8]!=null?g[7]+':'+g[8]:'–:–'}</b><span class="a">${pastTeam(g[6])}</span>${g[10]?`<span class="meta nb">${esc(g[10])}</span>`:''}</div>`;
     top+=rounds.map(r=>{const rg=gs.filter(g=>g[3]===r),bz=[...new Set(rg.map(g=>g[2]))];
@@ -173,3 +179,6 @@ function pastInfoGen(lg,L_,ss){const typ=pastType(lg),last={},K=n=>{const k=past
   return `<div class="pinfo">${L_[5]?`<p class="note">${esc(L_[5])}</p>`:''}${fakten.length?`<ul class="pfakt">${fakten.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
   ${L_[9]||L_[10]?`<p class="meta">${L_[9]?'Qualifiziert für: '+esc(L_[9]):''}${L_[9]&&L_[10]?' · ':''}${L_[10]?esc(L_[10]):''}</p>`:''}
   <div class="pkpis">${kp}</div></div><div class="halls">${extra}${ml}</div>${et}`}
+
+function pastMiniTable(rows){const has=i=>rows.some(r=>r[i]!=null);
+  return `<div class="scroll"><table class="lt"><thead><tr><th class="l">Pl.</th><th class="l">Verein</th>${has(4)?'<th>Sp</th>':''}${has(5)?'<th>S</th><th>U</th><th>N</th>':''}${has(8)?'<th>Tore</th>':''}<th>Pkt</th><th class="l"></th></tr></thead><tbody>${rows.map(r=>`<tr${r[2]===1?' class="z-up"':''}><td class="pos l">${r[2]??''}</td><td class="team">${pastTeam(r[3])}</td>${has(4)?`<td>${r[4]??''}</td>`:''}${has(5)?`<td>${r[5]??''}</td><td>${r[6]??''}</td><td>${r[7]??''}</td>`:''}${has(8)?`<td>${r[8]??''}:${r[9]??''}</td>`:''}<td><b>${r[10]??''}</b>${r[11]!=null?':'+r[11]:''}</td><td class="l meta">${esc(r[12]||'')}</td></tr>`).join('')}</tbody></table></div>`}

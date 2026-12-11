@@ -109,7 +109,9 @@ SIEGER.rl=[["Regionalliga Nord", 2011, "Hallescher FC", ""], ["Regionalliga Nord
 function pastKey(t){t=String(t||'').trim();let m=t.match(/^(\d{4})\/\d{2,4}$/);if(m)return{s:+m[1],cal:0};m=t.match(/^(\d{4})$/);return m?{s:+m[1]-1,cal:1}:null}
 function titleLbl(s,cal){return s==null?'?':cal?String(s+1):s+'/'+String(s+1).slice(2)}
 // Historische Namen aus der Vergangenheits-Excel -> Verein im Spiel (nur echte Vorgänger/gleicher Verein)
-const PAST_ALIAS={'SpVgg Fürth':'SpVgg Greuther Fürth','Phönix Karlsruhe':'Karlsruher SC','Victoria Hamburg':'SC Victoria Hamburg','Dresdner SC':'Dresdner SC 1898','Schalke 04':'FC Schalke 04','Meidericher SV':'MSV Duisburg','SV Werder Bremen':'Werder Bremen','SV Waldhof Mannheim':'Waldhof Mannheim','FV Saarbrücken':'1. FC Saarbrücken','Preußen Münster':'SC Preußen Münster','SSV Reutlingen':'SSV Reutlingen 05','Westfalia Herne':'SC Westfalia Herne','Viktoria 89 Berlin':'Viktoria Berlin','FC Phönix Karlsruhe':'Karlsruher SC','Karlsruher FC Phönix':'Karlsruher SC'};
+const PAST_ALIAS={'SpVgg Fürth':'SpVgg Greuther Fürth','Phönix Karlsruhe':'Karlsruher SC','Victoria Hamburg':'SC Victoria Hamburg','Dresdner SC':'Dresdner SC 1898','Schalke 04':'FC Schalke 04','Meidericher SV':'MSV Duisburg','SV Werder Bremen':'Werder Bremen','SV Waldhof Mannheim':'Waldhof Mannheim','FV Saarbrücken':'1. FC Saarbrücken','Preußen Münster':'SC Preußen Münster','SSV Reutlingen':'SSV Reutlingen 05','Westfalia Herne':'SC Westfalia Herne','Viktoria 89 Berlin':'Viktoria Berlin','FC Phönix Karlsruhe':'Karlsruher SC','Karlsruher FC Phönix':'Karlsruher SC',
+  // gleiche Vereine, nur anders geschrieben (Süddeutsche Meisterschaft 1902/03 ↔ 1903/04)
+  'FC Viktoria Hanau':'FC Viktoria 1894 Hanau','Frankfurter FC 1899 Kickers':'Frankfurter FC 1899-Kickers','FC Hermannia Frankfurt':'Frankfurter FC Hermannia','FC Germania Bockenheim':'Bockenheimer FC Germania 1901','Bockenheimer FVgg':'Bockenheimer FVgg 1901','1. Wiesbadener FC':'1. Wiesbadener FC 1901','Viktoria Aschaffenburg':'Aschaffenburger FC Viktoria 1901','FA Privat TV Ulm':'FA des Privat TV Ulm','FV Amicitia Bockenheim':'Bockenheimer FC Amicitia 1901'};
 const pastName=n=>PAST_ALIAS[n]||n,pastNone=n=>!n||/^(kein|nicht|–|-)/i.test(String(n).trim());
 // Deutsche Meister vor der Bundesliga (Jahr des Endspiels; s = Startjahr, cal = Anzeige als Jahr).
 // Je Jahr nur einmal – neue Jahre aus späteren Excel-Versionen kommen auch in alte Spielstände.
@@ -120,7 +122,7 @@ function seedPastTitles(h){if(typeof PAST==='undefined')return;const done=h.past
   const reg=(lg,se,n0)=>{const key='R|'+lg+'|'+se,k=pastKey(se);if(!k||done[key])return;done[key]=1;if(pastNone(n0))return;const n=pastName(n0);let t=teamByName(n);if(!t){const id=addTeam(n,'',40);S.teams[id].histOnly=1;t=T(id)}
     (h.titles[t.id]||(h.titles[t.id]=[])).push({s:k.s,cal:k.cal,c:'Regionale Meisterschaft',k:'liga',lv:5,real:1,tr:lg})};
   (PAST.rm||[]).forEach(r=>reg(r[0],r[1],r[2]));
-  PAST.tab.forEach(r=>{if(r[0]!=='Deutsche Meisterschaft (Endrunde)'&&r[2]===1)reg(r[0],r[1],r[3])})}
+  PAST.tab.forEach(r=>{if(r[0]!=='Deutsche Meisterschaft (Endrunde)'&&r[2]===1&&!(typeof pastParent==='function'&&pastParent(r[0])))reg(r[0],r[1],r[3])})}
 function seedTitles(){const h=H();h.titles=h.titles||{};seedPastTitles(h);const v=h.titleSeed||0;if(v>=3)return;h.titleSeed=3;
   const tid=n=>{let t=teamByName(n);if(!t){const id=addTeam(n,'',40);S.teams[id].histOnly=1;t=T(id)}return t.id};
   const add=(n,e)=>{const id=tid(n);(h.titles[id]||(h.titles[id]=[])).push(e)};
