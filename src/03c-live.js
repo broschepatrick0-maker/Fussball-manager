@@ -1,6 +1,6 @@
 // ---------- Echter Saisonstand (Live-Stand aus deiner Excel-Tabelle) ----------
 // Ligen, die in neuen Spielen vorkommen (IDs der Profiligen bzw. Namen der Amateurligen) – alles andere ist gelöscht
-const ONLY_LEAGUES=['bl','bl2','l3','rln','rlno','rlw','rlsw','rlby','Bayernliga Nord','Bayernliga Süd','Bremen-Liga','Hessenliga','Mittelrheinliga','Oberliga Baden-Württemberg','Oberliga Hamburg'];
+const ONLY_LEAGUES=[];
 // Format: Spieltag|TT.MM|Heim|Gast|ToreHeim|ToreGast – greift bei jeder neuen Saison mit passendem Jahr
 const LIVESTAND=[];
 // Restliche Hinrunden-Spieltage aus den noch fehlenden Paarungen bilden (jedes Team genau einmal pro Spieltag)

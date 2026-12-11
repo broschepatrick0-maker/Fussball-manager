@@ -469,9 +469,18 @@ function loadFail(e,step){console.error(e);const msg=String(e&&e.message||e),st=
   $('main').innerHTML=`<div class="card"><h2>Spielstand ${SLOT} lässt sich nicht öffnen</h2><p class="note">Beim ${esc(step)} ist ein Fehler aufgetreten. Dein Spielstand ist nicht verloren – schick bitte einen Screenshot dieser Seite.</p>
    <pre class="errbox">${esc(msg)}\n${esc(st)}\nSpielstand: Saison ${esc(String(S&&S.season||'?'))}</pre>
    <div class="crrow"><button class="btn pri" onclick="exportGz().then(b=>{const u=URL.createObjectURL(new Blob([b]));const a=document.createElement('a');a.href=u;a.download='spielstand-${SLOT}.json.gz';a.click()}).catch(()=>{})">Spielstand sichern</button><button class="btn" onclick="try{localStorage.setItem('fp-slot','1')}catch(e){};location.reload()">Zu Spielstand 1</button><button class="btn" onclick="location.reload()">Neu laden</button></div></div>`}
+// Leere Datenbank (alle Ligen/Vereine gelöscht, neue Datenbank im Aufbau): Hinweis statt Spiel; Spielstände bleiben unangetastet
+function dbEmpty(){return !PRO.length&&!PRESETS.length}
+function renderDbEmpty(){
+  ['bNext','bTen','bAll','bNew'].forEach(b=>{const e=$(b);if(e)e.disabled=true});
+  try{$('cSeason').textContent='Datenbank im Aufbau';$('cRound').textContent='Noch keine Ligen und Vereine'}catch(e){}
+  $('main').innerHTML=`<div class="card" style="max-width:720px;margin:24px auto"><h2>Die Datenbank ist leer</h2>
+  <p>Alle Ligen, Vereine, echten Daten und Bilder wurden gelöscht. Hier entsteht gerade eine neue, vollständige Datenbank.</p>
+  <p class="note">Sobald die ersten Ligen und Vereine importiert sind, kannst du hier wieder ein neues Spiel starten. Deine alten Spielstände wurden nicht angerührt – sie liegen weiter in diesem Browser.</p></div>`}
 async function boot(){
 $('main').innerHTML='<div class="card empty">Spielstand wird geladen …</div>';
 applyTheme();
+if(dbEmpty()){renderDbEmpty();return}
 await loadCrests();
 let ok=false;try{ok=await loadAsync()}catch(e){loadFail(e,'Laden');return}
 if(!ok){
