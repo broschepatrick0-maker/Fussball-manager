@@ -188,7 +188,10 @@ const Engine = (() => {
     const homeCnt = Object.fromEntries(teams.map(t => [t, 0])); games.forEach(g => homeCnt[g[2]]++);
     const has = new Set(games.map(g => g[2] + '>' + g[3]));
     const pickHome = (a, b) => { const ab = !has.has(a + '>' + b), ba = !has.has(b + '>' + a); let h = ab && ba ? (homeCnt[a] <= homeCnt[b] ? a : b) : ab ? a : b; const x = h === a ? [a, b] : [b, a]; homeCnt[x[0]]++; has.add(x[0] + '>' + x[1]); return x; };
-    if (k < half) {
+    // Rückrunde = gespiegelte Hinrunde, solange eingetragene Rückrundenspiele dazu passen
+    const mirrorOk = games.every(g => g[0] <= half || games.some(x => x[0] === g[0] - half && x[2] === g[3] && x[3] === g[2]));
+    if (k <= half || (mirrorOk && new Set(games.filter(g => g[0] <= half).map(g => g[0])).size === half)) {
+      if (k > half) { for (let j = 0; j < half; j++) fix[half + j] = fix[j].map(([h, a]) => [a, h]); return fix; }
       // Hinrunde vervollständigen: nur Paarungen, die es in der Hinrunde noch nicht gab
       const met = new Set(); fix.slice(0, k).forEach(md => md.forEach(([a, b]) => met.add(pairKey(a, b))));
       const rest = factorize(S, teams, half - k, (a, b) => !met.has(pairKey(a, b)), pickHome);
