@@ -90,8 +90,10 @@ for f in files:
                 if lg and n is not None: downs[lg] = n
         elif sh == 'Zuordnung Vereine':
             for r in table(ws, 1):
-                cid = r.get('Vereins-ID'); lg = [v for k, v in r.items() if k not in ('Vereins-ID', 'Bemerkung') and v]
-                if cid and lg: overrides[cid] = lg[0]
+                cid, lg = r.get('Vereins-ID'), r.get('Oberliga') or r.get('Liga')
+                if cid and lg:
+                    if cid in overrides and overrides[cid] != lg: errors.append(f'Zuordnung Vereine: {cid} doppelt ({overrides[cid]} / {lg})')
+                    overrides[cid] = lg
         else:
             m = re.fullmatch(r'Saison (\d{4})-(\d{2})', sh)
             if not m: continue

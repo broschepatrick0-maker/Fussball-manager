@@ -1,11 +1,12 @@
 {
  "meta": {
-  "built": "13.12.2026 22:37",
+  "built": "13.12.2026 22:44",
   "files": [
    "Oberligen.xlsx",
    "Regionalligen.xlsx",
    "Vereine.xlsx",
-   "Wettbewerbe_Saisons.xlsx"
+   "Wettbewerbe_Saisons.xlsx",
+   "Zuordnung_Bayern_SachsenAnhalt.xlsx"
   ]
  },
  "clubs": [
@@ -5012,7 +5013,36 @@
   "AMM1958": "BYLN",
   "DBB1950": "BYLN",
   "NOE1861": "BYLN",
-  "NMA1860": "BYLN"
+  "NMA1860": "BYLN",
+  "FCA1907": "BYLS",
+  "FCB1900": "BYLS",
+  "FCN1900": "BYLN",
+  "SGF1903": "BYLN",
+  "FCI2004": "BYLS",
+  "JAH1889": "BYLN",
+  "WUE1907": "BYLN",
+  "FCN1900II": "BYLN",
+  "SWE1905": "BYLN",
+  "VIL1967": "BYLN",
+  "FCA1907II": "BYLS",
+  "FCB1900II": "BYLS",
+  "MEM1907": "BYLS",
+  "ILL1921": "BYLS",
+  "ELT1926": "BYLN",
+  "ANS1909": "BYLN",
+  "SPB1921": "BYLN",
+  "SGF1903II": "BYLN",
+  "UHA1925": "BYLS",
+  "TSV1860": "BYLS",
+  "AUB1921": "BYLN",
+  "BUC1913": "BYLS",
+  "LAN1882": "BYLS",
+  "SAU1847": "BYLS",
+  "EIC1920": "BYLS",
+  "WAC1930": "BYLS",
+  "FCM1965": "OLNS",
+  "FCM1965II": "OLNS",
+  "HFC1966": "OLNS"
  },
  "rounds": [
   {
