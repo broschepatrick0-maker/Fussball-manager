@@ -30,7 +30,8 @@ def num(x):
     except Exception: return None
 
 errors, notes = [], []
-clubs, events, comps, regions, seasons = [], [], {}, {}, collections.defaultdict(dict)
+clubs, events, comps, regions, seasons = [], [], {}, collections.defaultdict(list), collections.defaultdict(dict)
+rounds, downs, overrides = {}, {}, {}
 seen_in_season = collections.defaultdict(dict)
 CLUB = {'ID': 'id', 'Name im Spiel': 'name', 'Kurzname': 'short', 'Ort': 'city', 'Landesverband': 'lv',
         'Gegründet (Jahr)': 'founded', 'Status': 'status', 'Offizieller Name': 'official', 'Gründungsdatum': 'fdate',
@@ -41,7 +42,7 @@ EV = {'Verein-ID': 'id', 'Jahr': 'year', 'Datum': 'date', 'Ereignis': 'event', '
 COMP = {'ID': 'id', 'Name': 'name', 'Art': 'type', 'Spielklasse': 'level', 'Mannschaften': 'size', 'Direkte Aufsteiger': 'up',
         'Relegation nach oben': 'relUp', 'Direkte Absteiger': 'down', 'Relegation nach unten': 'relDown',
         'Aufstieg in (ID)': 'upTo', 'Abstieg in (ID)': 'downTo', 'Reserven erlaubt?': 'reserves', 'Punkte Sieg': 'win',
-        'Meister steigt auf': 'promo', 'Direkt 2026/27': 'rotStart', 'Bemerkung': 'note'}
+        'Meister steigt auf': 'promo', 'Meister': 'promo', 'Vizemeister': 'promo2', 'Direkt 2026/27': 'rotStart', 'Bemerkung': 'note'}
 
 for f in files:
     fn = os.path.basename(f)
@@ -55,7 +56,7 @@ for f in files:
                 c = {k: r.get(h, '') for h, k in CLUB.items() if r.get(h, '')}
                 for k in ('founded', 'dissolved', 'strength'):
                     if k in c: c[k] = num(c[k]) or c[k]
-                m = re.search(r'Zweite Mannschaft von\s+([A-Za-z0-9]+)', c.get('note', ''))
+                m = re.search(r'Zweite Mannschaft(?:\s*\([^)]*\))?\s+von\s+([A-Za-z0-9]+)', c.get('note', ''))
                 if m: c['reserveOf'] = m.group(1)
                 c['_file'] = fn
                 clubs.append(c)
@@ -75,9 +76,22 @@ for f in files:
                 if 'rotStart' in c: c['rotStart'] = c['rotStart'] == 'ja'
                 if c['id'] in comps: errors.append(f"Wettbewerb {c['id']} doppelt ({fn})")
                 comps[c['id']] = c
-        elif sh == 'Regionen':
+        elif sh.startswith('Regionen'):
+            # Landesverband -> Liga (je Spielklasse eine Spalte, z. B. „Regionalliga“ oder „Oberliga“)
             for r in table(ws, 1):
-                if r.get('Landesverband') and r.get('Regionalliga'): regions[r['Landesverband']] = r['Regionalliga']
+                for k, val in r.items():
+                    if k != 'Landesverband' and r.get('Landesverband') and val and re.fullmatch(r'[A-Za-z0-9]+', val): regions[r['Landesverband']].append(val)
+        elif sh == 'Aufstiegsrunden':
+            for r in table(ws, 1):
+                if r.get('Runde'): rounds[r['Runde']] = {'id': r['Runde'], 'target': r.get('Ziel (ID)', ''), 'up': num(r.get('Aufsteiger')) or 1, 'mode': r.get('Modus', 'jeder gegen jeden (einfach)'), 'note': r.get('Bemerkung', '')}
+        elif sh == 'Abstieg Regionalligen':
+            for r in table(ws, 1):
+                lg = r.get('Regionalliga'); n = num(r.get('Absteiger (Richtwert)') or r.get('Absteiger (mindestens)'))
+                if lg and n is not None: downs[lg] = n
+        elif sh == 'Zuordnung Vereine':
+            for r in table(ws, 1):
+                cid = r.get('Vereins-ID'); lg = [v for k, v in r.items() if k not in ('Vereins-ID', 'Bemerkung') and v]
+                if cid and lg: overrides[cid] = lg[0]
         else:
             m = re.fullmatch(r'Saison (\d{4})-(\d{2})', sh)
             if not m: continue
@@ -109,8 +123,25 @@ for e in events:
     if e.get('id') in idset: ev_ok.append(e)
     else: errors.append(f"Ereignis: Verein-ID {e.get('id')} unbekannt")
 events = ev_ok
-for lv, lg in regions.items():
-    if lg not in comps: errors.append(f'Regionen: {lv} -> {lg} gibt es nicht')
+for lv, lgs in regions.items():
+    for lg in lgs:
+        if lg not in comps: errors.append(f'Regionen: {lv} -> {lg} gibt es nicht')
+for lg, n in downs.items():
+    if lg not in comps: errors.append(f'Abstieg Regionalligen: {lg} gibt es nicht')
+    else: comps[lg]['down'] = n
+for cid, lg in overrides.items():
+    if cid not in idset: errors.append(f'Zuordnung Vereine: {cid} unbekannt')
+    if lg not in comps: errors.append(f'Zuordnung Vereine: {lg} gibt es nicht')
+for r in rounds.values():
+    if r['target'] not in comps: errors.append(f"Aufstiegsrunde {r['id']}: Ziel {r['target']} unbekannt")
+    n = sum(1 for c in comps.values() for k in ('promo', 'promo2') if c.get(k) == r['id'])
+    if n < 2: notes.append(f"Aufstiegsrunde {r['id']}: nur {n} Teilnehmer")
+for c in comps.values():
+    for k in ('promo', 'promo2'):
+        v = c.get(k)
+        if v and v not in ('direkt', 'Rotation') and v not in rounds: errors.append(f"{c['id']}: {k} = {v} – diese Aufstiegsrunde gibt es nicht")
+for c in clubs:
+    if c.get('reserveOf') and c['reserveOf'] not in idset: pass
 byid = {c['id']: c for c in clubs}
 for key, lgs in seasons.items():
     for comp, members in lgs.items():
@@ -126,13 +157,14 @@ rot = [c for c in comps.values() if c.get('promo') == 'Rotation']
 if rot and sum(1 for c in rot if c.get('rotStart')) != 1: errors.append('Rotation: bei genau einer Rotations-Liga „Direkt 2026/27 = ja“ nötig')
 for c in comps.values():
     for k in ('upTo', 'downTo'):
-        if c.get(k) and c[k] not in comps: notes.append(f"{c['id']}: {k}={c[k]} gibt es noch nicht als Liga – Abstieg geht in die regionale Liga laut „Regionen“, sonst entfällt er")
+        if k == 'downTo' and c.get('type') == 'league' and not any(x.get('level') == (c.get('level') or 0) + 1 for x in comps.values() if x.get('type') == 'league'):
+            notes.append(f"{c['id']}: noch keine Liga eine Klasse tiefer – kein Abstieg")
 
 db = {'meta': {'built': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'files': [os.path.basename(f) for f in files]},
-      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': regions, 'seasons': dict(seasons)}
+      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons)}
 print(f"Dateien: {', '.join(db['meta']['files'])}")
-print(f"Vereine {len(clubs)} · Ereignisse {len(events)} · Wettbewerbe {len(comps)} · Regionen {len(regions)} · Saisons {', '.join(f'{k} ({sum(len(v) for v in s.values())})' for k, s in seasons.items())}")
-for n in notes: print('Hinweis:', n)
+print(f"Vereine {len(clubs)} ({sum(1 for c in clubs if c.get('reserveOf'))} Reserven) · Ereignisse {len(events)} · Wettbewerbe {len(comps)} · Regionen {len(regions)} · Aufstiegsrunden {len(rounds)} · Zuordnungen {len(overrides)} · Saisons {', '.join(f'{k} ({sum(len(v) for v in s.values())})' for k, s in seasons.items())}")
+if notes: print('Hinweis:', '; '.join(notes[:3]) + (f' (+{len(notes) - 3} weitere)' if len(notes) > 3 else ''))
 for e in errors: print('FEHLER:', e)
 if errors: sys.exit(1)
 os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)

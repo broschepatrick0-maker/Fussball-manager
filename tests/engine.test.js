@@ -23,7 +23,8 @@ for (let i = 0; i < N; i++) {
   if (S.cup !== null && !h.cup) err('kein Pokalsieger');
   if (h.cup) st.cups[h.cup] = (st.cups[h.cup] || 0) + 1;
   st.forced += h.moves.filter(m => m[3].startsWith('Zwangsabstieg')).length;
-  st.po += h.ties.filter(t => t.kind === 'po').length;
+  st.po += h.ties.filter(t => t.kind === 'po').length; st.rnd = (st.rnd || 0) + h.ties.filter(t => t.kind === 'round').length;
+  h.ties.filter(t => t.kind === 'round').forEach(t => { if (t.winners.length !== t.up) err('Aufstiegsrunde: falsche Zahl Aufsteiger'); });
   if (h.rotNow) st.rotDirect[h.rotNow] = (st.rotDirect[h.rotNow] || 0) + 1;
   // Invarianten nach dem Saisonwechsel
   const now = L.flatMap(l => S.leagues[l.id]);
@@ -32,7 +33,7 @@ for (let i = 0; i < N; i++) {
     const n = S.leagues[l.id].length;
     (st.size[l.id] = st.size[l.id] || [99, 0]); st.size[l.id][0] = Math.min(st.size[l.id][0], n); st.size[l.id][1] = Math.max(st.size[l.id][1], n);
     if (Engine.canRelegate(DB, S, l) && n !== l.size) err(`${l.id}: ${n} statt ${l.size}`);
-    if (n < 10) err(`${l.id}: nur noch ${n} Vereine`);
+    if (n < 6) err(`${l.id}: nur noch ${n} Vereine`); // Ligen ohne Abstieg (noch keine Liga darunter) dürfen schwanken
     for (const id of S.leagues[l.id]) { const c = C(id); if (!c.reserveOf) continue;
       if (!l.reserves) err(`Reserve ${id} in ${l.id}`);
       const p = Engine.levelOf(DB, S, c.reserveOf);
@@ -46,6 +47,6 @@ const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 4).map((
 console.log(`${N} Saisons ${S.start}–${S.year - 1} · ${all.size} Vereine · Tore/Spiel ${(st.goals / st.games).toFixed(2)} · Stärke ${st.minStr}–${st.maxStr}`);
 for (const l of L) console.log(`  ${l.name.padEnd(22)} Größe ${st.size[l.id].join('–')} · ${Object.keys(st.champs[l.id]).length} Meister · ${top(st.champs[l.id])}`);
 console.log(`  Pokal: ${[...st.cupSize].join('/')} Teilnehmer · ${Object.keys(st.cups).length} Sieger · ${top(st.cups)}`);
-console.log(`  Zwangsabstiege Reserven: ${st.forced} · Aufstiegsspiele: ${st.po} · Rotation direkt: ${Object.entries(st.rotDirect).map(([k, v]) => k + ' ' + v).join(', ')}`);
+console.log(`  Zwangsabstiege Reserven: ${st.forced} · Aufstiegsspiele: ${st.po} · Aufstiegsrunden: ${st.rnd || 0} · Rotation direkt: ${Object.entries(st.rotDirect).map(([k, v]) => k + ' ' + v).join(', ')}`);
 console.log(fail ? `❌ ${fail} Fehler` : '✅ alle Prüfungen bestanden');
 process.exit(fail ? 1 : 0);

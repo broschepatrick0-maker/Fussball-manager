@@ -5,7 +5,7 @@
 // damit ein Spielstand exakt reproduzierbar ist.
 // =====================================================================
 const Engine = (() => {
-  const VERSION = 2;
+  const VERSION = 3;
 
   // ---------- Zufall (mulberry32, Zustand in S.seed) ----------
   function rnd(S) {
@@ -27,7 +27,10 @@ const Engine = (() => {
     DB._club = Object.fromEntries(DB.clubs.map(c => [c.id, c]));
     DB._comp = Object.fromEntries(DB.comps.map(c => [c.id, c]));
     DB._leagues = DB.comps.filter(c => c.type === 'league').sort((a, b) => a.level - b.level || DB.comps.indexOf(a) - DB.comps.indexOf(b));
-    DB.regions = DB.regions || {};
+    // Regionen: Landesverband -> Liste von Ligen (je Spielklasse eine); ältere Datenbanken hatten nur eine Liga je Verband
+    DB.regions = Object.fromEntries(Object.entries(DB.regions || {}).map(([k, v]) => [k, [].concat(v)]));
+    DB.overrides = DB.overrides || {};
+    DB._round = Object.fromEntries((DB.rounds || []).map(r => [r.id, r]));
     return DB;
   }
   const seasonLabel = y => `${y}/${String(y + 1).slice(2)}`;
@@ -41,12 +44,20 @@ const Engine = (() => {
     if (l.downTo && S.leagues[l.downTo]) return l.downTo;
     const lower = leaguesOf(DB).filter(x => x.level === l.level + 1);
     if (lower.length === 1) return lower[0].id;
-    if (lower.length > 1) { const r = DB.regions[club(DB, id).lv]; if (r && S.leagues[r]) return r; }
+    if (lower.length > 1) {
+      const ok = x => x && S.leagues[x] && comp(DB, x).level === l.level + 1;
+      const back = S.lastIn && S.lastIn[id] && S.lastIn[id][l.level + 1];
+      if (ok(back)) return back;                                               // zurück in die Liga, in der er zuletzt auf dieser Ebene spielte
+      if (ok(DB.overrides[id])) return DB.overrides[id];                       // Ausnahme für einzelne Vereine
+      const r = (DB.regions[club(DB, id).lv] || []).find(ok); if (r) return r; // nach Landesverband
+      return lower.slice().sort((a, b) => S.leagues[a.id].length - S.leagues[b.id].length)[0].id; // sonst die kleinste
+    }
     return null;
   }
   const canRelegate = (DB, S, l) => !!(l.downTo && S.leagues[l.downTo]) || leaguesOf(DB).some(x => x.level === l.level + 1);
   // Reserven: mindestens eine Klasse unter der ersten Mannschaft; ist die erste Mannschaft in Klasse 3 oder tiefer, mindestens zwei
-  function minLevelReserve(parentLevel) { return parentLevel + (parentLevel >= 3 ? 2 : 1); }
+  // DFB: Reserven von Drittligisten höchstens Oberliga (zwei Klassen tiefer), sonst mindestens eine Klasse unter der ersten Mannschaft
+  function minLevelReserve(parentLevel) { return parentLevel + (parentLevel === 3 ? 2 : 1); }
   function mayPlay(DB, S, id, leagueId, parentLevel) {
     const c = club(DB, id), T = comp(DB, leagueId);
     if (!c.reserveOf) return true;
@@ -61,6 +72,7 @@ const Engine = (() => {
     const keys = Object.keys(DB.seasons).sort(), startKey = keys[keys.length - 1], year = +startKey.slice(0, 4);
     const S = { v: VERSION, seed: (seed ?? Date.now()) | 0, year, start: year, leagues: {}, str: {}, pot: {}, base: {}, hist: [] };
     for (const L of leaguesOf(DB)) S.leagues[L.id] = (DB.seasons[startKey][L.id] || []).slice();
+    S.lastIn = {}; for (const L of leaguesOf(DB)) for (const id of S.leagues[L.id]) S.lastIn[id] = { [L.level]: L.id };
     // Klassenbasis aus den Datenbank-Stärken (Mittelwert je Spielklasse)
     const sum = {}; for (const L of leaguesOf(DB)) for (const id of S.leagues[L.id]) { const v = +club(DB, id).strength; if (v > 0) (sum[L.level] = sum[L.level] || []).push(v); }
     for (const L of leaguesOf(DB)) S.base[L.level] = sum[L.level] ? sum[L.level].reduce((a, b) => a + b, 0) / sum[L.level].length : DEFAULT_BASE[L.level] ?? 40;
@@ -219,24 +231,50 @@ const Engine = (() => {
         if (l.relUp && upper.relDown && el[l.up]) ties.push({ kind: 'rel', upper: upper.id, lower: l.id, hi: tabs[upper.id][upper.relDown - 1].id, lo: el[l.up] });
       }
     }
-    // 2) Meister-Aufstieg mehrerer Parallel-Ligen (direkt / Rotation / Aufstiegsspiele)
-    const groups = {};
-    L.filter(l => l.promo && l.upTo && S.leagues[l.upTo]).forEach(l => (groups[l.upTo] = groups[l.upTo] || []).push(l));
-    const rotNow = rotationLeague(DB, S);
-    for (const [target, ls] of Object.entries(groups)) {
-      const cand = {}; ls.forEach(l => { const el = firstEligible(tabs[l.id], target); if (el.length) cand[l.id] = el[0]; });
-      const playoff = [];
-      ls.forEach(l => { if (!cand[l.id]) return;
-        if (l.promo === 'direkt' || l.id === rotNow) moves.push({ id: cand[l.id], from: l.id, to: target, why: 'Aufstieg (Meister)' });
-        else playoff.push(l); });
-      if (playoff.length === 2) ties.push({ kind: 'po', upper: target, la: playoff[0].id, lb: playoff[1].id, a: cand[playoff[0].id], b: cand[playoff[1].id] });
-      else playoff.forEach(l => moves.push({ id: cand[l.id], from: l.id, to: target, why: 'Aufstieg (Meister)' }));
+    // 2) Aufstieg über „Meister“/„Vizemeister“: direkt, Rotation (wechselnder Direktaufsteiger + Aufstiegsspiele) oder Aufstiegsrunde
+    const rotNow = rotationLeague(DB, S), rotPO = {}, rnd = {};
+    L.filter(l => (l.promo || l.promo2) && l.upTo && S.leagues[l.upTo]).forEach(l => {
+      const el = firstEligible(tabs[l.id], l.upTo);
+      [[l.promo, el[0], 'Meister'], [l.promo2, el[1], 'Vizemeister']].forEach(([p, id, rank]) => {
+        if (!p || !id) return;
+        if (p === 'direkt' || (p === 'Rotation' && l.id === rotNow)) moves.push({ id, from: l.id, to: l.upTo, why: `Aufstieg (${rank})` });
+        else if (p === 'Rotation') (rotPO[l.upTo] = rotPO[l.upTo] || []).push({ lg: l.id, id });
+        else (rnd[p] = rnd[p] || []).push({ lg: l.id, id, rank });
+      });
+    });
+    for (const [target, list] of Object.entries(rotPO)) {
+      if (list.length === 2) ties.push({ kind: 'po', upper: target, la: list[0].lg, lb: list[1].lg, a: list[0].id, b: list[1].id });
+      else list.forEach(x => moves.push({ id: x.id, from: x.lg, to: target, why: 'Aufstieg (Meister)' }));
+    }
+    for (const [rid, part] of Object.entries(rnd)) {
+      const R = DB._round[rid] || { id: rid, target: comp(DB, part[0].lg).upTo, up: 1, mode: '' };
+      if (part.length <= (R.up || 1)) part.forEach(x => moves.push({ id: x.id, from: x.lg, to: R.target, why: 'Aufstieg (Aufstiegsrunde)' }));
+      else ties.push({ kind: 'round', round: rid, upper: R.target, up: R.up || 1, mode: R.mode || '', part });
     }
     return { moves, ties, tabs, rotNow };
+  }
+  // Aufstiegsrunde: jeder gegen jeden (einfach oder mit Rückspiel) oder K.-o. mit Hin- und Rückspiel
+  function playRound(DB, S, T) {
+    const ids = T.part.map(x => x.id), games = [];
+    if (/k\.?-?\s*o/i.test(T.mode) && (ids.length & (ids.length - 1)) === 0) {
+      let alive = shuffle(S, ids);
+      while (alive.length > T.up) { const next = []; for (let i = 0; i < alive.length; i += 2) { const x = twoLegs(S, alive[i], alive[i + 1]); games.push(...x.legs); next.push(x.winner); } alive = next; }
+      T.games = games; T.winners = alive; T.table = null; return;
+    }
+    const both = /hin/i.test(T.mode), order = shuffle(S, ids);
+    for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
+      const [h, a] = rnd(S) < 0.5 ? [order[i], order[j]] : [order[j], order[i]];
+      games.push(playMatch(S, h, a, { neutral: !both })); if (both) games.push(playMatch(S, a, h));
+    }
+    const t = Object.fromEntries(ids.map(id => [id, { id, sp: 0, p: 0, tf: 0, tg: 0 }]));
+    games.forEach(m => { const H = t[m.h], A = t[m.a]; H.sp++; A.sp++; H.tf += m.gh; H.tg += m.ga; A.tf += m.ga; A.tg += m.gh; if (m.gh > m.ga) H.p += 3; else if (m.ga > m.gh) A.p += 3; else { H.p++; A.p++; } });
+    const rows = Object.values(t).sort((x, y) => y.p - x.p || (y.tf - y.tg) - (x.tf - x.tg) || y.tf - x.tf || rnd(S) - 0.5);
+    T.games = games; T.table = rows.map(r => [r.id, r.p, r.tf, r.tg]); T.winners = rows.slice(0, T.up).map(r => r.id);
   }
   function playTies(DB, S) {
     const plan = planMoves(DB, S);
     plan.ties.forEach(T => {
+      if (T.kind === 'round') return playRound(DB, S, T);
       const x = T.kind === 'rel' ? twoLegs(S, T.lo, T.hi) : twoLegs(S, T.a, T.b);
       T.legs = x.legs; T.winner = x.winner;
     });
@@ -249,30 +287,36 @@ const Engine = (() => {
     (S.rel || []).forEach(T => {
       if (T.kind === 'rel' && T.winner === T.lo) { moves.push({ id: T.lo, from: T.lower, to: T.upper, why: 'Aufstieg (Relegation)' }); moves.push({ id: T.hi, from: T.upper, to: T.lower, why: 'Abstieg (Relegation)' }); }
       if (T.kind === 'po') moves.push({ id: T.winner, from: T.winner === T.a ? T.la : T.lb, to: T.upper, why: 'Aufstieg (Aufstiegsspiele)' });
+      if (T.kind === 'round') T.winners.forEach(id => moves.push({ id, from: T.part.find(x => x.id === id).lg, to: T.upper, why: 'Aufstieg (Aufstiegsrunde)' }));
     });
     const next = Object.fromEntries(L.map(l => [l.id, S.leagues[l.id].slice()]));
     const apply = m => { next[m.from] = next[m.from].filter(x => x !== m.id); next[m.to].push(m.id); };
     moves.forEach(apply);
     const lvNext = id => { for (const l of L) if (next[l.id].includes(id)) return l.level; return 99; };
     const posIn = (lg, id) => tabs[lg].findIndex(r => r.id === id);
-    // 3) Zwangsabstieg von Reserven, die zu hoch stehen (z. B. weil die erste Mannschaft abgestiegen ist)
-    for (let guard = 0; guard < 5; guard++) {
-      let changed = false;
-      for (const l of L) for (const id of next[l.id].slice()) {
-        const c = club(DB, id); if (!c.reserveOf || mayPlay(DB, S, id, l.id, lvNext(c.reserveOf))) continue;
-        const to = downTarget(DB, S, l, id); if (!to) continue; // keine tiefere Liga: Reserve bleibt vorerst
-        const m = { id, from: l.id, to, why: 'Zwangsabstieg (Reserve)' }; apply(m); moves.push(m); changed = true;
-        // dafür bleibt der bestplatzierte sportliche Absteiger dieser Liga drin
-        const spared = moves.filter(x => x.from === l.id && x.why === 'Abstieg' && x.id !== id && !x.undone).sort((a, b) => posIn(l.id, a.id) - posIn(l.id, b.id))[0];
-        if (spared) { spared.undone = true; next[spared.to] = next[spared.to].filter(x => x !== spared.id); next[l.id].push(spared.id); }
+    // Schritte 3 und 4 wiederholen, bis nichts mehr passiert (ein Zusatzabsteiger kann wieder eine Reserve betreffen)
+    for (let pass = 0; pass < 4; pass++) {
+      const before = JSON.stringify(next);
+      // 3) Zwangsabstieg von Reserven, die zu hoch stehen (z. B. weil die erste Mannschaft abgestiegen ist)
+      for (let guard = 0; guard < 5; guard++) {
+        let changed = false;
+        for (const l of L) for (const id of next[l.id].slice()) {
+          const c = club(DB, id); if (!c.reserveOf || mayPlay(DB, S, id, l.id, lvNext(c.reserveOf))) continue;
+          const to = downTarget(DB, S, l, id); if (!to) continue; // keine tiefere Liga: Reserve bleibt vorerst
+          const m = { id, from: l.id, to, why: 'Zwangsabstieg (Reserve)' }; apply(m); moves.push(m); changed = true;
+          // dafür bleibt der bestplatzierte sportliche Absteiger dieser Liga drin
+          const spared = moves.filter(x => x.from === l.id && x.why === 'Abstieg' && x.id !== id && !x.undone).sort((a, b) => posIn(l.id, a.id) - posIn(l.id, b.id))[0];
+          if (spared) { spared.undone = true; next[spared.to] = next[spared.to].filter(x => x !== spared.id); next[l.id].push(spared.id); }
+        }
+        if (!changed) break;
       }
-      if (!changed) break;
-    }
-    // 4) Feste Ligagrößen absichern (Ligen mit Abstieg): fehlen Vereine, bleiben Absteiger drin; sind es zu viele, steigt der Schlechteste zusätzlich ab
-    for (const l of L) {
-      if (!l.size || !canRelegate(DB, S, l)) continue;
-      while (next[l.id].length < l.size) { const back = moves.filter(x => x.from === l.id && /^Abstieg/.test(x.why) && !x.undone).sort((a, b) => posIn(l.id, a.id) - posIn(l.id, b.id))[0]; if (!back) break; back.undone = true; next[back.to] = next[back.to].filter(x => x !== back.id); next[l.id].push(back.id); }
-      while (next[l.id].length > l.size) { const worst = tabs[l.id].map(r => r.id).reverse().find(id => next[l.id].includes(id)) || next[l.id][next[l.id].length - 1]; const to = downTarget(DB, S, l, worst); if (!to) break; const m = { id: worst, from: l.id, to, why: 'Abstieg (Ligagröße)' }; apply(m); moves.push(m); }
+      // 4) Feste Ligagrößen absichern (Ligen mit Abstieg): fehlen Vereine, bleiben Absteiger drin; sind es zu viele, steigt der Schlechteste zusätzlich ab
+      for (const l of L) {
+        if (!l.size || !canRelegate(DB, S, l)) continue;
+        while (next[l.id].length < l.size) { const back = moves.filter(x => x.from === l.id && /^Abstieg/.test(x.why) && !x.undone).sort((a, b) => posIn(l.id, a.id) - posIn(l.id, b.id))[0]; if (!back) break; back.undone = true; next[back.to] = next[back.to].filter(x => x !== back.id); next[l.id].push(back.id); }
+        while (next[l.id].length > l.size) { const worst = tabs[l.id].map(r => r.id).reverse().find(id => next[l.id].includes(id)) || next[l.id][next[l.id].length - 1]; const to = downTarget(DB, S, l, worst); if (!to) break; const m = { id: worst, from: l.id, to, why: 'Abstieg (Ligagröße)' }; apply(m); moves.push(m); }
+      }
+      if (JSON.stringify(next) === before) break;
     }
     const done = moves.filter(m => !m.undone);
     const h = { year: S.year, label: seasonLabel(S.year),
@@ -280,7 +324,8 @@ const Engine = (() => {
       champ: Object.fromEntries(L.map(l => [l.id, tabs[l.id][0].id])),
       cup: S.cup ? S.cup.winner : null, cupFinal: S.cup && S.cup.rounds.F ? S.cup.rounds.F[0] : null,
       moves: done.map(m => [m.id, m.from, m.to, m.why]), rotNow: plan.rotNow,
-      ties: (S.rel || []).map(T => ({ ...T, legs: T.legs.map(m => [m.h, m.a, m.gh, m.ga, m.et || 0, m.pen ? m.ph + ':' + m.pa : '']) })) };
+      ties: (S.rel || []).map(T => { const pack = m => [m.h, m.a, m.gh, m.ga, m.et || 0, m.pen ? m.ph + ':' + m.pa : ''];
+        return T.kind === 'round' ? { ...T, games: T.games.map(pack) } : { ...T, legs: T.legs.map(pack) }; }) };
     S.hist.push(h);
     // Stärke: Leistung gegenüber Erwartung + Zufall, Auf-/Abstieg, sanfter Zug zu Potenzial und Klasse
     for (const l of L) {
@@ -288,6 +333,9 @@ const Engine = (() => {
       rows.forEach((r, i) => { S.str[r.id] += 0.25 * (exp.indexOf(r.id) - i) + gauss(S) * 1.6; });
     }
     done.forEach(m => { const up = comp(DB, m.to).level < comp(DB, m.from).level; S.str[m.id] += up ? 1.5 : -1.5; });
+    // Merken, in welcher Liga jeder Verein je Spielklasse zuletzt war (für den Rückweg nach einem Abstieg)
+    S.lastIn = S.lastIn || {};
+    for (const l of L) for (const id of S.leagues[l.id]) (S.lastIn[id] = S.lastIn[id] || {})[l.level] = l.id;
     S.leagues = next;
     for (const l of L) for (const id of S.leagues[l.id]) {
       const target = 0.4 * (S.base[l.level] ?? DEFAULT_BASE[l.level]) + 0.6 * (S.pot[id] ?? S.base[l.level]);
