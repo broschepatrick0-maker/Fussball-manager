@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "13.12.2026 13:04",
+  "built": "13.12.2026 13:17",
   "files": [
    "Vereine.xlsx",
    "Wettbewerbe_Saisons.xlsx"
@@ -18,7 +18,8 @@
    "official": "Ballspielverein Borussia 09 e. V. Dortmund",
    "fdate": "19.12.1909",
    "colors": "Schwarz-Gelb",
-   "stadium": "Signal Iduna Park"
+   "stadium": "Signal Iduna Park",
+   "strength": 86
   },
   {
    "id": "FCB1900",
@@ -31,7 +32,8 @@
    "official": "FC Bayern München e. V.",
    "fdate": "27.02.1900",
    "colors": "Rot-Weiß",
-   "stadium": "Allianz Arena"
+   "stadium": "Allianz Arena",
+   "strength": 92
   },
   {
    "id": "LEV1904",
@@ -44,7 +46,8 @@
    "official": "Bayer 04 Leverkusen Fußball GmbH",
    "fdate": "01.07.1904",
    "colors": "Schwarz-Rot",
-   "stadium": "BayArena"
+   "stadium": "BayArena",
+   "strength": 85
   },
   {
    "id": "RBL2009",
@@ -57,7 +60,8 @@
    "official": "RasenBallsport Leipzig e. V.",
    "fdate": "19.05.2009",
    "colors": "Rot-Weiß",
-   "stadium": "Red Bull Arena"
+   "stadium": "Red Bull Arena",
+   "strength": 84
   },
   {
    "id": "SCF1904",
@@ -70,7 +74,8 @@
    "official": "Sport-Club Freiburg e. V.",
    "fdate": "30.05.1904",
    "colors": "Rot-Weiß",
-   "stadium": "Europa-Park Stadion"
+   "stadium": "Europa-Park Stadion",
+   "strength": 80
   },
   {
    "id": "SGE1899",
@@ -83,7 +88,8 @@
    "official": "Eintracht Frankfurt e. V.",
    "fdate": "08.03.1899",
    "colors": "Rot-Schwarz-Weiß",
-   "stadium": "Deutsche Bank Park"
+   "stadium": "Deutsche Bank Park",
+   "strength": 79
   },
   {
    "id": "SVW1899",
@@ -96,7 +102,8 @@
    "official": "Sport-Verein „Werder“ von 1899 e. V.",
    "fdate": "04.02.1899",
    "colors": "Grün-Weiß",
-   "stadium": "Weserstadion"
+   "stadium": "Weserstadion",
+   "strength": 76
   },
   {
    "id": "SVE1907",
@@ -108,7 +115,8 @@
    "status": "besteht",
    "official": "Sportvereinigung 07 Elversberg e. V.",
    "colors": "Schwarz-Weiß",
-   "stadium": "Ursapharm-Arena an der Kaiserlinde"
+   "stadium": "Ursapharm-Arena an der Kaiserlinde",
+   "strength": 72
   },
   {
    "id": "FCA1907",
@@ -121,7 +129,8 @@
    "official": "FC Augsburg 1907 e. V.",
    "fdate": "08.08.1907",
    "colors": "Rot-Grün-Weiß",
-   "stadium": "WWK Arena"
+   "stadium": "WWK Arena",
+   "strength": 74
   },
   {
    "id": "VFB1893",
@@ -134,7 +143,8 @@
    "official": "VfB Stuttgart 1893 e. V.",
    "fdate": "09.09.1893",
    "colors": "Weiß-Rot",
-   "stadium": "MHPArena"
+   "stadium": "MHPArena",
+   "strength": 79
   },
   {
    "id": "KOE1948",
@@ -147,7 +157,8 @@
    "official": "1. FC Köln e. V.",
    "fdate": "13.02.1948",
    "colors": "Rot-Weiß",
-   "stadium": "RheinEnergieSTADION"
+   "stadium": "RheinEnergieSTADION",
+   "strength": 72
   },
   {
    "id": "MAI1905",
@@ -160,7 +171,8 @@
    "official": "1. Fußball- und Sportverein Mainz 05 e. V.",
    "fdate": "16.03.1905",
    "colors": "Rot-Weiß",
-   "stadium": "MEWA ARENA"
+   "stadium": "MEWA ARENA",
+   "strength": 73
   },
   {
    "id": "HSV1887",
@@ -173,7 +185,8 @@
    "official": "Hamburger Sport-Verein e. V.",
    "fdate": "29.09.1887",
    "colors": "Blau-Weiß-Schwarz",
-   "stadium": "Volksparkstadion"
+   "stadium": "Volksparkstadion",
+   "strength": 71
   },
   {
    "id": "SCP1907",
@@ -185,7 +198,8 @@
    "status": "besteht",
    "official": "SC Paderborn 07 e. V.",
    "colors": "Blau-Schwarz",
-   "stadium": "Home Deluxe Arena"
+   "stadium": "Home Deluxe Arena",
+   "strength": 69
   },
   {
    "id": "TSG1899",
@@ -198,7 +212,8 @@
    "official": "TSG 1899 Hoffenheim e. V.",
    "fdate": "01.07.1899",
    "colors": "Blau-Weiß",
-   "stadium": "PreZero Arena"
+   "stadium": "PreZero Arena",
+   "strength": 76
   },
   {
    "id": "SCH1904",
@@ -211,7 +226,8 @@
    "official": "Fußballclub Gelsenkirchen-Schalke 04 e. V.",
    "fdate": "04.05.1904",
    "colors": "Blau-Weiß",
-   "stadium": "VELTINS-Arena"
+   "stadium": "VELTINS-Arena",
+   "strength": 70
   },
   {
    "id": "FCU1966",
@@ -224,7 +240,8 @@
    "official": "1. FC Union Berlin e. V.",
    "fdate": "20.01.1966",
    "colors": "Rot-Weiß",
-   "stadium": "Stadion An der Alten Försterei"
+   "stadium": "Stadion An der Alten Försterei",
+   "strength": 70
   },
   {
    "id": "BMG1900",
@@ -237,7 +254,8 @@
    "official": "Borussia VfL 1900 Mönchengladbach e. V.",
    "fdate": "01.08.1900",
    "colors": "Schwarz-Weiß-Grün",
-   "stadium": "BORUSSIA-PARK"
+   "stadium": "BORUSSIA-PARK",
+   "strength": 72
   },
   {
    "id": "BSC1892",
@@ -250,7 +268,8 @@
    "official": "Hertha, Berliner Sport-Club e. V.",
    "fdate": "25.07.1892",
    "colors": "Blau-Weiß",
-   "stadium": "Olympiastadion"
+   "stadium": "Olympiastadion",
+   "strength": 70
   },
   {
    "id": "FCM1965",
@@ -263,7 +282,8 @@
    "official": "1. FC Magdeburg e. V.",
    "fdate": "22.12.1965",
    "colors": "Blau-Weiß",
-   "stadium": "Avnet Arena"
+   "stadium": "Avnet Arena",
+   "strength": 67
   },
   {
    "id": "FCK1900",
@@ -276,7 +296,8 @@
    "official": "1. FC Kaiserslautern e. V.",
    "fdate": "02.06.1900",
    "colors": "Rot-Weiß",
-   "stadium": "Fritz-Walter-Stadion"
+   "stadium": "Fritz-Walter-Stadion",
+   "strength": 66
   },
   {
    "id": "FCN1900",
@@ -289,7 +310,8 @@
    "official": "1. FC Nürnberg – Verein für Leibesübungen e. V.",
    "fdate": "04.05.1900",
    "colors": "Rot-Schwarz",
-   "stadium": "Max-Morlock-Stadion"
+   "stadium": "Max-Morlock-Stadion",
+   "strength": 66
   },
   {
    "id": "WOB1945",
@@ -302,7 +324,8 @@
    "official": "VfL Wolfsburg-Fußball GmbH",
    "fdate": "12.09.1945",
    "colors": "Grün-Weiß",
-   "stadium": "Volkswagen Arena"
+   "stadium": "Volkswagen Arena",
+   "strength": 70
   },
   {
    "id": "DSC1905",
@@ -315,7 +338,8 @@
    "official": "Deutscher Sportclub Arminia Bielefeld e. V.",
    "fdate": "03.05.1905",
    "colors": "Schwarz-Weiß-Blau",
-   "stadium": "SchücoArena"
+   "stadium": "SchücoArena",
+   "strength": 64
   },
   {
    "id": "BOC1848",
@@ -328,7 +352,8 @@
    "official": "VfL Bochum 1848 Fußballgemeinschaft e. V.",
    "fdate": "26.07.1848",
    "colors": "Blau-Weiß",
-   "stadium": "Vonovia Ruhrstadion"
+   "stadium": "Vonovia Ruhrstadion",
+   "strength": 65
   },
   {
    "id": "SGD1953",
@@ -341,7 +366,8 @@
    "official": "Sportgemeinschaft Dynamo Dresden e. V.",
    "fdate": "12.04.1953",
    "colors": "Schwarz-Gelb",
-   "stadium": "Rudolf-Harbig-Stadion"
+   "stadium": "Rudolf-Harbig-Stadion",
+   "strength": 63
   },
   {
    "id": "FCH1846",
@@ -353,7 +379,8 @@
    "status": "besteht",
    "official": "1. FC Heidenheim 1846 e. V.",
    "colors": "Rot-Blau",
-   "stadium": "Voith-Arena"
+   "stadium": "Voith-Arena",
+   "strength": 66
   },
   {
    "id": "HAN1896",
@@ -366,7 +393,8 @@
    "official": "Hannoverscher Sportverein von 1896 e. V.",
    "fdate": "12.04.1896",
    "colors": "Schwarz-Weiß-Grün",
-   "stadium": "Heinz von Heiden Arena"
+   "stadium": "Heinz von Heiden Arena",
+   "strength": 65
   },
   {
    "id": "EBS1895",
@@ -379,7 +407,8 @@
    "official": "Braunschweiger Turn- und Sportverein Eintracht von 1895 e. V.",
    "fdate": "15.12.1895",
    "colors": "Blau-Gelb",
-   "stadium": "Eintracht-Stadion"
+   "stadium": "Eintracht-Stadion",
+   "strength": 62
   },
   {
    "id": "STP1910",
@@ -392,7 +421,8 @@
    "official": "FC St. Pauli von 1910 e. V.",
    "fdate": "15.05.1910",
    "colors": "Braun-Weiß",
-   "stadium": "Millerntor-Stadion"
+   "stadium": "Millerntor-Stadion",
+   "strength": 66
   },
   {
    "id": "KSV1900",
@@ -405,7 +435,8 @@
    "official": "Kieler Sportvereinigung Holstein von 1900 e. V.",
    "fdate": "07.10.1900",
    "colors": "Blau-Weiß-Rot",
-   "stadium": "Holstein-Stadion"
+   "stadium": "Holstein-Stadion",
+   "strength": 64
   },
   {
    "id": "DAR1898",
@@ -418,7 +449,8 @@
    "official": "Sportverein Darmstadt 1898 e. V.",
    "fdate": "22.05.1898",
    "colors": "Blau-Weiß",
-   "stadium": "Merck-Stadion am Böllenfalltor"
+   "stadium": "Merck-Stadion am Böllenfalltor",
+   "strength": 63
   },
   {
    "id": "FCE1966",
@@ -431,7 +463,8 @@
    "official": "FC Energie Cottbus e. V.",
    "fdate": "31.01.1966",
    "colors": "Rot-Weiß",
-   "stadium": "LEAG Energie Stadion"
+   "stadium": "LEAG Energie Stadion",
+   "strength": 61
   },
   {
    "id": "SGF1903",
@@ -444,7 +477,8 @@
    "official": "Spielvereinigung Greuther Fürth e. V.",
    "fdate": "23.09.1903",
    "colors": "Grün-Weiß",
-   "stadium": "Sportpark Ronhof Thomas Sommer"
+   "stadium": "Sportpark Ronhof Thomas Sommer",
+   "strength": 61
   },
   {
    "id": "OSN1899",
@@ -457,7 +491,8 @@
    "official": "VfL Osnabrück e. V.",
    "fdate": "17.04.1899",
    "colors": "Lila-Weiß",
-   "stadium": "Bremer Brücke"
+   "stadium": "Bremer Brücke",
+   "strength": 61
   },
   {
    "id": "KSC1894",
@@ -469,7 +504,8 @@
    "status": "besteht",
    "official": "Karlsruher Sport-Club Mühlburg-Phönix e. V.",
    "colors": "Blau-Weiß",
-   "stadium": "BBBank Wildpark"
+   "stadium": "BBBank Wildpark",
+   "strength": 62
   },
   {
    "id": "VIK1904",
@@ -481,7 +517,8 @@
    "status": "besteht",
    "official": "FC Viktoria Köln 1904 e. V.",
    "colors": "Rot-Weiß",
-   "stadium": "Sportpark Höhenberg"
+   "stadium": "Sportpark Höhenberg",
+   "strength": 61
   },
   {
    "id": "RWE1907",
@@ -494,7 +531,8 @@
    "official": "Rot-Weiss Essen e. V.",
    "fdate": "01.02.1907",
    "colors": "Rot-Weiß",
-   "stadium": "Stadion an der Hafenstraße"
+   "stadium": "Stadion an der Hafenstraße",
+   "strength": 61
   },
   {
    "id": "MSV1902",
@@ -507,7 +545,8 @@
    "official": "Meidericher Spielverein 02 e. V. Duisburg",
    "fdate": "17.09.1902",
    "colors": "Blau-Weiß",
-   "stadium": "Schauinsland-Reisen-Arena"
+   "stadium": "Schauinsland-Reisen-Arena",
+   "strength": 61
   },
   {
    "id": "AAC1900",
@@ -520,7 +559,8 @@
    "official": "TSV Alemannia Aachen 1900 e. V.",
    "fdate": "16.12.1900",
    "colors": "Schwarz-Gelb",
-   "stadium": "Tivoli"
+   "stadium": "Tivoli",
+   "strength": 59
   },
   {
    "id": "WEH1926",
@@ -532,7 +572,8 @@
    "status": "besteht",
    "official": "SV Wehen Wiesbaden Fußball GmbH",
    "colors": "Rot-Schwarz",
-   "stadium": "BRITA-Arena"
+   "stadium": "BRITA-Arena",
+   "strength": 59
   },
   {
    "id": "FCS1903",
@@ -545,7 +586,8 @@
    "official": "1. FC Saarbrücken e. V.",
    "fdate": "18.04.1903",
    "colors": "Blau-Schwarz",
-   "stadium": "Ludwigsparkstadion"
+   "stadium": "Ludwigsparkstadion",
+   "strength": 59
   },
   {
    "id": "TSG1899II",
@@ -559,6 +601,7 @@
    "colors": "Blau-Weiß",
    "stadium": "Dietmar-Hopp-Stadion",
    "note": "Zweite Mannschaft von TSG1899",
+   "strength": 57,
    "reserveOf": "TSG1899"
   },
   {
@@ -572,7 +615,8 @@
    "official": "F.C. Hansa Rostock e. V.",
    "fdate": "28.12.1965",
    "colors": "Blau-Weiß",
-   "stadium": "Ostseestadion"
+   "stadium": "Ostseestadion",
+   "strength": 59
   },
   {
    "id": "WAL1907",
@@ -585,7 +629,8 @@
    "official": "SV Waldhof Mannheim 07 e. V.",
    "fdate": "11.04.1907",
    "colors": "Blau-Schwarz",
-   "stadium": "Carl-Benz-Stadion"
+   "stadium": "Carl-Benz-Stadion",
+   "strength": 57
   },
   {
    "id": "VFB1893II",
@@ -599,6 +644,7 @@
    "colors": "Weiß-Rot",
    "stadium": "GAZi-Stadion auf der Waldau",
    "note": "Zweite Mannschaft von VFB1893",
+   "strength": 56,
    "reserveOf": "VFB1893"
   },
   {
@@ -612,7 +658,8 @@
    "official": "FC Ingolstadt 04 e. V.",
    "fdate": "05.02.2004",
    "colors": "Schwarz-Rot",
-   "stadium": "Audi Sportpark"
+   "stadium": "Audi Sportpark",
+   "strength": 58
   },
   {
    "id": "FOR1895",
@@ -625,7 +672,8 @@
    "official": "Düsseldorfer Turn- und Sportverein Fortuna 1895 e. V.",
    "fdate": "05.05.1895",
    "colors": "Rot-Weiß",
-   "stadium": "MERKUR SPIEL-ARENA"
+   "stadium": "MERKUR SPIEL-ARENA",
+   "strength": 59
   },
   {
    "id": "PRM1906",
@@ -638,7 +686,8 @@
    "official": "Sport-Club Preußen 06 e. V. Münster",
    "fdate": "30.04.1906",
    "colors": "Schwarz-Weiß-Grün",
-   "stadium": "LVM-Preußenstadion"
+   "stadium": "LVM-Preußenstadion",
+   "strength": 57
   },
   {
    "id": "MEP1912",
@@ -651,7 +700,8 @@
    "official": "Sportverein Meppen 1912 e. V.",
    "fdate": "29.11.1912",
    "colors": "Blau-Weiß",
-   "stadium": "Hänsch-Arena"
+   "stadium": "Hänsch-Arena",
+   "strength": 56
   },
   {
    "id": "JAH1889",
@@ -663,7 +713,8 @@
    "status": "besteht",
    "official": "SSV Jahn 2000 Regensburg e. V.",
    "colors": "Rot-Weiß",
-   "stadium": "Jahnstadion Regensburg"
+   "stadium": "Jahnstadion Regensburg",
+   "strength": 57
   },
   {
    "id": "WUE1907",
@@ -676,7 +727,8 @@
    "official": "FC Würzburger Kickers e. V.",
    "fdate": "17.11.1907",
    "colors": "Rot-Weiß",
-   "stadium": "AKON Arena"
+   "stadium": "AKON Arena",
+   "strength": 55
   },
   {
    "id": "VER1924",
@@ -688,7 +740,8 @@
    "status": "besteht",
    "official": "Sportclub Verl von 1924 e. V.",
    "colors": "Schwarz-Weiß",
-   "stadium": "Sportclub Arena"
+   "stadium": "Sportclub Arena",
+   "strength": 55
   },
   {
    "id": "SGS1994",
@@ -699,7 +752,8 @@
    "founded": 1994,
    "status": "besteht",
    "official": "SG Sonnenhof Großaspach e. V.",
-   "stadium": "WIRmachenDRUCK Arena"
+   "stadium": "WIRmachenDRUCK Arena",
+   "strength": 54
   },
   {
    "id": "FKO1948",
@@ -711,7 +765,8 @@
    "status": "besteht",
    "official": "SC Fortuna Köln e. V.",
    "colors": "Rot-Weiß",
-   "stadium": "Südstadion"
+   "stadium": "Südstadion",
+   "strength": 54
   },
   {
    "id": "HAV1912",
@@ -721,7 +776,8 @@
    "lv": "Niedersachsen",
    "founded": 1912,
    "status": "besteht",
-   "official": "TSV Havelse e. V."
+   "official": "TSV Havelse e. V.",
+   "strength": 53
   }
  ],
  "events": [],

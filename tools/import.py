@@ -36,12 +36,13 @@ ver = table(wb['Vereine'], 2)
 MAP = {'ID': 'id', 'Name im Spiel': 'name', 'Kurzname': 'short', 'Ort': 'city', 'Landesverband': 'lv',
        'Gegründet (Jahr)': 'founded', 'Status': 'status', 'Offizieller Name': 'official', 'Gründungsdatum': 'fdate',
        'Vereinsfarben': 'colors', 'Stadion': 'stadium', 'Aufgelöst (Jahr)': 'dissolved', 'Nachfolger-ID': 'succ',
-       'Titel zählen beim Nachfolger': 'titlesToSucc', 'Quelle': 'source', 'Bemerkung': 'note'}
+       'Titel zählen beim Nachfolger': 'titlesToSucc', 'Quelle': 'source', 'Bemerkung': 'note', 'Stärke': 'strength'}
 clubs = []
 for r in ver:
     c = {k: r.get(h, '') for h, k in MAP.items() if r.get(h, '')}
-    for k in ('founded', 'dissolved'):
+    for k in ('founded', 'dissolved', 'strength'):
         if k in c: c[k] = num(c[k]) or c[k]
+    if 'strength' in c and not (isinstance(c['strength'], int) and 1 <= c['strength'] <= 100): errors.append(f"{c['id']}: Stärke {c['strength']} ungültig (1–100)")
     m = re.search(r'Zweite Mannschaft von\s+([A-Za-z0-9]+)', c.get('note', ''))
     if m: c['reserveOf'] = m.group(1)
     clubs.append(c)
