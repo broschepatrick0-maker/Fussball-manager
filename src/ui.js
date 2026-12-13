@@ -18,7 +18,8 @@
   const COL = { rot: '#c8102e', weiß: '#ffffff', weiss: '#ffffff', schwarz: '#151515', gelb: '#f7d117', blau: '#0b4ea2', grün: '#00843d', gruen: '#00843d', lila: '#6a2c91', violett: '#6a2c91', braun: '#6b4226', orange: '#f07d00', grau: '#8a8d8f', silber: '#b8bcc0', gold: '#c9a227', himmelblau: '#6cace4', hellblau: '#6cace4', dunkelblau: '#0a2c6b', weinrot: '#7b1e2b' };
   function cols(id) { const c = C(id).colors || ''; const x = c.toLowerCase().split(/[-\/ ,]+/).map(w => COL[w]).filter(Boolean); return x.length ? x : ['#9aa39e', '#e6e3da']; }
   function badge(id, cls = 'badge') { const c = cols(id); const bg = c.length === 1 ? c[0] : c.length === 2 ? `linear-gradient(90deg,${c[0]} 50%,${c[1]} 50%)` : `linear-gradient(90deg,${c[0]} 33%,${c[1]} 33% 66%,${c[2]} 66%)`; return `<i class="${cls}" style="background:${bg}"></i>`; }
-  const tl = (id, short) => `<button class="tl" data-a="club:${esc(id)}">${badge(id)}<span class="nm">${esc(short ? C(id).short : C(id).name)}</span></button>`;
+  // Langer Name, auf schmalen Bildschirmen automatisch der Kurzname
+  const tl = (id, short) => `<button class="tl" data-a="club:${esc(id)}" title="${esc(C(id).name)}">${badge(id)}${short ? `<span class="nm">${esc(C(id).short)}</span>` : `<span class="nm full">${esc(C(id).name)}</span><span class="nm sh">${esc(C(id).short)}</span>`}</button>`;
 
   // ---------- Kopf ----------
   function header() {
@@ -48,12 +49,12 @@
   function tableHTML(lg, opts = {}) {
     const rows = Engine.table(DB, S, lg), z = zones(lg, rows), c = DB._comp[lg];
     const show = opts.compact ? rows.filter((r, i) => i < 4 || i >= rows.length - 3) : rows;
-    const resv = id => C(id).reserveOf ? ' <span class="pill" title="Zweite Mannschaft – nicht aufstiegsberechtigt in Ligen ohne Reserven">II</span>' : '';
+    const resv = id => C(id).reserveOf ? ' <span class="pill full" title="Zweite Mannschaft – nicht aufstiegsberechtigt in Ligen ohne Reserven">II</span>' : '';
     return `<div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Verein</th><th>Sp</th>${opts.compact ? '' : '<th class="hide-s">S</th><th class="hide-s">U</th><th class="hide-s">N</th>'}<th>Tore</th><th>Diff</th><th>Pkt</th>${opts.compact ? '' : '<th class="l hide-s">Form</th>'}</tr></thead><tbody>
     ${show.map(r => { const i = rows.indexOf(r) + 1; const gap = opts.compact && i === rows.length - 2 && rows.length > 7 ? '<tr><td colspan="9" class="meta" style="text-align:center">…</td></tr>' : '';
       return gap + `<tr class="${z[i] || ''}"><td class="pos l">${i}</td><td class="l">${tl(r.id, opts.compact)}${resv(r.id)}</td><td>${r.sp}</td>${opts.compact ? '' : `<td class="hide-s">${r.s}</td><td class="hide-s">${r.u}</td><td class="hide-s">${r.n}</td>`}<td>${r.tf}:${r.tg}</td><td>${r.tf - r.tg > 0 ? '+' : ''}${r.tf - r.tg}</td><td class="pts">${r.p}</td>${opts.compact ? '' : `<td class="l hide-s"><span class="form">${r.form.slice(-5).map(f => `<i class="${f}">${f}</i>`).join('')}</span></td>`}</tr>`; }).join('')}
     </tbody></table></div>
-    ${opts.compact ? '' : `<div class="legend">${Object.values(z).includes('zu') ? `<span class="u">Aufstieg</span>` : ''}${Object.values(z).includes('zr') ? `<span class="r">${c.promo ? 'Aufstiegsspiele' : 'Relegation'}</span>` : ''}${Object.values(z).includes('zd') ? '<span class="d">Abstieg</span>' : ''}${!Engine.canRelegate(DB, S, c) ? `<span>Noch kein Abstieg – die Liga darunter ist noch nicht in der Datenbank</span>` : ''}${c.promo ? `<span>Meister steigt ${c.promo === 'direkt' ? 'direkt' : Engine.rotationLeague(DB, S) === c.id ? 'diese Saison direkt (Rotation)' : 'über Aufstiegsspiele (Rotation)'} auf</span>` : ''}</div>`}`;
+    ${opts.compact ? '' : `<div class="legend">${Object.values(z).includes('zu') ? `<span class="u">Aufstieg</span>` : ''}${Object.values(z).includes('zr') ? `<span class="r">${c.promo ? 'Aufstiegsspiele' : 'Relegation'}</span>` : ''}${Object.values(z).includes('zd') ? '<span class="d">Abstieg</span>' : ''}${!Engine.canRelegate(DB, S, c) ? `<span class="n">Noch kein Abstieg – die Liga darunter ist noch nicht in der Datenbank</span>` : ''}${c.promo ? `<span class="n">Meister steigt ${c.promo === 'direkt' ? 'direkt' : Engine.rotationLeague(DB, S) === c.id ? 'diese Saison direkt (Rotation)' : 'über Aufstiegsspiele (Rotation)'} auf</span>` : ''}</div>`}`;
   }
   function matchHTML(m, opts = {}) {
     if (!m) return '';
@@ -98,7 +99,7 @@
     const games = S.fix[lg][md - 1].map(([h, a], i) => S.res[lg][md - 1][i] || { h, a, gh: '–', ga: '–' });
     const grp = levels().find(g => g.some(x => x.id === lg));
     const chips = grp.length > 1 ? `<div class="chips">${grp.map(x => `<button data-a="lg:${x.id}" class="${x.id === lg ? 'on' : ''}">${esc(x.name.replace(/^Regionalliga /, ''))}</button>`).join('')}</div>` : '';
-    return `${chips}<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)"><div class="card"><div class="hd"><div><div class="meta">${c.level}. Spielklasse · ${S.leagues[lg].length} Vereine · Saison ${Engine.seasonLabel(S.year)}</div><h2>${esc(c.name)}</h2></div><span class="pill">${played} von ${nMd} Spieltagen</span></div>${tableHTML(lg)}</div>
+    return `${chips}<div class="grid lgrid"><div class="card"><div class="hd"><div><div class="meta">${c.level}. Spielklasse · ${S.leagues[lg].length} Vereine · Saison ${Engine.seasonLabel(S.year)}</div><h2>${esc(c.name)}</h2></div><span class="pill">${played} von ${nMd} Spieltagen</span></div>${tableHTML(lg)}</div>
       <div class="card"><h3>Spieltag</h3><div class="mdsel"><button data-a="md:${md - 1}" ${md <= 1 ? 'disabled' : ''}>‹</button><select id="mdSel">${S.fix[lg].map((_, i) => `<option value="${i + 1}"${i + 1 === md ? ' selected' : ''}>${i + 1}. Spieltag</option>`).join('')}</select><button data-a="md:${md + 1}" ${md >= nMd ? 'disabled' : ''}>›</button></div>
       ${games.map(m => matchHTML(m)).join('')}${c.note ? `<p class="meta" style="margin-top:10px">${esc(c.note)}</p>` : ''}</div></div>`;
   }
