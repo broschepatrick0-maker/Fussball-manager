@@ -32,6 +32,7 @@ def num(x):
 errors, notes = [], []
 clubs, events, comps, regions, seasons = [], [], {}, collections.defaultdict(list), collections.defaultdict(dict)
 rounds, downs, overrides = {}, {}, {}
+real_raw = []   # echte Ergebnisse: (Dateiname, Blatt, Zeilen)
 seen_in_season = collections.defaultdict(dict)
 CLUB = {'ID': 'id', 'Name im Spiel': 'name', 'Kurzname': 'short', 'Ort': 'city', 'Landesverband': 'lv',
         'Gegründet (Jahr)': 'founded', 'Status': 'status', 'Offizieller Name': 'official', 'Gründungsdatum': 'fdate',
@@ -94,6 +95,10 @@ for f in files:
                 if cid and lg:
                     if cid in overrides and overrides[cid] != lg: errors.append(f'Zuordnung Vereine: {cid} doppelt ({overrides[cid]} / {lg})')
                     overrides[cid] = lg
+        elif re.search(r'Stand_(\d{4})-(\d{2})', fn) and sh not in ('Anleitung', 'Tabellen (Kontrolle)'):
+            rows = list(ws.iter_rows(values_only=True))
+            if rows and [S(x) for x in rows[0][:4]] == ['Spieltag', 'Datum', 'Heim', 'Gast']:
+                y = re.search(r'Stand_(\d{4})-(\d{2})', fn); real_raw.append((f'{y.group(1)}/{y.group(2)}', sh, rows[1:]))
         else:
             m = re.fullmatch(r'Saison (\d{4})-(\d{2})', sh)
             if not m: continue
@@ -162,9 +167,33 @@ for c in comps.values():
         if k == 'downTo' and c.get('type') == 'league' and not any(x.get('level') == (c.get('level') or 0) + 1 for x in comps.values() if x.get('type') == 'league'):
             notes.append(f"{c['id']}: noch keine Liga eine Klasse tiefer – kein Abstieg")
 
+# ---------- echte Ergebnisse ----------
+real = collections.defaultdict(dict)
+byname = {c['name']: c['id'] for c in comps.values()}
+for key, sh, rows in real_raw:
+    lg = byname.get(sh)
+    if not lg: errors.append(f'Stand {key}: Blatt „{sh}“ passt zu keinem Wettbewerb'); continue
+    members = seasons.get(key, {}).get(lg, [])
+    nm = {byid[c]['name']: c for c in members}
+    out, seen = [], set()
+    for i, r in enumerate(rows, 2):
+        if not r or (not S(r[2]) and not S(r[3])): continue
+        md, h, a = num(r[0]), nm.get(S(r[2])), nm.get(S(r[3]))
+        if not h or not a: errors.append(f'Stand {key} {sh} Zeile {i}: Verein „{S(r[2]) if not h else S(r[3])}“ nicht in dieser Liga'); continue
+        gh, ga = (num(r[4]) if len(r) > 4 else None), (num(r[5]) if len(r) > 5 else None)
+        if (h, a) in seen: errors.append(f'Stand {key} {sh}: Paarung {S(r[2])} – {S(r[3])} doppelt'); continue
+        seen.add((h, a))
+        out.append([md, S(r[1]), h, a, gh, ga, S(r[6]) if len(r) > 6 else ''])
+    mdteams = collections.defaultdict(list)
+    for x in out: mdteams[x[0]] += [x[2], x[3]]
+    for md, t in mdteams.items():
+        d = [k for k, v in collections.Counter(t).items() if v > 1]
+        if d: errors.append(f"Stand {key} {sh}: {', '.join(byid[x]['name'] for x in d)} mehrfach am {md}. Spieltag")
+    if out: real[key][lg] = out
 db = {'meta': {'built': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'files': [os.path.basename(f) for f in files]},
-      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons)}
+      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons), 'real': dict(real)}
 print(f"Dateien: {', '.join(db['meta']['files'])}")
+for key, lgs in real.items(): print(f"Echter Stand {key}: " + ', '.join(f"{lg} {sum(1 for x in r if x[4] is not None)} Spiele bis Spieltag {max(x[0] for x in r)}" for lg, r in lgs.items()))
 print(f"Vereine {len(clubs)} ({sum(1 for c in clubs if c.get('reserveOf'))} Reserven) · Ereignisse {len(events)} · Wettbewerbe {len(comps)} · Regionen {len(regions)} · Aufstiegsrunden {len(rounds)} · Zuordnungen {len(overrides)} · Saisons {', '.join(f'{k} ({sum(len(v) for v in s.values())})' for k, s in seasons.items())}")
 if notes: print('Hinweis:', '; '.join(notes[:3]) + (f' (+{len(notes) - 3} weitere)' if len(notes) > 3 else ''))
 for e in errors: print('FEHLER:', e)

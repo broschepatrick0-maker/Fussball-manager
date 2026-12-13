@@ -71,12 +71,17 @@
     const last = S.hist[S.hist.length - 1];
     const lastEv = S.lastEvent;
     let news = '';
-    if (lastEv && lastEv.k === 'md') news = L().filter(l => lastEv.mds[l.id]).map(l => { const j = lastEv.mds[l.id]; return `<div class="card"><h3>${esc(l.name)} · ${j}. Spieltag</h3>${S.res[l.id][j - 1].map(m => matchHTML(m)).join('')}</div>`; }).join('');
+    // Ergebnisse: einzelne Ligen voll, Ligagruppen (Regional-/Oberligen) nur als Hinweis – sonst wird die Seite endlos
+    if (lastEv && lastEv.k === 'md') news = levels().map(g => { const ls = g.filter(l => lastEv.mds[l.id]); if (!ls.length) return '';
+      if (g.length === 1) { const l = ls[0], j = lastEv.mds[l.id]; return `<div class="card"><h3>${esc(l.name)} · ${j}. Spieltag</h3>${S.res[l.id][j - 1].map(m => matchHTML(m)).join('')}</div>`; }
+      return `<div class="card"><div class="hd" style="margin:0"><h3 style="margin:0">${esc(groupName(g))}</h3><button class="tl meta" data-a="grp:${g[0].level}">Ergebnisse & Tabellen →</button></div><div class="meta">${ls.length} Ligen haben gespielt</div></div>`; }).join('');
     else if (lastEv && lastEv.k === 'cup') news = `<div class="card"><h3>${esc(S.cup.name)} · ${Engine.CUP_NAMES[lastEv.r]}</h3>${(S.cup.rounds[lastEv.r] || []).map(m => matchHTML(m)).join('')}</div>`;
     else if (lastEv && lastEv.k === 'rel') news = relHTML(S.rel);
     else if (lastEv && lastEv.k === 'end') news = seasonSummary(lastEv.h);
-    const start = !S.pos && !S.hist.length ? `<div class="card"><h2>Willkommen!</h2><p>Die Saison ${Engine.seasonLabel(S.year)} ist angelegt: ${L().map(l => `${S.leagues[l.id].length} Vereine in der ${esc(l.name)}`).join(', ')}${S.cup ? `, dazu der ${esc(S.cup.name)}` : ''}. Mit <b>▶ Weiter</b> geht es Schritt für Schritt, mit <b>⏩ Saison</b> spielst du die ganze Saison durch.</p>
-      <p class="note">Die Vereinsstärken sind im Moment noch geschätzt (Spielklasse + Zufall), weil die Datenbank keine Stärkewerte enthält. Mit einer Spalte „Stärke“ in der Vereins-Datei werden sie realistisch.</p></div>` : '';
+    const nClubs = L().reduce((a, l) => a + S.leagues[l.id].length, 0);
+    const realTxt = S.realUntil ? Object.entries(S.realUntil).map(([lg, j]) => `${esc(DB._comp[lg].name)} bis zum ${j}. Spieltag`).join(', ') : '';
+    const start = S.intro ? `<div class="card"><h2>Willkommen!</h2><p>Saison ${Engine.seasonLabel(S.year)} mit ${nClubs} Vereinen in ${L().length} Ligen${S.cup ? ` und dem ${esc(S.cup.name)}` : ''}. Mit <b>▶ Weiter</b> geht es Schritt für Schritt, mit <b>⏩ Saison</b> spielst du die ganze Saison durch.</p>
+      ${realTxt ? `<p class="note">Das Spiel startet mit dem <b>echten Stand</b>: ${realTxt}. Alle anderen Ligen und der Pokal sind bis zum gleichen Zeitpunkt simuliert.</p>` : ''}</div>` : '';
     return `${start}<div class="grid"><div>${news}${last && !(lastEv && lastEv.k === 'end') ? `<div class="card"><h3>Vorsaison ${esc(last.label)}</h3>${champsLine(last)}</div>` : ''}</div>
       <div>${levels().map(g => g.length === 1 ? `<div class="card"><div class="hd"><h3 style="margin:0">${esc(g[0].name)}</h3><button class="tl meta" data-a="lg:${g[0].id}">ganze Tabelle →</button></div>${tableHTML(g[0].id, { compact: true })}</div>`
         : `<div class="card"><div class="hd"><h3 style="margin:0">${esc(groupName(g))}</h3><button class="tl meta" data-a="grp:${g[0].level}">alle Tabellen →</button></div>${g.length > 6 ? `<div class="meta" style="margin:4px 0">Tabellenführer</div>${g.map(l => { const x = Engine.table(DB, S, l.id)[0]; return `<div class="match" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 40px"><span class="meta">${esc(shortLg(l.name))}</span>${tl(x.id, true)}<b style="text-align:right">${x.p}</b></div>`; }).join('')}`
@@ -108,7 +113,7 @@
     const games = S.fix[lg][md - 1].map(([h, a], i) => S.res[lg][md - 1][i] || { h, a, gh: '–', ga: '–' });
     const grp = levels().find(g => g.some(x => x.id === lg));
     const chips = grp.length > 1 ? `<div class="chips">${grp.map(x => `<button data-a="lg:${x.id}" class="${x.id === lg ? 'on' : ''}">${esc(shortLg(x.name))}</button>`).join('')}</div>` : '';
-    return `${chips}<div class="grid lgrid"><div class="card"><div class="hd"><div><div class="meta">${c.level}. Spielklasse · ${S.leagues[lg].length} Vereine · Saison ${Engine.seasonLabel(S.year)}</div><h2>${esc(c.name)}</h2></div><span class="pill">${played} von ${nMd} Spieltagen</span></div>${tableHTML(lg)}</div>
+    return `${chips}<div class="grid lgrid"><div class="card"><div class="hd"><div><div class="meta">${c.level}. Spielklasse · ${S.leagues[lg].length} Vereine · Saison ${Engine.seasonLabel(S.year)}</div><h2>${esc(c.name)}</h2></div><span class="pill">${played} von ${nMd} Spieltagen</span>${S.realUntil && S.realUntil[lg] && S.year === S.start ? ` <span class="pill gold" title="Echte Ergebnisse aus der Datenbank">echt bis ${S.realUntil[lg]}. Spieltag</span>` : ''}</div>${tableHTML(lg)}</div>
       <div class="card"><h3>Spieltag</h3><div class="mdsel"><button data-a="md:${md - 1}" ${md <= 1 ? 'disabled' : ''}>‹</button><select id="mdSel">${S.fix[lg].map((_, i) => `<option value="${i + 1}"${i + 1 === md ? ' selected' : ''}>${i + 1}. Spieltag</option>`).join('')}</select><button data-a="md:${md + 1}" ${md >= nMd ? 'disabled' : ''}>›</button></div>
       ${games.map(m => matchHTML(m)).join('')}${c.note ? `<p class="meta" style="margin-top:10px">${esc(c.note)}</p>` : ''}</div></div>`;
   }
@@ -175,12 +180,13 @@
     else if (k === 'grp') view = { p: 'lg', lg: levels().find(g => g[0].level === +v)[0].id };
     else if (k === 'md') view.md = +v;
     else if (k === 'club') { view = { p: 'club', id: v }; window.scrollTo(0, 0); }
-    else if (k === 'step') { const y = S.year; const e = Engine.step(DB, S); save(); if (S.year !== y) { toast(`Saison ${Engine.seasonLabel(y)} beendet`); view = { p: 'home' }; } else if (view.p === 'lg') view.md = null; }
+    if (k === 'step' || k === 'season' || k === 'new') S.intro = false;
+    if (k === 'step') { const y = S.year; const e = Engine.step(DB, S); save(); if (S.year !== y) { toast(`Saison ${Engine.seasonLabel(y)} beendet`); view = { p: 'home' }; } else if (view.p === 'lg') view.md = null; }
     else if (k === 'season') { const y = S.year; Engine.playSeason(DB, S); save(); toast(`Saison ${Engine.seasonLabel(y)} beendet`); view = { p: 'home' }; }
-    else if (k === 'new') { if (!confirmNew) { confirmNew = true; header(); setTimeout(() => { if (confirmNew) { confirmNew = false; header(); } }, 4000); return; } confirmNew = false; S = Engine.newGame(DB); save(); view = { p: 'home' }; toast('Neues Spiel gestartet'); }
+    else if (k === 'new') { if (!confirmNew) { confirmNew = true; header(); setTimeout(() => { if (confirmNew) { confirmNew = false; header(); } }, 4000); return; } confirmNew = false; S = Engine.newGame(DB); S.intro = true; save(); view = { p: 'home' }; toast('Neues Spiel gestartet'); }
     render();
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a); });
-  S = load() || Engine.newGame(DB);
+  S = load(); if (!S) { S = Engine.newGame(DB); S.intro = true; }
   save(); render();
 })();

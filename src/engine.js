@@ -5,7 +5,7 @@
 // damit ein Spielstand exakt reproduzierbar ist.
 // =====================================================================
 const Engine = (() => {
-  const VERSION = 3;
+  const VERSION = 4;
 
   // ---------- Zufall (mulberry32, Zustand in S.seed) ----------
   function rnd(S) {
@@ -67,7 +67,7 @@ const Engine = (() => {
   }
 
   // ---------- Neues Spiel ----------
-  function newGame(DB, seed) {
+  function newGame(DB, seed, opts = {}) {
     index(DB);
     const keys = Object.keys(DB.seasons).sort(), startKey = keys[keys.length - 1], year = +startKey.slice(0, 4);
     const S = { v: VERSION, seed: (seed ?? Date.now()) | 0, year, start: year, leagues: {}, str: {}, pot: {}, base: {}, hist: [] };
@@ -82,7 +82,77 @@ const Engine = (() => {
       S.pot[id] = S.str[id]; // langfristiges Vereinspotenzial – zieht die Stärke über Jahre zurück
     }
     startSeason(DB, S);
+    if (opts.real !== false) applyReal(DB, S, startKey);
     return S;
+  }
+
+  // ---------- Echter Stand: echte Ergebnisse übernehmen, Rest des Spielplans passend planen, bis zum Stichtag vorspulen ----------
+  // Sucht für die übrigen Spieltage je eine vollständige Paarung (Backtracking mit Neustarts).
+  function factorize(S, teams, rounds, allowed, pickHome) {
+    const T = teams.slice(); if (T.length % 2) T.push(null);
+    for (let attempt = 0; attempt < 300; attempt++) {
+      const used = new Set(), out = []; let budget = 20000, ok = true;
+      for (let r = 0; r < rounds && ok; r++) {
+        const free = new Set(shuffle(S, T)), md = [];
+        const dfs = () => { if (--budget < 0) return false; if (!free.size) return true;
+          let best = null, opts = null;
+          for (const a of free) { const o = [...free].filter(b => b !== a && (a === null || b === null || (!used.has(pairKey(a, b)) && allowed(a, b, r)))); if (!opts || o.length < opts.length) { best = a; opts = o; } if (!o.length) return false; }
+          for (const b of shuffle(S, opts)) { free.delete(best); free.delete(b); md.push([best, b]); if (dfs()) return true; md.pop(); free.add(best); free.add(b); }
+          return false; };
+        if (!dfs()) { ok = false; break; }
+        md.forEach(([a, b]) => { if (a !== null && b !== null) used.add(pairKey(a, b)); });
+        out.push(md.filter(([a, b]) => a !== null && b !== null).map(([a, b]) => pickHome(a, b)));
+      }
+      if (ok) return out;
+    }
+    return null;
+  }
+  const pairKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+  function completeSchedule(S, teams, games, nMd) {
+    const half = nMd / 2, fix = Array.from({ length: nMd }, () => []);
+    games.forEach(g => fix[g[0] - 1].push([g[2], g[3]]));
+    const k = Math.max(0, ...games.map(g => g[0]));
+    const homeCnt = Object.fromEntries(teams.map(t => [t, 0])); games.forEach(g => homeCnt[g[2]]++);
+    const has = new Set(games.map(g => g[2] + '>' + g[3]));
+    const pickHome = (a, b) => { const ab = !has.has(a + '>' + b), ba = !has.has(b + '>' + a); let h = ab && ba ? (homeCnt[a] <= homeCnt[b] ? a : b) : ab ? a : b; const x = h === a ? [a, b] : [b, a]; homeCnt[x[0]]++; has.add(x[0] + '>' + x[1]); return x; };
+    if (k < half) {
+      // Hinrunde vervollständigen: nur Paarungen, die es in der Hinrunde noch nicht gab
+      const met = new Set(); fix.slice(0, k).forEach(md => md.forEach(([a, b]) => met.add(pairKey(a, b))));
+      const rest = factorize(S, teams, half - k, (a, b) => !met.has(pairKey(a, b)), pickHome);
+      if (!rest) return null;
+      rest.forEach((md, i) => { fix[k + i] = md; });
+      // Rückrunde = gespiegelte Hinrunde
+      for (let j = 0; j < half; j++) fix[half + j] = fix[j].map(([h, a]) => [a, h]);
+      return fix;
+    }
+    // Schon in der Rückrunde: übrige (gerichtete) Paarungen auf die restlichen Spieltage verteilen
+    const all = []; teams.forEach(a => teams.forEach(b => { if (a !== b && !has.has(a + '>' + b)) all.push(a + '>' + b); }));
+    const need = new Set(all);
+    const rest = factorize(S, teams, nMd - k, (a, b) => need.has(a + '>' + b) || need.has(b + '>' + a), (a, b) => need.has(a + '>' + b) ? [a, b] : [b, a]);
+    if (!rest) return null;
+    rest.forEach((md, i) => { fix[k + i] = md; });
+    return fix;
+  }
+  function applyReal(DB, S, key) {
+    const R = (DB.real || {})[key]; if (!R) return;
+    const target = {};
+    for (const [lg, games] of Object.entries(R)) {
+      if (!S.leagues[lg]) continue;
+      const nMd = S.fix[lg].length, fix = completeSchedule(S, S.leagues[lg], games, nMd);
+      if (!fix) continue; // passt nicht -> Liga wird normal simuliert
+      S.fix[lg] = fix; S.res[lg] = fix.map(md => md.map(() => null));
+      games.forEach(g => { const i = fix[g[0] - 1].findIndex(([h, a]) => h === g[2] && a === g[3]); if (i < 0) return;
+        if (g[4] != null && g[5] != null) S.res[lg][g[0] - 1][i] = { h: g[2], a: g[3], gh: g[4], ga: g[5], real: 1 };
+        else (S.hold = S.hold || {})[lg + '|' + (g[0] - 1) + '|' + i] = g[6] || 'verlegt'; });
+      target[lg] = Math.max(0, ...games.filter(g => g[4] != null).map(g => g[0]));
+    }
+    if (!Object.keys(target).length) return;
+    S.tl = buildTimeline(DB, S);
+    // Stichtag: das letzte Zeitleisten-Ereignis, das einen echten Spieltag enthält
+    let stop = -1; S.tl.forEach((e, i) => { if (e.k === 'md' && Object.entries(target).some(([lg, j]) => e.mds[lg] === j)) stop = Math.max(stop, i); });
+    S.catchup = true;
+    while (S.pos <= stop) step(DB, S);
+    S.catchup = false; S.lastEvent = null; S.realUntil = Object.fromEntries(Object.entries(target).map(([lg, j]) => [lg, j])); S.realKey = key;
   }
 
   // ---------- Spielplan ----------
@@ -351,7 +421,14 @@ const Engine = (() => {
   function step(DB, S) {
     index(DB);
     const e = S.tl[S.pos]; if (!e) return null;
-    if (e.k === 'md') { for (const [lg, j] of Object.entries(e.mds)) S.res[lg][j - 1] = S.fix[lg][j - 1].map(([h, a]) => playMatch(S, h, a)); }
+    if (e.k === 'md') {
+      for (const [lg, j] of Object.entries(e.mds)) for (let d = 0; d < j; d++) S.fix[lg][d].forEach(([h, a], i) => {
+        if (S.res[lg][d][i]) return;
+        const k = lg + '|' + d + '|' + i;
+        if (S.hold && S.hold[k]) { if (S.catchup) return; delete S.hold[k]; } // verlegtes echtes Spiel: erst nach dem Stichtag nachholen
+        S.res[lg][d][i] = playMatch(S, h, a); if (d < j - 1) S.res[lg][d][i].late = 1; // Nachholspiel
+      });
+    }
     else if (e.k === 'cup') playCupRound(DB, S, e.r);
     else if (e.k === 'rel') playTies(DB, S);
     else if (e.k === 'end') { const h = endSeason(DB, S); S.lastEvent = { k: 'end', h }; return S.lastEvent; }
@@ -360,7 +437,7 @@ const Engine = (() => {
   function playSeason(DB, S) { const y = S.year; let g = 0; while (S.year === y && g++ < 999) step(DB, S); }
   function nextLabel(S) {
     const e = S.tl[S.pos]; if (!e) return '';
-    if (e.k === 'md') { const v = Object.values(e.mds), same = v.every(x => x === v[0]); return same ? `${v[0]}. Spieltag` : `${Math.max(...v)}. Spieltag`; }
+    if (e.k === 'md') { const v = Object.values(e.mds), same = v.every(x => x === v[0]); return same ? `${v[0]}. Spieltag` : `${v[0]}. Spieltag (${Object.keys(e.mds)[0] === 'BL1' ? 'Bundesliga' : Object.keys(e.mds)[0]})`; }
     if (e.k === 'cup') return 'DFB-Pokal: ' + CUP_NAMES[e.r];
     if (e.k === 'rel') return 'Relegation & Aufstiegsspiele';
     return 'Saisonabschluss';
