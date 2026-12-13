@@ -3,7 +3,7 @@
 Fußball-Simulation, die ausschließlich aus einer Excel-Datenbank gespeist wird.
 
 ## Aufbau
-- `imports/` – die Excel-Dateien (Vereine, Wettbewerbe & Saisons)
+- `imports/` – alle Excel-Dateien (Vereine, Wettbewerbe, Regionen, Saisons); der Import führt sie zusammen
 - `tools/import.py` – prüft die Excel-Dateien und schreibt `data/db.json`
 - `src/engine.js` – Spielmotor (Spielplan, Spiele, Tabellen, Auf-/Abstieg, Relegation, DFB-Pokal)
 - `src/ui.js`, `src/style.css`, `src/index.html` – Oberfläche

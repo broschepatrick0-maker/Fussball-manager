@@ -46,6 +46,8 @@ select,input.search{border:1px solid var(--line);border-radius:8px;padding:7px 1
 .hero{display:flex;align-items:center;gap:14px}.hero .badge{width:52px;height:52px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-weight:600;z-index:50;max-width:92vw}
 @media (max-width:700px){.topin{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}.brand{flex:1;min-width:0;white-space:normal;font-size:16px}.brand small{display:none}.season{order:3;width:100%;text-align:left;margin:0;display:flex;gap:10px;align-items:baseline}.season b{font-size:15px;display:inline}.ctrl button{padding:7px 9px}.ctrl .lbl{display:none}main{padding:10px}.card{padding:12px}.hide-s{display:none}.facts{grid-template-columns:1fr}.facts dt{margin-top:6px}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:600}.chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+details summary{list-style:revert}
 </style>
 </head>
 <body>
@@ -60,7 +62,7 @@ select,input.search{border:1px solid var(--line);border-radius:8px;padding:7px 1
 </div></header>
 <nav class="tabs"><div class="tabsin" id="tabs"></div></nav>
 <main id="main"></main>
-<script>const DB={"meta":{"built":"13.12.2026 13:17","files":["Vereine.xlsx","Wettbewerbe_Saisons.xlsx"]},"clubs":[{"id":"BVB1909","name":"Borussia Dortmund","short":"Dortmund","city":"Dortmund","lv":"Westfalen","founded":1909,"status":"besteht","official":"Ballspielverein Borussia 09 e. V. Dortmund","fdate":"19.12.1909","colors":"Schwarz-Gelb","stadium":"Signal Iduna Park","strength":86},{"id":"FCB1900","name":"FC Bayern München","short":"Bayern","city":"München","lv":"Bayern","founded":1900,"status":"besteht","official":"FC Bayern München e. V.","fdate":"27.02.1900","colors":"Rot-Weiß","stadium":"Allianz Arena","strength":92},{"id":"LEV1904","name":"Bayer 04 Leverkusen","short":"Leverkusen","city":"Leverkusen","lv":"Mittelrhein","founded":1904,"status":"besteht","official":"Bayer 04 Leverkusen Fußball GmbH","fdate":"01.07.1904","colors":"Schwarz-Rot","stadium":"BayArena","strength":85},{"id":"RBL2009","name":"RB Leipzig","short":"Leipzig","city":"Leipzig","lv":"Sachsen","founded":2009,"status":"besteht","official":"RasenBallsport Leipzig e. V.","fdate":"19.05.2009","colors":"Rot-Weiß","stadium":"Red Bull Arena","strength":84},{"id":"SCF1904","name":"SC Freiburg","short":"Freiburg","city":"Freiburg im Breisgau","lv":"Südbaden","founded":1904,"status":"besteht","official":"Sport-Club Freiburg e. V.","fdate":"30.05.1904","colors":"Rot-Weiß","stadium":"Europa-Park Stadion","strength":80},{"id":"SGE1899","name":"Eintracht Frankfurt","short":"Frankfurt","city":"Frankfurt am Main","lv":"Hessen","founded":1899,"status":"besteht","official":"Eintracht Frankfurt e. V.","fdate":"08.03.1899","colors":"Rot-Schwarz-Weiß","stadium":"Deutsche Bank Park","strength":79},{"id":"SVW1899","name":"Werder Bremen","short":"Bremen","city":"Bremen","lv":"Bremen","founded":1899,"status":"besteht","official":"Sport-Verein „Werder“ von 1899 e. V.","fdate":"04.02.1899","colors":"Grün-Weiß","stadium":"Weserstadion","strength":76},{"id":"SVE1907","name":"SV Elversberg","short":"Elversberg","city":"Spiesen-Elversberg","lv":"Saarland","founded":1907,"status":"besteht","official":"Sportvereinigung 07 Elversberg e. V.","colors":"Schwarz-Weiß","stadium":"Ursapharm-Arena an der Kaiserlinde","strength":72},{"id":"FCA1907","name":"FC Augsburg","short":"Augsburg","city":"Augsburg","lv":"Bayern","founded":1907,"status":"besteht","official":"FC Augsburg 1907 e. V.","fdate":"08.08.1907","colors":"Rot-Grün-Weiß","stadium":"WWK Arena","strength":74},{"id":"VFB1893","name":"VfB Stuttgart","short":"Stuttgart","city":"Stuttgart","lv":"Württemberg","founded":1893,"status":"besteht","official":"VfB Stuttgart 1893 e. V.","fdate":"09.09.1893","colors":"Weiß-Rot","stadium":"MHPArena","strength":79},{"id":"KOE1948","name":"1. FC Köln","short":"Köln","city":"Köln","lv":"Mittelrhein","founded":1948,"status":"besteht","official":"1. FC Köln e. V.","fdate":"13.02.1948","colors":"Rot-Weiß","stadium":"RheinEnergieSTADION","strength":72},{"id":"MAI1905","name":"1. FSV Mainz 05","short":"Mainz","city":"Mainz","lv":"Südwest","founded":1905,"status":"besteht","official":"1. Fußball- und Sportverein Mainz 05 e. V.","fdate":"16.03.1905","colors":"Rot-Weiß","stadium":"MEWA ARENA","strength":73},{"id":"HSV1887","name":"Hamburger SV","short":"Hamburg","city":"Hamburg","lv":"Hamburg","founded":1887,"status":"besteht","official":"Hamburger Sport-Verein e. V.","fdate":"29.09.1887","colors":"Blau-Weiß-Schwarz","stadium":"Volksparkstadion","strength":71},{"id":"SCP1907","name":"SC Paderborn 07","short":"Paderborn","city":"Paderborn","lv":"Westfalen","founded":1907,"status":"besteht","official":"SC Paderborn 07 e. V.","colors":"Blau-Schwarz","stadium":"Home Deluxe Arena","strength":69},{"id":"TSG1899","name":"TSG Hoffenheim","short":"Hoffenheim","city":"Sinsheim","lv":"Baden","founded":1899,"status":"besteht","official":"TSG 1899 Hoffenheim e. V.","fdate":"01.07.1899","colors":"Blau-Weiß","stadium":"PreZero Arena","strength":76},{"id":"SCH1904","name":"FC Schalke 04","short":"Schalke","city":"Gelsenkirchen","lv":"Westfalen","founded":1904,"status":"besteht","official":"Fußballclub Gelsenkirchen-Schalke 04 e. V.","fdate":"04.05.1904","colors":"Blau-Weiß","stadium":"VELTINS-Arena","strength":70},{"id":"FCU1966","name":"1. FC Union Berlin","short":"Union","city":"Berlin","lv":"Berlin","founded":1966,"status":"besteht","official":"1. FC Union Berlin e. V.","fdate":"20.01.1966","colors":"Rot-Weiß","stadium":"Stadion An der Alten Försterei","strength":70},{"id":"BMG1900","name":"Borussia Mönchengladbach","short":"M'gladbach","city":"Mönchengladbach","lv":"Niederrhein","founded":1900,"status":"besteht","official":"Borussia VfL 1900 Mönchengladbach e. V.","fdate":"01.08.1900","colors":"Schwarz-Weiß-Grün","stadium":"BORUSSIA-PARK","strength":72},{"id":"BSC1892","name":"Hertha BSC","short":"Hertha","city":"Berlin","lv":"Berlin","founded":1892,"status":"besteht","official":"Hertha, Berliner Sport-Club e. V.","fdate":"25.07.1892","colors":"Blau-Weiß","stadium":"Olympiastadion","strength":70},{"id":"FCM1965","name":"1. FC Magdeburg","short":"Magdeburg","city":"Magdeburg","lv":"Sachsen-Anhalt","founded":1965,"status":"besteht","official":"1. FC Magdeburg e. V.","fdate":"22.12.1965","colors":"Blau-Weiß","stadium":"Avnet Arena","strength":67},{"id":"FCK1900","name":"1. FC Kaiserslautern","short":"Kaiserslautern","city":"Kaiserslautern","lv":"Südwest","founded":1900,"status":"besteht","official":"1. FC Kaiserslautern e. V.","fdate":"02.06.1900","colors":"Rot-Weiß","stadium":"Fritz-Walter-Stadion","strength":66},{"id":"FCN1900","name":"1. FC Nürnberg","short":"Nürnberg","city":"Nürnberg","lv":"Bayern","founded":1900,"status":"besteht","official":"1. FC Nürnberg – Verein für Leibesübungen e. V.","fdate":"04.05.1900","colors":"Rot-Schwarz","stadium":"Max-Morlock-Stadion","strength":66},{"id":"WOB1945","name":"VfL Wolfsburg","short":"Wolfsburg","city":"Wolfsburg","lv":"Niedersachsen","founded":1945,"status":"besteht","official":"VfL Wolfsburg-Fußball GmbH","fdate":"12.09.1945","colors":"Grün-Weiß","stadium":"Volkswagen Arena","strength":70},{"id":"DSC1905","name":"Arminia Bielefeld","short":"Bielefeld","city":"Bielefeld","lv":"Westfalen","founded":1905,"status":"besteht","official":"Deutscher Sportclub Arminia Bielefeld e. V.","fdate":"03.05.1905","colors":"Schwarz-Weiß-Blau","stadium":"SchücoArena","strength":64},{"id":"BOC1848","name":"VfL Bochum","short":"Bochum","city":"Bochum","lv":"Westfalen","founded":1848,"status":"besteht","official":"VfL Bochum 1848 Fußballgemeinschaft e. V.","fdate":"26.07.1848","colors":"Blau-Weiß","stadium":"Vonovia Ruhrstadion","strength":65},{"id":"SGD1953","name":"Dynamo Dresden","short":"Dresden","city":"Dresden","lv":"Sachsen","founded":1953,"status":"besteht","official":"Sportgemeinschaft Dynamo Dresden e. V.","fdate":"12.04.1953","colors":"Schwarz-Gelb","stadium":"Rudolf-Harbig-Stadion","strength":63},{"id":"FCH1846","name":"1. FC Heidenheim","short":"Heidenheim","city":"Heidenheim an der Brenz","lv":"Württemberg","founded":1846,"status":"besteht","official":"1. FC Heidenheim 1846 e. V.","colors":"Rot-Blau","stadium":"Voith-Arena","strength":66},{"id":"HAN1896","name":"Hannover 96","short":"Hannover","city":"Hannover","lv":"Niedersachsen","founded":1896,"status":"besteht","official":"Hannoverscher Sportverein von 1896 e. V.","fdate":"12.04.1896","colors":"Schwarz-Weiß-Grün","stadium":"Heinz von Heiden Arena","strength":65},{"id":"EBS1895","name":"Eintracht Braunschweig","short":"Braunschweig","city":"Braunschweig","lv":"Niedersachsen","founded":1895,"status":"besteht","official":"Braunschweiger Turn- und Sportverein Eintracht von 1895 e. V.","fdate":"15.12.1895","colors":"Blau-Gelb","stadium":"Eintracht-Stadion","strength":62},{"id":"STP1910","name":"FC St. Pauli","short":"St. Pauli","city":"Hamburg","lv":"Hamburg","founded":1910,"status":"besteht","official":"FC St. Pauli von 1910 e. V.","fdate":"15.05.1910","colors":"Braun-Weiß","stadium":"Millerntor-Stadion","strength":66},{"id":"KSV1900","name":"Holstein Kiel","short":"Kiel","city":"Kiel","lv":"Schleswig-Holstein","founded":1900,"status":"besteht","official":"Kieler Sportvereinigung Holstein von 1900 e. V.","fdate":"07.10.1900","colors":"Blau-Weiß-Rot","stadium":"Holstein-Stadion","strength":64},{"id":"DAR1898","name":"SV Darmstadt 98","short":"Darmstadt","city":"Darmstadt","lv":"Hessen","founded":1898,"status":"besteht","official":"Sportverein Darmstadt 1898 e. V.","fdate":"22.05.1898","colors":"Blau-Weiß","stadium":"Merck-Stadion am Böllenfalltor","strength":63},{"id":"FCE1966","name":"FC Energie Cottbus","short":"Cottbus","city":"Cottbus","lv":"Brandenburg","founded":1966,"status":"besteht","official":"FC Energie Cottbus e. V.","fdate":"31.01.1966","colors":"Rot-Weiß","stadium":"LEAG Energie Stadion","strength":61},{"id":"SGF1903","name":"SpVgg Greuther Fürth","short":"Fürth","city":"Fürth","lv":"Bayern","founded":1903,"status":"besteht","official":"Spielvereinigung Greuther Fürth e. V.","fdate":"23.09.1903","colors":"Grün-Weiß","stadium":"Sportpark Ronhof Thomas Sommer","strength":61},{"id":"OSN1899","name":"VfL Osnabrück","short":"Osnabrück","city":"Osnabrück","lv":"Niedersachsen","founded":1899,"status":"besteht","official":"VfL Osnabrück e. V.","fdate":"17.04.1899","colors":"Lila-Weiß","stadium":"Bremer Brücke","strength":61},{"id":"KSC1894","name":"Karlsruher SC","short":"Karlsruhe","city":"Karlsruhe","lv":"Baden","founded":1894,"status":"besteht","official":"Karlsruher Sport-Club Mühlburg-Phönix e. V.","colors":"Blau-Weiß","stadium":"BBBank Wildpark","strength":62},{"id":"VIK1904","name":"FC Viktoria Köln","short":"Viktoria Köln","city":"Köln","lv":"Mittelrhein","founded":1904,"status":"besteht","official":"FC Viktoria Köln 1904 e. V.","colors":"Rot-Weiß","stadium":"Sportpark Höhenberg","strength":61},{"id":"RWE1907","name":"Rot-Weiss Essen","short":"Essen","city":"Essen","lv":"Niederrhein","founded":1907,"status":"besteht","official":"Rot-Weiss Essen e. V.","fdate":"01.02.1907","colors":"Rot-Weiß","stadium":"Stadion an der Hafenstraße","strength":61},{"id":"MSV1902","name":"MSV Duisburg","short":"Duisburg","city":"Duisburg","lv":"Niederrhein","founded":1902,"status":"besteht","official":"Meidericher Spielverein 02 e. V. Duisburg","fdate":"17.09.1902","colors":"Blau-Weiß","stadium":"Schauinsland-Reisen-Arena","strength":61},{"id":"AAC1900","name":"Alemannia Aachen","short":"Aachen","city":"Aachen","lv":"Mittelrhein","founded":1900,"status":"besteht","official":"TSV Alemannia Aachen 1900 e. V.","fdate":"16.12.1900","colors":"Schwarz-Gelb","stadium":"Tivoli","strength":59},{"id":"WEH1926","name":"SV Wehen Wiesbaden","short":"Wiesbaden","city":"Wiesbaden","lv":"Hessen","founded":1926,"status":"besteht","official":"SV Wehen Wiesbaden Fußball GmbH","colors":"Rot-Schwarz","stadium":"BRITA-Arena","strength":59},{"id":"FCS1903","name":"1. FC Saarbrücken","short":"Saarbrücken","city":"Saarbrücken","lv":"Saarland","founded":1903,"status":"besteht","official":"1. FC Saarbrücken e. V.","fdate":"18.04.1903","colors":"Blau-Schwarz","stadium":"Ludwigsparkstadion","strength":59},{"id":"TSG1899II","name":"TSG Hoffenheim II","short":"Hoffenheim II","city":"Sinsheim","lv":"Baden","founded":1899,"status":"besteht","official":"TSG 1899 Hoffenheim e. V.","colors":"Blau-Weiß","stadium":"Dietmar-Hopp-Stadion","note":"Zweite Mannschaft von TSG1899","strength":57,"reserveOf":"TSG1899"},{"id":"HRO1965","name":"Hansa Rostock","short":"Rostock","city":"Rostock","lv":"Mecklenburg-Vorpommern","founded":1965,"status":"besteht","official":"F.C. Hansa Rostock e. V.","fdate":"28.12.1965","colors":"Blau-Weiß","stadium":"Ostseestadion","strength":59},{"id":"WAL1907","name":"SV Waldhof Mannheim","short":"Waldhof","city":"Mannheim","lv":"Baden","founded":1907,"status":"besteht","official":"SV Waldhof Mannheim 07 e. V.","fdate":"11.04.1907","colors":"Blau-Schwarz","stadium":"Carl-Benz-Stadion","strength":57},{"id":"VFB1893II","name":"VfB Stuttgart II","short":"Stuttgart II","city":"Stuttgart","lv":"Württemberg","founded":1893,"status":"besteht","official":"VfB Stuttgart 1893 e. V.","colors":"Weiß-Rot","stadium":"GAZi-Stadion auf der Waldau","note":"Zweite Mannschaft von VFB1893","strength":56,"reserveOf":"VFB1893"},{"id":"FCI2004","name":"FC Ingolstadt 04","short":"Ingolstadt","city":"Ingolstadt","lv":"Bayern","founded":2004,"status":"besteht","official":"FC Ingolstadt 04 e. V.","fdate":"05.02.2004","colors":"Schwarz-Rot","stadium":"Audi Sportpark","strength":58},{"id":"FOR1895","name":"Fortuna Düsseldorf","short":"Düsseldorf","city":"Düsseldorf","lv":"Niederrhein","founded":1895,"status":"besteht","official":"Düsseldorfer Turn- und Sportverein Fortuna 1895 e. V.","fdate":"05.05.1895","colors":"Rot-Weiß","stadium":"MERKUR SPIEL-ARENA","strength":59},{"id":"PRM1906","name":"Preußen Münster","short":"Münster","city":"Münster","lv":"Westfalen","founded":1906,"status":"besteht","official":"Sport-Club Preußen 06 e. V. Münster","fdate":"30.04.1906","colors":"Schwarz-Weiß-Grün","stadium":"LVM-Preußenstadion","strength":57},{"id":"MEP1912","name":"SV Meppen","short":"Meppen","city":"Meppen","lv":"Niedersachsen","founded":1912,"status":"besteht","official":"Sportverein Meppen 1912 e. V.","fdate":"29.11.1912","colors":"Blau-Weiß","stadium":"Hänsch-Arena","strength":56},{"id":"JAH1889","name":"SSV Jahn Regensburg","short":"Regensburg","city":"Regensburg","lv":"Bayern","founded":1889,"status":"besteht","official":"SSV Jahn 2000 Regensburg e. V.","colors":"Rot-Weiß","stadium":"Jahnstadion Regensburg","strength":57},{"id":"WUE1907","name":"Würzburger Kickers","short":"Würzburg","city":"Würzburg","lv":"Bayern","founded":1907,"status":"besteht","official":"FC Würzburger Kickers e. V.","fdate":"17.11.1907","colors":"Rot-Weiß","stadium":"AKON Arena","strength":55},{"id":"VER1924","name":"SC Verl","short":"Verl","city":"Verl","lv":"Westfalen","founded":1924,"status":"besteht","official":"Sportclub Verl von 1924 e. V.","colors":"Schwarz-Weiß","stadium":"Sportclub Arena","strength":55},{"id":"SGS1994","name":"SG Sonnenhof Großaspach","short":"Großaspach","city":"Aspach","lv":"Württemberg","founded":1994,"status":"besteht","official":"SG Sonnenhof Großaspach e. V.","stadium":"WIRmachenDRUCK Arena","strength":54},{"id":"FKO1948","name":"SC Fortuna Köln","short":"Fortuna Köln","city":"Köln","lv":"Mittelrhein","founded":1948,"status":"besteht","official":"SC Fortuna Köln e. V.","colors":"Rot-Weiß","stadium":"Südstadion","strength":54},{"id":"HAV1912","name":"TSV Havelse","short":"Havelse","city":"Garbsen","lv":"Niedersachsen","founded":1912,"status":"besteht","official":"TSV Havelse e. V.","strength":53}],"events":[],"comps":[{"id":"BL1","name":"Bundesliga","type":"league","level":1,"size":18,"down":2,"relDown":16,"downTo":"BL2","reserves":false,"win":3,"note":"Platz 16 spielt Relegation gegen Platz 3 der 2. Bundesliga"},{"id":"BL2","name":"2. Bundesliga","type":"league","level":2,"size":18,"up":2,"relUp":3,"down":2,"relDown":16,"upTo":"BL1","downTo":"L3","reserves":false,"win":3,"note":"Platz 3 Relegation gegen BL-16., Platz 16 Relegation gegen 3.-Liga-3."},{"id":"L3","name":"3. Liga","type":"league","level":3,"size":20,"up":2,"relUp":3,"down":4,"upTo":"BL2","downTo":"RL","reserves":true,"win":3,"note":"Zweite Mannschaften dürfen nicht in die 2. Bundesliga aufsteigen; Abstieg in die Regionalligen (Schritt später)"},{"id":"DFBP","name":"DFB-Pokal","type":"cup","size":64,"reserves":false,"note":"K.-o.-Runden; Teilnehmer folgen später"}],"seasons":{"2026/27":{"BL1":["BVB1909","FCB1900","LEV1904","RBL2009","SCF1904","SGE1899","SVW1899","SVE1907","FCA1907","VFB1893","KOE1948","MAI1905","HSV1887","SCP1907","TSG1899","SCH1904","FCU1966","BMG1900"],"BL2":["BSC1892","FCM1965","FCK1900","FCN1900","WOB1945","DSC1905","BOC1848","SGD1953","FCH1846","HAN1896","EBS1895","STP1910","KSV1900","DAR1898","FCE1966","SGF1903","OSN1899","KSC1894"],"L3":["VIK1904","RWE1907","MSV1902","AAC1900","WEH1926","FCS1903","TSG1899II","HRO1965","WAL1907","VFB1893II","FCI2004","FOR1895","PRM1906","MEP1912","JAH1889","WUE1907","VER1924","SGS1994","FKO1948","HAV1912"]}}};
+<script>const DB={"meta":{"built":"13.12.2026 13:48","files":["Regionalligen.xlsx","Vereine.xlsx","Wettbewerbe_Saisons.xlsx"]},"clubs":[{"id":"MEM1907","name":"FC Memmingen","short":"Memmingen","city":"Memmingen","lv":"Bayern","founded":1907,"status":"besteht","official":"FC Memmingen 07 e. V.","stadium":"Arena Memmingen","strength":35},{"id":"TSV1860","name":"TSV 1860 München","short":"1860 München","city":"München","lv":"Bayern","founded":1860,"status":"besteht","official":"Turn- und Sportverein München von 1860 e. V.","fdate":"17.05.1860","colors":"Weiß-Blau","stadium":"Städtisches Stadion an der Grünwalder Straße","note":"2026 Zwangsabstieg aus der 3. Liga (keine Zulassung)","strength":55},{"id":"BUC1913","name":"TSV Buchbach","short":"Buchbach","city":"Buchbach","lv":"Bayern","founded":1913,"status":"besteht","official":"Turn- und Sportverein Buchbach e. V.","stadium":"SMR-Arena","strength":38},{"id":"FCN1900II","name":"1. FC Nürnberg II","short":"Nürnberg II","city":"Nürnberg","lv":"Bayern","founded":1900,"status":"besteht","official":"1. FC Nürnberg – Verein für Leibesübungen e. V.","colors":"Rot-Schwarz","stadium":"Sportpark Valznerweiher","note":"Zweite Mannschaft von FCN1900","strength":36,"reserveOf":"FCN1900"},{"id":"ILL1921","name":"FV Illertissen","short":"Illertissen","city":"Illertissen","lv":"Bayern","founded":1921,"status":"besteht","official":"FV Illertissen e. V.","stadium":"Vöhlinstadion","strength":40},{"id":"UHA1925","name":"SpVgg Unterhaching","short":"Unterhaching","city":"Unterhaching","lv":"Bayern","founded":1925,"status":"besteht","official":"Spielvereinigung Unterhaching e. V.","fdate":"01.01.1925","colors":"Rot-Blau","stadium":"uhlsport PARK","strength":45},{"id":"FCB1900II","name":"FC Bayern München II","short":"Bayern II","city":"München","lv":"Bayern","founded":1900,"status":"besteht","official":"FC Bayern München e. V.","colors":"Rot-Weiß","stadium":"Städtisches Stadion an der Grünwalder Straße","note":"Zweite Mannschaft von FCB1900","strength":44,"reserveOf":"FCB1900"},{"id":"FCA1907II","name":"FC Augsburg II","short":"Augsburg II","city":"Augsburg","lv":"Bayern","founded":1907,"status":"besteht","official":"FC Augsburg 1907 e. V.","colors":"Rot-Grün-Weiß","stadium":"Rosenaustadion","note":"Zweite Mannschaft von FCA1907","strength":37,"reserveOf":"FCA1907"},{"id":"SPB1921","name":"SpVgg Bayreuth","short":"Bayreuth","city":"Bayreuth","lv":"Bayern","founded":1921,"status":"besteht","official":"SpVgg Bayreuth e. V.","colors":"Gelb-Schwarz","stadium":"Hans-Walter-Wild-Stadion","strength":38},{"id":"SAU1847","name":"TSV Schwaben Augsburg","short":"Schwaben","city":"Augsburg","lv":"Bayern","founded":1847,"status":"besteht","official":"TSV Schwaben Augsburg 1847 e. V.","colors":"Lila-Weiß","stadium":"Ernst-Lehner-Stadion","strength":33},{"id":"EIC1920","name":"VfB Eichstätt","short":"Eichstätt","city":"Eichstätt","lv":"Bayern","founded":1920,"status":"besteht","official":"VfB Eichstätt 1920 e. V.","strength":34},{"id":"SWE1905","name":"1. FC Schweinfurt 05","short":"Schweinfurt","city":"Schweinfurt","lv":"Bayern","founded":1905,"status":"besteht","official":"1. FC Schweinfurt 1905 e. V.","fdate":"05.05.1905","colors":"Grün-Weiß","stadium":"Sachs-Stadion","strength":44},{"id":"WAC1930","name":"Wacker Burghausen","short":"Burghausen","city":"Burghausen","lv":"Bayern","founded":1930,"status":"besteht","official":"SV Wacker Burghausen e. V.","fdate":"13.11.1930","colors":"Weiß-Schwarz","stadium":"Wacker-Arena","strength":38},{"id":"ELT1926","name":"SC Eltersdorf","short":"Eltersdorf","city":"Erlangen","lv":"Bayern","founded":1926,"status":"besteht","official":"Sport-Club 1926 e. V. Eltersdorf","stadium":"Sportanlage Langenau","note":"Aufsteiger aus der Bayernliga 2026","strength":32},{"id":"VIL1967","name":"DJK Vilzing","short":"Vilzing","city":"Cham","lv":"Bayern","founded":1967,"status":"besteht","official":"Deutsche Jugendkraft Vilzing 1967 e. V.","colors":"Schwarz-Gelb","stadium":"Manfred-Zollner-Stadion","strength":38},{"id":"ANS1909","name":"SpVgg Ansbach 09","short":"Ansbach","city":"Ansbach","lv":"Bayern","founded":1909,"status":"besteht","official":"SpVgg Ansbach 09 e. V.","strength":34},{"id":"AUB1921","name":"TSV Aubstadt","short":"Aubstadt","city":"Aubstadt","lv":"Bayern","founded":1921,"status":"besteht","official":"Turn- und Sportverein Aubstadt 1921 e. V.","stadium":"NGN-Arena","strength":37},{"id":"LAN1882","name":"TSV Landsberg","short":"Landsberg","city":"Landsberg am Lech","lv":"Bayern","founded":1882,"status":"besteht","official":"TSV 1882 Landsberg am Lech e. V.","colors":"Rot-Grün-Weiß","stadium":"3C Sportpark Landsberg","note":"Aufsteiger aus der Bayernliga 2026","strength":31},{"id":"SGF1903II","name":"SpVgg Greuther Fürth II","short":"Fürth II","city":"Fürth","lv":"Bayern","founded":1903,"status":"besteht","official":"Spielvereinigung Greuther Fürth e. V.","colors":"Grün-Weiß","note":"Zweite Mannschaft von SGF1903","strength":33,"reserveOf":"SGF1903"},{"id":"HAN1896II","name":"Hannover 96 II","short":"Hannover II","city":"Hannover","lv":"Niedersachsen","founded":1896,"status":"besteht","official":"Hannoverscher Sportverein von 1896 e. V.","colors":"Schwarz-Weiß-Grün","stadium":"Eilenriedestadion","note":"Zweite Mannschaft von HAN1896","strength":36,"reserveOf":"HAN1896"},{"id":"OLD1897","name":"VfB Oldenburg","short":"Oldenburg","city":"Oldenburg","lv":"Niedersachsen","founded":1897,"status":"besteht","official":"VfB Oldenburg e. V.","colors":"Blau-Weiß","stadium":"Marschweg-Stadion","strength":38},{"id":"DRO1977","name":"SV Drochtersen/Assel","short":"Drochtersen","city":"Drochtersen","lv":"Niedersachsen","founded":1977,"status":"besteht","official":"Spielvereinigung Drochtersen/Assel e. V.","fdate":"19.04.1977","stadium":"Kehdinger Stadion","strength":39},{"id":"WEI1908","name":"SC Weiche Flensburg 08","short":"Flensburg","city":"Flensburg","lv":"Schleswig-Holstein","founded":1908,"status":"besteht","official":"Sportclub Weiche Flensburg von 1908 e. V.","colors":"Blau-Weiß-Rot","stadium":"Manfred-Werner-Stadion","note":"2017 Fusion von ETSV Weiche und Flensburg 08","strength":36},{"id":"PHL1903","name":"1. FC Phönix Lübeck","short":"Phönix Lübeck","city":"Lübeck","lv":"Schleswig-Holstein","founded":1903,"status":"besteht","official":"1. Fußball-Club Phönix Lübeck von 1903 e. V.","fdate":"13.01.1903","colors":"Blau-Rot","stadium":"Stadion Buniamshof","strength":35},{"id":"SOE2011","name":"FSV Schöningen","short":"Schöningen","city":"Schöningen","lv":"Niedersachsen","founded":2011,"status":"besteht","official":"FSV Schöningen von 2011 e. V.","fdate":"01.07.2011","stadium":"Elmstadion","strength":31},{"id":"HSV1887II","name":"Hamburger SV II","short":"HSV II","city":"Hamburg","lv":"Hamburg","founded":1887,"status":"besteht","official":"Hamburger Sport-Verein e. V.","colors":"Blau-Weiß-Schwarz","stadium":"Wolfgang-Meyer-Sportanlage","note":"Zweite Mannschaft von HSV1887","strength":35,"reserveOf":"HSV1887"},{"id":"EMD1946","name":"Kickers Emden","short":"Emden","city":"Emden","lv":"Niedersachsen","founded":1946,"status":"besteht","official":"Ballspielverein Kickers Emden e. V.","colors":"Blau-Weiß","stadium":"Ostfriesland-Stadion","strength":36},{"id":"LUE1919","name":"VfB Lübeck","short":"VfB Lübeck","city":"Lübeck","lv":"Schleswig-Holstein","founded":1919,"status":"besteht","official":"Verein für Bewegungsspiele Lübeck von 1919 e. V.","colors":"Grün-Weiß","stadium":"Stadion an der Lohmühle","strength":37},{"id":"JED1951","name":"SSV Jeddeloh II","short":"Jeddeloh","city":"Edewecht","lv":"Niedersachsen","founded":1951,"status":"besteht","official":"Spiel- und Sportverein Jeddeloh II e. V.","fdate":"15.06.1951","colors":"Blau-Weiß","stadium":"HASKAMP-Arena","note":"Keine Reserve: Jeddeloh II ist der Ortsname","strength":38},{"id":"ATL1973","name":"SV Atlas Delmenhorst","short":"Delmenhorst","city":"Delmenhorst","lv":"Niedersachsen","founded":1973,"status":"besteht","official":"Sportverein Atlas Delmenhorst e. V.","fdate":"13.07.1973","colors":"Blau-Gelb","stadium":"Stadion an der Düsternortstraße","note":"Aufsteiger aus der Oberliga 2026; Neugründung am 04.04.2012","strength":33},{"id":"BRE1906","name":"Bremer SV","short":"Bremer SV","city":"Bremen","lv":"Bremen","founded":1906,"status":"besteht","official":"Bremer Sport-Verein von 1906 e. V.","stadium":"Stadion am Panzenberg","strength":35},{"id":"ETV1889","name":"Eimsbütteler TV","short":"Eimsbüttel","city":"Hamburg","lv":"Hamburg","founded":1889,"status":"besteht","official":"Eimsbütteler Turnverband e. V.","note":"Aufsteiger aus der Oberliga 2026","strength":31},{"id":"STP1910II","name":"FC St. Pauli II","short":"St. Pauli II","city":"Hamburg","lv":"Hamburg","founded":1910,"status":"besteht","official":"FC St. Pauli von 1910 e. V.","colors":"Braun-Weiß","note":"Zweite Mannschaft von STP1910","strength":34,"reserveOf":"STP1910"},{"id":"SVW1899II","name":"SV Werder Bremen II","short":"Werder II","city":"Bremen","lv":"Bremen","founded":1899,"status":"besteht","official":"Sport-Verein „Werder“ von 1899 e. V.","colors":"Grün-Weiß","stadium":"Platz 11 am Weserstadion","note":"Zweite Mannschaft von SVW1899","strength":34,"reserveOf":"SVW1899"},{"id":"HSC1893","name":"HSC Hannover","short":"HSC Hannover","city":"Hannover","lv":"Niedersachsen","founded":1893,"status":"besteht","official":"Hannoverscher Sport-Club von 1893 e. V.","strength":32},{"id":"TOD1928","name":"SV Todesfelde","short":"Todesfelde","city":"Todesfelde","lv":"Schleswig-Holstein","founded":1928,"status":"besteht","official":"SV Todesfelde 1928 e. V.","stadium":"JODA-Sportpark","note":"Aufsteiger aus der Oberliga 2026","strength":31},{"id":"NOR2003","name":"FC Eintracht Norderstedt","short":"Norderstedt","city":"Norderstedt","lv":"Hamburg","founded":2003,"status":"besteht","official":"FC Eintracht Norderstedt 03 e. V.","stadium":"Edmund-Plambeck-Stadion","note":"Liegt in Schleswig-Holstein, spielt aber im Hamburger Fußball-Verband","strength":31},{"id":"ERF1966","name":"FC Rot-Weiß Erfurt","short":"Erfurt","city":"Erfurt","lv":"Thüringen","founded":1966,"status":"besteht","official":"FC Rot-Weiß Erfurt e. V.","fdate":"26.01.1966","colors":"Rot-Weiß","stadium":"Steigerwaldstadion","strength":42},{"id":"CFC1966","name":"Chemnitzer FC","short":"Chemnitz","city":"Chemnitz","lv":"Sachsen","founded":1966,"status":"besteht","official":"Chemnitzer FC e. V.","colors":"Himmelblau-Weiß","stadium":"Stadion an der Gellertstraße","strength":40},{"id":"HFC1966","name":"Hallescher FC","short":"Halle","city":"Halle (Saale)","lv":"Sachsen-Anhalt","founded":1966,"status":"besteht","official":"Hallescher Fußball-Club e. V.","fdate":"26.01.1966","colors":"Rot-Weiß","stadium":"Leuna-Chemie-Stadion","strength":43},{"id":"GFC2015","name":"Greifswalder FC","short":"Greifswald","city":"Greifswald","lv":"Mecklenburg-Vorpommern","founded":2015,"status":"besteht","official":"Greifswalder FC e. V.","fdate":"01.07.2015","colors":"Rot-Weiß","stadium":"Volksstadion Greifswald","note":"2015 Fusion von Greifswalder SV 04 und FC Pommern Greifswald","strength":35},{"id":"AUE1946","name":"FC Erzgebirge Aue","short":"Aue","city":"Aue-Bad Schlema","lv":"Sachsen","founded":1946,"status":"besteht","official":"FC Erzgebirge Aue e. V.","fdate":"04.03.1946","colors":"Lila-Weiß","stadium":"Erzgebirgsstadion","note":"2026 Abstieg aus der 3. Liga (erstmals viertklassig)","strength":46},{"id":"BFC1966","name":"BFC Dynamo","short":"BFC Dynamo","city":"Berlin","lv":"Berlin","founded":1966,"status":"besteht","official":"Berliner Fußball Club Dynamo e. V.","fdate":"15.01.1966","colors":"Weinrot-Weiß","stadium":"Sportforum Hohenschönhausen","strength":42},{"id":"LOK1966","name":"1. FC Lok Leipzig","short":"Lok Leipzig","city":"Leipzig","lv":"Sachsen","founded":1966,"status":"besteht","official":"1. FC Lokomotive Leipzig e. V.","fdate":"20.12.1966","colors":"Blau-Gelb","stadium":"Bruno-Plache-Stadion","note":"Neugründung 2003 (Nachfolger des VfB Leipzig)","strength":43},{"id":"VSG1883","name":"VSG Altglienicke","short":"Altglienicke","city":"Berlin","lv":"Berlin","founded":1883,"status":"besteht","official":"Volkssport Gemeinschaft Altglienicke Berlin e. V.","stadium":"Spree-Arena","note":"Ausweichstadion; eigenes Stadion in Baumschulenweg geplant (Baubeginn 2027)","strength":38},{"id":"FCC1903","name":"FC Carl Zeiss Jena","short":"Jena","city":"Jena","lv":"Thüringen","founded":1903,"status":"besteht","official":"FC Carl Zeiss Jena e. V.","colors":"Blau-Gelb-Weiß","stadium":"Ernst-Abbe-Sportfeld","note":"Heutiger Verein seit 1966 (FC Carl Zeiss Jena); Tradition ab 1903","strength":43},{"id":"FCM1965II","name":"1. FC Magdeburg II","short":"Magdeburg II","city":"Magdeburg","lv":"Sachsen-Anhalt","founded":1965,"status":"besteht","official":"1. FC Magdeburg e. V.","colors":"Blau-Weiß","note":"Zweite Mannschaft von FCM1965","strength":32,"reserveOf":"FCM1965"},{"id":"ZWI1912","name":"FSV Zwickau","short":"Zwickau","city":"Zwickau","lv":"Sachsen","founded":1912,"status":"besteht","official":"FSV Zwickau e. V.","colors":"Rot-Weiß","stadium":"GGZ-Arena","strength":37},{"id":"BFP1894","name":"BFC Preussen","short":"BFC Preussen","city":"Berlin","lv":"Berlin","founded":1894,"status":"besteht","official":"Berliner Fußball-Club Preussen e. V.","colors":"Schwarz-Weiß","stadium":"Preussenstadion","strength":34},{"id":"CHE1997","name":"BSG Chemie Leipzig","short":"Chemie Leipzig","city":"Leipzig","lv":"Sachsen","founded":1997,"status":"besteht","official":"BSG Chemie Leipzig e. V.","colors":"Grün-Weiß","stadium":"Alfred-Kunze-Sportpark","note":"Neugründung 1997; beruft sich auf die Tradition der alten BSG Chemie","strength":37},{"id":"BAB1903","name":"SV Babelsberg 03","short":"Babelsberg","city":"Potsdam","lv":"Brandenburg","founded":1903,"status":"besteht","official":"SV Babelsberg 03 e. V.","colors":"Blau-Weiß","stadium":"Karl-Liebknecht-Stadion","strength":35},{"id":"LUC1963","name":"FSV 63 Luckenwalde","short":"Luckenwalde","city":"Luckenwalde","lv":"Brandenburg","founded":1963,"status":"besteht","official":"FSV 63 Luckenwalde e. V.","stadium":"Werner-Seelenbinder-Stadion","strength":33},{"id":"BSC1892II","name":"Hertha BSC II","short":"Hertha II","city":"Berlin","lv":"Berlin","founded":1892,"status":"besteht","official":"Hertha, Berliner Sport-Club e. V.","colors":"Blau-Weiß","stadium":"Amateurstadion im Olympiapark","note":"Zweite Mannschaft von BSC1892","strength":34,"reserveOf":"BSC1892"},{"id":"TAS1973","name":"SV Tasmania Berlin","short":"Tasmania","city":"Berlin","lv":"Berlin","founded":1973,"status":"besteht","official":"SV Tasmania Berlin e. V.","stadium":"Werner-Seelenbinder-Sportpark","strength":31},{"id":"RSV1949","name":"RSV Eintracht 1949","short":"RSV Eintracht","city":"Stahnsdorf","lv":"Brandenburg","founded":1949,"status":"besteht","official":"RSV Eintracht 1949 e. V.","stadium":"Preussen-Stadion (Berlin)","note":"Aufsteiger 2026 (Meister NOFV-Oberliga Süd); Heimspiele 2026/27 in Berlin","strength":30},{"id":"VFR1896","name":"VfR Mannheim","short":"VfR Mannheim","city":"Mannheim","lv":"Baden","founded":1896,"status":"besteht","official":"VfR Mannheim 1896 e. V.","colors":"Blau-Weiß-Rot","stadium":"Rhein-Neckar-Stadion","note":"Aufsteiger 2026 (Sieger der Aufstiegsrunde); Deutscher Meister 1949","strength":40},{"id":"SVK1899","name":"Stuttgarter Kickers","short":"Kickers","city":"Stuttgart","lv":"Württemberg","founded":1899,"status":"besteht","official":"Sportverein Stuttgarter Kickers e. V.","fdate":"21.09.1899","colors":"Blau-Weiß","stadium":"GAZi-Stadion auf der Waldau","strength":40},{"id":"SGV1973","name":"SGV Heilbronn-Freiberg","short":"HN-Freiberg","city":"Freiberg am Neckar","lv":"Württemberg","founded":1973,"status":"besteht","official":"Sport- und Gemeinschaftsverein Freiberg e. V. – Abteilung Fußball","fdate":"26.10.1973","colors":"Blau-Weiß","stadium":"Frankenstadion (Heilbronn)","note":"2026 umbenannt (vorher SGV Freiberg); Heimspiele ab 2026/27 in Heilbronn","strength":40},{"id":"AAL1921","name":"VfR Aalen","short":"Aalen","city":"Aalen","lv":"Württemberg","founded":1921,"status":"besteht","official":"VfR Aalen 1921 e. V.","colors":"Schwarz-Weiß","stadium":"Ostalb Arena","note":"Aufsteiger aus der Oberliga 2026","strength":36},{"id":"HOM1908","name":"FC 08 Homburg","short":"Homburg","city":"Homburg","lv":"Saarland","founded":1908,"status":"besteht","official":"FC 08 Homburg/Saar e. V.","colors":"Grün-Weiß","stadium":"Waldstadion Homburg","strength":39},{"id":"TRI1905","name":"Eintracht Trier","short":"Trier","city":"Trier","lv":"Rheinland","founded":1905,"status":"besteht","official":"SV Eintracht Trier 05 e. V.","colors":"Schwarz-Weiß-Blau","stadium":"Moselstadion","strength":37},{"id":"OFC1901","name":"Kickers Offenbach","short":"Offenbach","city":"Offenbach am Main","lv":"Hessen","founded":1901,"status":"besteht","official":"Offenbacher Fußball-Club Kickers 1901 e. V.","fdate":"27.05.1901","colors":"Rot-Weiß","stadium":"Stadion am Bieberer Berg","strength":42},{"id":"STE1921","name":"TSV Steinbach Haiger","short":"Steinbach","city":"Haiger","lv":"Hessen","founded":1921,"status":"besteht","official":"Turn- und Sportverein Steinbach 1921 e. V.","colors":"Rot-Weiß-Blau","stadium":"SIBRE-Sportzentrum Haarwasen","note":"Bis 2018 TSV Steinbach","strength":39},{"id":"FSV1899","name":"FSV Frankfurt","short":"FSV Frankfurt","city":"Frankfurt am Main","lv":"Hessen","founded":1899,"status":"besteht","official":"FSV Frankfurt 1899 e. V.","colors":"Schwarz-Blau","stadium":"PSD Bank Arena","strength":37},{"id":"SCF1904II","name":"SC Freiburg II","short":"Freiburg II","city":"Freiburg im Breisgau","lv":"Südbaden","founded":1904,"status":"besteht","official":"Sport-Club Freiburg e. V.","colors":"Rot-Weiß","stadium":"Dreisamstadion","note":"Zweite Mannschaft von SCF1904","strength":36,"reserveOf":"SCF1904"},{"id":"SVS1916","name":"SV Sandhausen","short":"Sandhausen","city":"Sandhausen","lv":"Baden","founded":1916,"status":"besteht","official":"SV Sandhausen 1916 e. V.","colors":"Schwarz-Weiß","stadium":"Stadion am Hardtwald","strength":42},{"id":"AST1908","name":"FC-Astoria Walldorf","short":"Walldorf","city":"Walldorf","lv":"Baden","founded":1908,"status":"besteht","official":"FC-Astoria Walldorf e. V.","stadium":"Dietmar-Hopp-Sportpark","strength":35},{"id":"SGE1899II","name":"Eintracht Frankfurt II","short":"Frankfurt II","city":"Frankfurt am Main","lv":"Hessen","founded":1899,"status":"besteht","official":"Eintracht Frankfurt e. V.","colors":"Rot-Schwarz-Weiß","stadium":"maxworx Sportpark","note":"Zweite Mannschaft von SGE1899; Aufsteiger 2026 (Meister Hessenliga)","strength":34,"reserveOf":"SGE1899"},{"id":"ULM1846","name":"SSV Ulm 1846","short":"Ulm","city":"Ulm","lv":"Württemberg","founded":1846,"status":"besteht","official":"SSV Ulm 1846 Fußball e. V.","colors":"Schwarz-Weiß","stadium":"Donaustadion","note":"2026 Abstieg aus der 3. Liga","strength":46},{"id":"KAS1998","name":"KSV Hessen Kassel","short":"Kassel","city":"Kassel","lv":"Hessen","founded":1998,"status":"besteht","official":"KSV Hessen Kassel e. V.","colors":"Rot-Weiß","stadium":"Auestadion","note":"Neugründung 1998; Tradition des alten KSV Hessen (ab 1893)","strength":37},{"id":"FCK1900II","name":"1. FC Kaiserslautern II","short":"K'lautern II","city":"Kaiserslautern","lv":"Südwest","founded":1900,"status":"besteht","official":"1. FC Kaiserslautern e. V.","colors":"Rot-Weiß","note":"Zweite Mannschaft von FCK1900; Aufsteiger 2026","strength":33,"reserveOf":"FCK1900"},{"id":"BAR2020","name":"SG Barockstadt Fulda-Lehnerz","short":"Barockstadt","city":"Fulda","lv":"Hessen","founded":2020,"status":"besteht","official":"SG Barockstadt Fulda-Lehnerz e. V.","stadium":"Sportpark Johannisau","note":"2020 Fusion von SG Lehnerz und Borussia Fulda","strength":34},{"id":"MAI1905II","name":"1. FSV Mainz 05 II","short":"Mainz II","city":"Mainz","lv":"Südwest","founded":1905,"status":"besteht","official":"1. Fußball- und Sportverein Mainz 05 e. V.","colors":"Rot-Weiß","stadium":"Bruchwegstadion","note":"Zweite Mannschaft von MAI1905","strength":35,"reserveOf":"MAI1905"},{"id":"RWO1904","name":"Rot-Weiß Oberhausen","short":"Oberhausen","city":"Oberhausen","lv":"Niederrhein","founded":1904,"status":"besteht","official":"Rot-Weiß Oberhausen e. V.","colors":"Rot-Weiß","stadium":"Stadion Niederrhein","strength":41},{"id":"BVB1909II","name":"Borussia Dortmund II","short":"Dortmund II","city":"Dortmund","lv":"Westfalen","founded":1909,"status":"besteht","official":"Ballspielverein Borussia 09 e. V. Dortmund","colors":"Schwarz-Gelb","stadium":"Stadion Rote Erde","note":"Zweite Mannschaft von BVB1909","strength":38,"reserveOf":"BVB1909"},{"id":"SFS1899","name":"Sportfreunde Siegen","short":"Siegen","city":"Siegen","lv":"Westfalen","founded":1899,"status":"besteht","official":"Sportfreunde Siegen 1899 e. V.","colors":"Rot-Weiß","stadium":"Leimbachstadion","strength":36},{"id":"BMG1900II","name":"Borussia Mönchengladbach II","short":"M'gladbach II","city":"Mönchengladbach","lv":"Niederrhein","founded":1900,"status":"besteht","official":"Borussia VfL 1900 Mönchengladbach e. V.","colors":"Schwarz-Weiß-Grün","stadium":"Grenzlandstadion","note":"Zweite Mannschaft von BMG1900","strength":36,"reserveOf":"BMG1900"},{"id":"GUE2000","name":"FC Gütersloh","short":"Gütersloh","city":"Gütersloh","lv":"Westfalen","founded":2000,"status":"besteht","official":"FC Gütersloh 2000 e. V.","colors":"Blau-Weiß","stadium":"Heidewaldstadion","note":"Neugründung 2000 (Nachfolger des alten FC Gütersloh)","strength":36},{"id":"SCP1907II","name":"SC Paderborn 07 II","short":"Paderborn II","city":"Paderborn","lv":"Westfalen","founded":1907,"status":"besteht","official":"SC Paderborn 07 e. V.","colors":"Blau-Schwarz","note":"Zweite Mannschaft von SCP1907","strength":34,"reserveOf":"SCP1907"},{"id":"BON1965","name":"Bonner SC","short":"Bonn","city":"Bonn","lv":"Mittelrhein","founded":1965,"status":"besteht","official":"Bonner SC 01/04 e. V.","colors":"Rot-Schwarz","stadium":"Sportpark Nord","note":"1965 aus Fusion entstanden (Wurzeln 1901/1904)","strength":37},{"id":"KOE1948II","name":"1. FC Köln II","short":"Köln II","city":"Köln","lv":"Mittelrhein","founded":1948,"status":"besteht","official":"1. FC Köln e. V.","colors":"Rot-Weiß","stadium":"Franz-Kremer-Stadion","note":"Zweite Mannschaft von KOE1948","strength":36,"reserveOf":"KOE1948"},{"id":"HIL1903","name":"VfB Hilden","short":"Hilden","city":"Hilden","lv":"Niederrhein","founded":1903,"status":"besteht","official":"VfB 03 Hilden e. V.","note":"Aufsteiger 2026 (Meister Oberliga Niederrhein)","strength":31},{"id":"BOT1900","name":"1. FC Bocholt","short":"Bocholt","city":"Bocholt","lv":"Westfalen","founded":1900,"status":"besteht","official":"1. FC Bocholt 1900 e. V.","stadium":"Stadion am Hünting","strength":36},{"id":"RHY1935","name":"SV Westfalia Rhynern","short":"Rhynern","city":"Hamm","lv":"Westfalen","founded":1935,"status":"besteht","official":"Sportverein Westfalia Rhynern e. V.","fdate":"01.09.1935","colors":"Blau-Weiß","stadium":"Kümpel+Hellmeister-Arena","note":"Aufsteiger 2026 (Meister Oberliga Westfalen)","strength":32},{"id":"BOC1848II","name":"VfL Bochum II","short":"Bochum II","city":"Bochum","lv":"Westfalen","founded":1848,"status":"besteht","official":"VfL Bochum 1848 Fußballgemeinschaft e. V.","colors":"Blau-Weiß","note":"Zweite Mannschaft von BOC1848","strength":34,"reserveOf":"BOC1848"},{"id":"SCH1904II","name":"FC Schalke 04 II","short":"Schalke II","city":"Gelsenkirchen","lv":"Westfalen","founded":1904,"status":"besteht","official":"Fußballclub Gelsenkirchen-Schalke 04 e. V.","colors":"Blau-Weiß","stadium":"Parkstadion","note":"Zweite Mannschaft von SCH1904","strength":36,"reserveOf":"SCH1904"},{"id":"BGL1909","name":"SV Bergisch Gladbach 09","short":"Berg. Gladbach","city":"Bergisch Gladbach","lv":"Mittelrhein","founded":1909,"status":"besteht","official":"SV Bergisch Gladbach 09 e. V.","stadium":"BELKAW-Arena","note":"Aufsteiger 2026 (Meister Mittelrheinliga)","strength":31},{"id":"ROE1970","name":"SV Rödinghausen","short":"Rödinghausen","city":"Rödinghausen","lv":"Westfalen","founded":1970,"status":"besteht","official":"SV Rödinghausen e. V.","stadium":"Häcker Wiehenstadion","strength":36},{"id":"SGW1909","name":"SG Wattenscheid 09","short":"Wattenscheid","city":"Bochum","lv":"Westfalen","founded":1909,"status":"besteht","official":"SG Wattenscheid 09 e. V.","colors":"Schwarz-Weiß","stadium":"Lohrheidestadion","note":"Aufsteiger 2026","strength":34},{"id":"WIE2000","name":"SC Wiedenbrück","short":"Wiedenbrück","city":"Rheda-Wiedenbrück","lv":"Westfalen","founded":2000,"status":"besteht","official":"SC Wiedenbrück 2000 e. V.","stadium":"Jahnstadion","note":"2026 als 16. in der Liga geblieben (wegen Zwangsabstieg Fortuna Düsseldorf)","strength":33},{"id":"LOT1929","name":"Sportfreunde Lotte","short":"Lotte","city":"Lotte","lv":"Westfalen","founded":1929,"status":"besteht","official":"Sportfreunde Lotte 1929 e. V.","colors":"Blau-Weiß","strength":34},{"id":"BVB1909","name":"Borussia Dortmund","short":"Dortmund","city":"Dortmund","lv":"Westfalen","founded":1909,"status":"besteht","official":"Ballspielverein Borussia 09 e. V. Dortmund","fdate":"19.12.1909","colors":"Schwarz-Gelb","stadium":"Signal Iduna Park","strength":86},{"id":"FCB1900","name":"FC Bayern München","short":"Bayern","city":"München","lv":"Bayern","founded":1900,"status":"besteht","official":"FC Bayern München e. V.","fdate":"27.02.1900","colors":"Rot-Weiß","stadium":"Allianz Arena","strength":92},{"id":"LEV1904","name":"Bayer 04 Leverkusen","short":"Leverkusen","city":"Leverkusen","lv":"Mittelrhein","founded":1904,"status":"besteht","official":"Bayer 04 Leverkusen Fußball GmbH","fdate":"01.07.1904","colors":"Schwarz-Rot","stadium":"BayArena","strength":85},{"id":"RBL2009","name":"RB Leipzig","short":"Leipzig","city":"Leipzig","lv":"Sachsen","founded":2009,"status":"besteht","official":"RasenBallsport Leipzig e. V.","fdate":"19.05.2009","colors":"Rot-Weiß","stadium":"Red Bull Arena","strength":84},{"id":"SCF1904","name":"SC Freiburg","short":"Freiburg","city":"Freiburg im Breisgau","lv":"Südbaden","founded":1904,"status":"besteht","official":"Sport-Club Freiburg e. V.","fdate":"30.05.1904","colors":"Rot-Weiß","stadium":"Europa-Park Stadion","strength":80},{"id":"SGE1899","name":"Eintracht Frankfurt","short":"Frankfurt","city":"Frankfurt am Main","lv":"Hessen","founded":1899,"status":"besteht","official":"Eintracht Frankfurt e. V.","fdate":"08.03.1899","colors":"Rot-Schwarz-Weiß","stadium":"Deutsche Bank Park","strength":79},{"id":"SVW1899","name":"Werder Bremen","short":"Bremen","city":"Bremen","lv":"Bremen","founded":1899,"status":"besteht","official":"Sport-Verein „Werder“ von 1899 e. V.","fdate":"04.02.1899","colors":"Grün-Weiß","stadium":"Weserstadion","strength":76},{"id":"SVE1907","name":"SV Elversberg","short":"Elversberg","city":"Spiesen-Elversberg","lv":"Saarland","founded":1907,"status":"besteht","official":"Sportvereinigung 07 Elversberg e. V.","colors":"Schwarz-Weiß","stadium":"Ursapharm-Arena an der Kaiserlinde","strength":72},{"id":"FCA1907","name":"FC Augsburg","short":"Augsburg","city":"Augsburg","lv":"Bayern","founded":1907,"status":"besteht","official":"FC Augsburg 1907 e. V.","fdate":"08.08.1907","colors":"Rot-Grün-Weiß","stadium":"WWK Arena","strength":74},{"id":"VFB1893","name":"VfB Stuttgart","short":"Stuttgart","city":"Stuttgart","lv":"Württemberg","founded":1893,"status":"besteht","official":"VfB Stuttgart 1893 e. V.","fdate":"09.09.1893","colors":"Weiß-Rot","stadium":"MHPArena","strength":79},{"id":"KOE1948","name":"1. FC Köln","short":"Köln","city":"Köln","lv":"Mittelrhein","founded":1948,"status":"besteht","official":"1. FC Köln e. V.","fdate":"13.02.1948","colors":"Rot-Weiß","stadium":"RheinEnergieSTADION","strength":72},{"id":"MAI1905","name":"1. FSV Mainz 05","short":"Mainz","city":"Mainz","lv":"Südwest","founded":1905,"status":"besteht","official":"1. Fußball- und Sportverein Mainz 05 e. V.","fdate":"16.03.1905","colors":"Rot-Weiß","stadium":"MEWA ARENA","strength":73},{"id":"HSV1887","name":"Hamburger SV","short":"Hamburg","city":"Hamburg","lv":"Hamburg","founded":1887,"status":"besteht","official":"Hamburger Sport-Verein e. V.","fdate":"29.09.1887","colors":"Blau-Weiß-Schwarz","stadium":"Volksparkstadion","strength":71},{"id":"SCP1907","name":"SC Paderborn 07","short":"Paderborn","city":"Paderborn","lv":"Westfalen","founded":1907,"status":"besteht","official":"SC Paderborn 07 e. V.","colors":"Blau-Schwarz","stadium":"Home Deluxe Arena","strength":69},{"id":"TSG1899","name":"TSG Hoffenheim","short":"Hoffenheim","city":"Sinsheim","lv":"Baden","founded":1899,"status":"besteht","official":"TSG 1899 Hoffenheim e. V.","fdate":"01.07.1899","colors":"Blau-Weiß","stadium":"PreZero Arena","strength":76},{"id":"SCH1904","name":"FC Schalke 04","short":"Schalke","city":"Gelsenkirchen","lv":"Westfalen","founded":1904,"status":"besteht","official":"Fußballclub Gelsenkirchen-Schalke 04 e. V.","fdate":"04.05.1904","colors":"Blau-Weiß","stadium":"VELTINS-Arena","strength":70},{"id":"FCU1966","name":"1. FC Union Berlin","short":"Union","city":"Berlin","lv":"Berlin","founded":1966,"status":"besteht","official":"1. FC Union Berlin e. V.","fdate":"20.01.1966","colors":"Rot-Weiß","stadium":"Stadion An der Alten Försterei","strength":70},{"id":"BMG1900","name":"Borussia Mönchengladbach","short":"M'gladbach","city":"Mönchengladbach","lv":"Niederrhein","founded":1900,"status":"besteht","official":"Borussia VfL 1900 Mönchengladbach e. V.","fdate":"01.08.1900","colors":"Schwarz-Weiß-Grün","stadium":"BORUSSIA-PARK","strength":72},{"id":"BSC1892","name":"Hertha BSC","short":"Hertha","city":"Berlin","lv":"Berlin","founded":1892,"status":"besteht","official":"Hertha, Berliner Sport-Club e. V.","fdate":"25.07.1892","colors":"Blau-Weiß","stadium":"Olympiastadion","strength":70},{"id":"FCM1965","name":"1. FC Magdeburg","short":"Magdeburg","city":"Magdeburg","lv":"Sachsen-Anhalt","founded":1965,"status":"besteht","official":"1. FC Magdeburg e. V.","fdate":"22.12.1965","colors":"Blau-Weiß","stadium":"Avnet Arena","strength":67},{"id":"FCK1900","name":"1. FC Kaiserslautern","short":"Kaiserslautern","city":"Kaiserslautern","lv":"Südwest","founded":1900,"status":"besteht","official":"1. FC Kaiserslautern e. V.","fdate":"02.06.1900","colors":"Rot-Weiß","stadium":"Fritz-Walter-Stadion","strength":66},{"id":"FCN1900","name":"1. FC Nürnberg","short":"Nürnberg","city":"Nürnberg","lv":"Bayern","founded":1900,"status":"besteht","official":"1. FC Nürnberg – Verein für Leibesübungen e. V.","fdate":"04.05.1900","colors":"Rot-Schwarz","stadium":"Max-Morlock-Stadion","strength":66},{"id":"WOB1945","name":"VfL Wolfsburg","short":"Wolfsburg","city":"Wolfsburg","lv":"Niedersachsen","founded":1945,"status":"besteht","official":"VfL Wolfsburg-Fußball GmbH","fdate":"12.09.1945","colors":"Grün-Weiß","stadium":"Volkswagen Arena","strength":70},{"id":"DSC1905","name":"Arminia Bielefeld","short":"Bielefeld","city":"Bielefeld","lv":"Westfalen","founded":1905,"status":"besteht","official":"Deutscher Sportclub Arminia Bielefeld e. V.","fdate":"03.05.1905","colors":"Schwarz-Weiß-Blau","stadium":"SchücoArena","strength":64},{"id":"BOC1848","name":"VfL Bochum","short":"Bochum","city":"Bochum","lv":"Westfalen","founded":1848,"status":"besteht","official":"VfL Bochum 1848 Fußballgemeinschaft e. V.","fdate":"26.07.1848","colors":"Blau-Weiß","stadium":"Vonovia Ruhrstadion","strength":65},{"id":"SGD1953","name":"Dynamo Dresden","short":"Dresden","city":"Dresden","lv":"Sachsen","founded":1953,"status":"besteht","official":"Sportgemeinschaft Dynamo Dresden e. V.","fdate":"12.04.1953","colors":"Schwarz-Gelb","stadium":"Rudolf-Harbig-Stadion","strength":63},{"id":"FCH1846","name":"1. FC Heidenheim","short":"Heidenheim","city":"Heidenheim an der Brenz","lv":"Württemberg","founded":1846,"status":"besteht","official":"1. FC Heidenheim 1846 e. V.","colors":"Rot-Blau","stadium":"Voith-Arena","strength":66},{"id":"HAN1896","name":"Hannover 96","short":"Hannover","city":"Hannover","lv":"Niedersachsen","founded":1896,"status":"besteht","official":"Hannoverscher Sportverein von 1896 e. V.","fdate":"12.04.1896","colors":"Schwarz-Weiß-Grün","stadium":"Heinz von Heiden Arena","strength":65},{"id":"EBS1895","name":"Eintracht Braunschweig","short":"Braunschweig","city":"Braunschweig","lv":"Niedersachsen","founded":1895,"status":"besteht","official":"Braunschweiger Turn- und Sportverein Eintracht von 1895 e. V.","fdate":"15.12.1895","colors":"Blau-Gelb","stadium":"Eintracht-Stadion","strength":62},{"id":"STP1910","name":"FC St. Pauli","short":"St. Pauli","city":"Hamburg","lv":"Hamburg","founded":1910,"status":"besteht","official":"FC St. Pauli von 1910 e. V.","fdate":"15.05.1910","colors":"Braun-Weiß","stadium":"Millerntor-Stadion","strength":66},{"id":"KSV1900","name":"Holstein Kiel","short":"Kiel","city":"Kiel","lv":"Schleswig-Holstein","founded":1900,"status":"besteht","official":"Kieler Sportvereinigung Holstein von 1900 e. V.","fdate":"07.10.1900","colors":"Blau-Weiß-Rot","stadium":"Holstein-Stadion","strength":64},{"id":"DAR1898","name":"SV Darmstadt 98","short":"Darmstadt","city":"Darmstadt","lv":"Hessen","founded":1898,"status":"besteht","official":"Sportverein Darmstadt 1898 e. V.","fdate":"22.05.1898","colors":"Blau-Weiß","stadium":"Merck-Stadion am Böllenfalltor","strength":63},{"id":"FCE1966","name":"FC Energie Cottbus","short":"Cottbus","city":"Cottbus","lv":"Brandenburg","founded":1966,"status":"besteht","official":"FC Energie Cottbus e. V.","fdate":"31.01.1966","colors":"Rot-Weiß","stadium":"LEAG Energie Stadion","strength":61},{"id":"SGF1903","name":"SpVgg Greuther Fürth","short":"Fürth","city":"Fürth","lv":"Bayern","founded":1903,"status":"besteht","official":"Spielvereinigung Greuther Fürth e. V.","fdate":"23.09.1903","colors":"Grün-Weiß","stadium":"Sportpark Ronhof Thomas Sommer","strength":61},{"id":"OSN1899","name":"VfL Osnabrück","short":"Osnabrück","city":"Osnabrück","lv":"Niedersachsen","founded":1899,"status":"besteht","official":"VfL Osnabrück e. V.","fdate":"17.04.1899","colors":"Lila-Weiß","stadium":"Bremer Brücke","strength":61},{"id":"KSC1894","name":"Karlsruher SC","short":"Karlsruhe","city":"Karlsruhe","lv":"Baden","founded":1894,"status":"besteht","official":"Karlsruher Sport-Club Mühlburg-Phönix e. V.","colors":"Blau-Weiß","stadium":"BBBank Wildpark","strength":62},{"id":"VIK1904","name":"FC Viktoria Köln","short":"Viktoria Köln","city":"Köln","lv":"Mittelrhein","founded":1904,"status":"besteht","official":"FC Viktoria Köln 1904 e. V.","colors":"Rot-Weiß","stadium":"Sportpark Höhenberg","strength":61},{"id":"RWE1907","name":"Rot-Weiss Essen","short":"Essen","city":"Essen","lv":"Niederrhein","founded":1907,"status":"besteht","official":"Rot-Weiss Essen e. V.","fdate":"01.02.1907","colors":"Rot-Weiß","stadium":"Stadion an der Hafenstraße","strength":61},{"id":"MSV1902","name":"MSV Duisburg","short":"Duisburg","city":"Duisburg","lv":"Niederrhein","founded":1902,"status":"besteht","official":"Meidericher Spielverein 02 e. V. Duisburg","fdate":"17.09.1902","colors":"Blau-Weiß","stadium":"Schauinsland-Reisen-Arena","strength":61},{"id":"AAC1900","name":"Alemannia Aachen","short":"Aachen","city":"Aachen","lv":"Mittelrhein","founded":1900,"status":"besteht","official":"TSV Alemannia Aachen 1900 e. V.","fdate":"16.12.1900","colors":"Schwarz-Gelb","stadium":"Tivoli","strength":59},{"id":"WEH1926","name":"SV Wehen Wiesbaden","short":"Wiesbaden","city":"Wiesbaden","lv":"Hessen","founded":1926,"status":"besteht","official":"SV Wehen Wiesbaden Fußball GmbH","colors":"Rot-Schwarz","stadium":"BRITA-Arena","strength":59},{"id":"FCS1903","name":"1. FC Saarbrücken","short":"Saarbrücken","city":"Saarbrücken","lv":"Saarland","founded":1903,"status":"besteht","official":"1. FC Saarbrücken e. V.","fdate":"18.04.1903","colors":"Blau-Schwarz","stadium":"Ludwigsparkstadion","strength":59},{"id":"TSG1899II","name":"TSG Hoffenheim II","short":"Hoffenheim II","city":"Sinsheim","lv":"Baden","founded":1899,"status":"besteht","official":"TSG 1899 Hoffenheim e. V.","colors":"Blau-Weiß","stadium":"Dietmar-Hopp-Stadion","note":"Zweite Mannschaft von TSG1899","strength":57,"reserveOf":"TSG1899"},{"id":"HRO1965","name":"Hansa Rostock","short":"Rostock","city":"Rostock","lv":"Mecklenburg-Vorpommern","founded":1965,"status":"besteht","official":"F.C. Hansa Rostock e. V.","fdate":"28.12.1965","colors":"Blau-Weiß","stadium":"Ostseestadion","strength":59},{"id":"WAL1907","name":"SV Waldhof Mannheim","short":"Waldhof","city":"Mannheim","lv":"Baden","founded":1907,"status":"besteht","official":"SV Waldhof Mannheim 07 e. V.","fdate":"11.04.1907","colors":"Blau-Schwarz","stadium":"Carl-Benz-Stadion","strength":57},{"id":"VFB1893II","name":"VfB Stuttgart II","short":"Stuttgart II","city":"Stuttgart","lv":"Württemberg","founded":1893,"status":"besteht","official":"VfB Stuttgart 1893 e. V.","colors":"Weiß-Rot","stadium":"GAZi-Stadion auf der Waldau","note":"Zweite Mannschaft von VFB1893","strength":56,"reserveOf":"VFB1893"},{"id":"FCI2004","name":"FC Ingolstadt 04","short":"Ingolstadt","city":"Ingolstadt","lv":"Bayern","founded":2004,"status":"besteht","official":"FC Ingolstadt 04 e. V.","fdate":"05.02.2004","colors":"Schwarz-Rot","stadium":"Audi Sportpark","strength":58},{"id":"FOR1895","name":"Fortuna Düsseldorf","short":"Düsseldorf","city":"Düsseldorf","lv":"Niederrhein","founded":1895,"status":"besteht","official":"Düsseldorfer Turn- und Sportverein Fortuna 1895 e. V.","fdate":"05.05.1895","colors":"Rot-Weiß","stadium":"MERKUR SPIEL-ARENA","strength":59},{"id":"PRM1906","name":"Preußen Münster","short":"Münster","city":"Münster","lv":"Westfalen","founded":1906,"status":"besteht","official":"Sport-Club Preußen 06 e. V. Münster","fdate":"30.04.1906","colors":"Schwarz-Weiß-Grün","stadium":"LVM-Preußenstadion","strength":57},{"id":"MEP1912","name":"SV Meppen","short":"Meppen","city":"Meppen","lv":"Niedersachsen","founded":1912,"status":"besteht","official":"Sportverein Meppen 1912 e. V.","fdate":"29.11.1912","colors":"Blau-Weiß","stadium":"Hänsch-Arena","strength":56},{"id":"JAH1889","name":"SSV Jahn Regensburg","short":"Regensburg","city":"Regensburg","lv":"Bayern","founded":1889,"status":"besteht","official":"SSV Jahn 2000 Regensburg e. V.","colors":"Rot-Weiß","stadium":"Jahnstadion Regensburg","strength":57},{"id":"WUE1907","name":"Würzburger Kickers","short":"Würzburg","city":"Würzburg","lv":"Bayern","founded":1907,"status":"besteht","official":"FC Würzburger Kickers e. V.","fdate":"17.11.1907","colors":"Rot-Weiß","stadium":"AKON Arena","strength":55},{"id":"VER1924","name":"SC Verl","short":"Verl","city":"Verl","lv":"Westfalen","founded":1924,"status":"besteht","official":"Sportclub Verl von 1924 e. V.","colors":"Schwarz-Weiß","stadium":"Sportclub Arena","strength":55},{"id":"SGS1994","name":"SG Sonnenhof Großaspach","short":"Großaspach","city":"Aspach","lv":"Württemberg","founded":1994,"status":"besteht","official":"SG Sonnenhof Großaspach e. V.","stadium":"WIRmachenDRUCK Arena","strength":54},{"id":"FKO1948","name":"SC Fortuna Köln","short":"Fortuna Köln","city":"Köln","lv":"Mittelrhein","founded":1948,"status":"besteht","official":"SC Fortuna Köln e. V.","colors":"Rot-Weiß","stadium":"Südstadion","strength":54},{"id":"HAV1912","name":"TSV Havelse","short":"Havelse","city":"Garbsen","lv":"Niedersachsen","founded":1912,"status":"besteht","official":"TSV Havelse e. V.","strength":53}],"events":[],"comps":[{"id":"RLN","name":"Regionalliga Nord","type":"league","level":4,"size":18,"upTo":"L3","downTo":"OL","reserves":true,"win":3,"promo":"Rotation","note":"Bremen, Hamburg, Niedersachsen, Schleswig-Holstein"},{"id":"RLNO","name":"Regionalliga Nordost","type":"league","level":4,"size":18,"upTo":"L3","downTo":"OL","reserves":true,"win":3,"promo":"Rotation","rotStart":true,"note":"Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen"},{"id":"RLBY","name":"Regionalliga Bayern","type":"league","level":4,"size":19,"upTo":"L3","downTo":"OL","reserves":true,"win":3,"promo":"Rotation","note":"Bayern"},{"id":"RLW","name":"Regionalliga West","type":"league","level":4,"size":18,"upTo":"L3","downTo":"OL","reserves":true,"win":3,"promo":"direkt","note":"Mittelrhein, Niederrhein, Westfalen"},{"id":"RLSW","name":"Regionalliga Südwest","type":"league","level":4,"size":18,"upTo":"L3","downTo":"OL","reserves":true,"win":3,"promo":"direkt","note":"Baden, Südbaden, Württemberg, Hessen, Rheinland, Saarland, Südwest"},{"id":"BL1","name":"Bundesliga","type":"league","level":1,"size":18,"down":2,"relDown":16,"downTo":"BL2","reserves":false,"win":3,"note":"Platz 16 spielt Relegation gegen Platz 3 der 2. Bundesliga"},{"id":"BL2","name":"2. Bundesliga","type":"league","level":2,"size":18,"up":2,"relUp":3,"down":2,"relDown":16,"upTo":"BL1","downTo":"L3","reserves":false,"win":3,"note":"Platz 3 Relegation gegen BL-16., Platz 16 Relegation gegen 3.-Liga-3."},{"id":"L3","name":"3. Liga","type":"league","level":3,"size":20,"up":2,"relUp":3,"down":4,"upTo":"BL2","downTo":"RL","reserves":true,"win":3,"note":"Zweite Mannschaften dürfen nicht in die 2. Bundesliga aufsteigen; Abstieg in die Regionalligen (Schritt später)"},{"id":"DFBP","name":"DFB-Pokal","type":"cup","size":64,"reserves":false,"note":"K.-o.-Runden; Teilnehmer folgen später"}],"regions":{"Bremen":"RLN","Hamburg":"RLN","Niedersachsen":"RLN","Schleswig-Holstein":"RLN","Berlin":"RLNO","Brandenburg":"RLNO","Mecklenburg-Vorpommern":"RLNO","Sachsen":"RLNO","Sachsen-Anhalt":"RLNO","Thüringen":"RLNO","Bayern":"RLBY","Mittelrhein":"RLW","Niederrhein":"RLW","Westfalen":"RLW","Baden":"RLSW","Südbaden":"RLSW","Württemberg":"RLSW","Hessen":"RLSW","Rheinland":"RLSW","Saarland":"RLSW","Südwest":"RLSW"},"seasons":{"2026/27":{"RLBY":["MEM1907","TSV1860","BUC1913","FCN1900II","ILL1921","UHA1925","FCB1900II","FCA1907II","SPB1921","SAU1847","EIC1920","SWE1905","WAC1930","ELT1926","VIL1967","ANS1909","AUB1921","LAN1882","SGF1903II"],"RLN":["HAN1896II","OLD1897","DRO1977","WEI1908","PHL1903","SOE2011","HSV1887II","EMD1946","LUE1919","JED1951","ATL1973","BRE1906","ETV1889","STP1910II","SVW1899II","HSC1893","TOD1928","NOR2003"],"RLNO":["ERF1966","CFC1966","HFC1966","GFC2015","AUE1946","BFC1966","LOK1966","VSG1883","FCC1903","FCM1965II","ZWI1912","BFP1894","CHE1997","BAB1903","LUC1963","BSC1892II","TAS1973","RSV1949"],"RLSW":["VFR1896","SVK1899","SGV1973","AAL1921","HOM1908","TRI1905","OFC1901","STE1921","FSV1899","SCF1904II","SVS1916","AST1908","SGE1899II","ULM1846","KAS1998","FCK1900II","BAR2020","MAI1905II"],"RLW":["RWO1904","BVB1909II","SFS1899","BMG1900II","GUE2000","SCP1907II","BON1965","KOE1948II","HIL1903","BOT1900","RHY1935","BOC1848II","SCH1904II","BGL1909","ROE1970","SGW1909","WIE2000","LOT1929"],"BL1":["BVB1909","FCB1900","LEV1904","RBL2009","SCF1904","SGE1899","SVW1899","SVE1907","FCA1907","VFB1893","KOE1948","MAI1905","HSV1887","SCP1907","TSG1899","SCH1904","FCU1966","BMG1900"],"BL2":["BSC1892","FCM1965","FCK1900","FCN1900","WOB1945","DSC1905","BOC1848","SGD1953","FCH1846","HAN1896","EBS1895","STP1910","KSV1900","DAR1898","FCE1966","SGF1903","OSN1899","KSC1894"],"L3":["VIK1904","RWE1907","MSV1902","AAC1900","WEH1926","FCS1903","TSG1899II","HRO1965","WAL1907","VFB1893II","FCI2004","FOR1895","PRM1906","MEP1912","JAH1889","WUE1907","VER1924","SGS1994","FKO1948","HAV1912"]}}};
 // =====================================================================
 // Spielmotor – rein datengetrieben (DB aus data/db.json), ohne Oberfläche.
 // Läuft im Browser (global Engine) und in Node (module.exports) für Tests.
@@ -68,7 +70,7 @@ select,input.search{border:1px solid var(--line);border-radius:8px;padding:7px 1
 // damit ein Spielstand exakt reproduzierbar ist.
 // =====================================================================
 const Engine = (() => {
-  const VERSION = 1;
+  const VERSION = 2;
 
   // ---------- Zufall (mulberry32, Zustand in S.seed) ----------
   function rnd(S) {
@@ -81,68 +83,81 @@ const Engine = (() => {
   function poisson(S, l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rnd(S); } while (p > L && k < 15); return k - 1; }
   function shuffle(S, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  // ---------- Hilfen auf der Datenbank ----------
+  // ---------- Datenbank-Hilfen ----------
   const club = (DB, id) => DB._club[id];
   const comp = (DB, id) => DB._comp[id];
-  const leaguesOf = DB => DB.comps.filter(c => c.type === 'league').sort((a, b) => a.level - b.level);
+  const leaguesOf = DB => DB._leagues;
   function index(DB) {
     if (DB._club) return DB;
     DB._club = Object.fromEntries(DB.clubs.map(c => [c.id, c]));
     DB._comp = Object.fromEntries(DB.comps.map(c => [c.id, c]));
+    DB._leagues = DB.comps.filter(c => c.type === 'league').sort((a, b) => a.level - b.level || DB.comps.indexOf(a) - DB.comps.indexOf(b));
+    DB.regions = DB.regions || {};
     return DB;
   }
   const seasonLabel = y => `${y}/${String(y + 1).slice(2)}`;
-  const BASE = { 1: 78, 2: 68, 3: 60, 4: 54, 5: 49 }; // Grundstärke je Spielklasse
+  const DEFAULT_BASE = { 1: 78, 2: 66, 3: 58, 4: 45, 5: 38, 6: 32 };
+  function levelOf(DB, S, id) { for (const l of leaguesOf(DB)) if (S.leagues[l.id].includes(id)) return l.level; return 99; }
+  function leagueIdOf(DB, S, id) { for (const l of leaguesOf(DB)) if (S.leagues[l.id].includes(id)) return l.id; return null; }
+
+  // Zielliga für einen Absteiger aus Liga l: feste Zielliga, sonst die einzige Liga eine Klasse tiefer,
+  // sonst die regionale Liga laut „Regionen“ (Landesverband des Vereins). null = kein Abstieg möglich.
+  function downTarget(DB, S, l, id) {
+    if (l.downTo && S.leagues[l.downTo]) return l.downTo;
+    const lower = leaguesOf(DB).filter(x => x.level === l.level + 1);
+    if (lower.length === 1) return lower[0].id;
+    if (lower.length > 1) { const r = DB.regions[club(DB, id).lv]; if (r && S.leagues[r]) return r; }
+    return null;
+  }
+  const canRelegate = (DB, S, l) => !!(l.downTo && S.leagues[l.downTo]) || leaguesOf(DB).some(x => x.level === l.level + 1);
+  // Reserven: mindestens eine Klasse unter der ersten Mannschaft; ist die erste Mannschaft in Klasse 3 oder tiefer, mindestens zwei
+  function minLevelReserve(parentLevel) { return parentLevel + (parentLevel >= 3 ? 2 : 1); }
+  function mayPlay(DB, S, id, leagueId, parentLevel) {
+    const c = club(DB, id), T = comp(DB, leagueId);
+    if (!c.reserveOf) return true;
+    if (!T.reserves) return false;
+    const p = parentLevel ?? levelOf(DB, S, c.reserveOf);
+    return T.level >= minLevelReserve(p);
+  }
 
   // ---------- Neues Spiel ----------
   function newGame(DB, seed) {
     index(DB);
-    const keys = Object.keys(DB.seasons).sort();
-    const startKey = keys[keys.length - 1];
-    const year = +startKey.slice(0, 4);
-    const S = { v: VERSION, seed: (seed ?? Date.now()) | 0, year, start: year, leagues: {}, str: {}, pot: {}, hist: [], log: [] };
+    const keys = Object.keys(DB.seasons).sort(), startKey = keys[keys.length - 1], year = +startKey.slice(0, 4);
+    const S = { v: VERSION, seed: (seed ?? Date.now()) | 0, year, start: year, leagues: {}, str: {}, pot: {}, base: {}, hist: [] };
     for (const L of leaguesOf(DB)) S.leagues[L.id] = (DB.seasons[startKey][L.id] || []).slice();
+    // Klassenbasis aus den Datenbank-Stärken (Mittelwert je Spielklasse)
+    const sum = {}; for (const L of leaguesOf(DB)) for (const id of S.leagues[L.id]) { const v = +club(DB, id).strength; if (v > 0) (sum[L.level] = sum[L.level] || []).push(v); }
+    for (const L of leaguesOf(DB)) S.base[L.level] = sum[L.level] ? sum[L.level].reduce((a, b) => a + b, 0) / sum[L.level].length : DEFAULT_BASE[L.level] ?? 40;
     for (const L of leaguesOf(DB)) for (const id of S.leagues[L.id]) {
-      const c = club(DB, id);
-      // Startstärke: Optional aus der Datenbank (Spalte „Stärke“), sonst Klassenbasis + Zufall
-      const given = +c.strength;
-      S.str[id] = Math.round((given > 0 ? given : BASE[L.level] + gauss(S) * 5 - (c.reserveOf ? 3 : 0)) * 10) / 10;
-      S.pot[id] = S.str[id]; // langfristiges Vereinspotenzial (Größe, Umfeld) – zieht die Stärke über Jahre zurück
+      const v = +club(DB, id).strength;
+      S.str[id] = Math.round((v > 0 ? v : S.base[L.level] + gauss(S) * 4) * 10) / 10;
+      S.pot[id] = S.str[id]; // langfristiges Vereinspotenzial – zieht die Stärke über Jahre zurück
     }
     startSeason(DB, S);
     return S;
   }
 
-  // ---------- Spielplan (Rundenturnier, Hin- und Rückrunde) ----------
+  // ---------- Spielplan ----------
   function roundRobin(S, teams) {
-    const t = shuffle(S, teams); if (t.length % 2) t.push(null);
+    const t = shuffle(S, teams); if (t.length % 2) t.push(null); // ungerade: spielfrei
     const n = t.length, rounds = [];
     for (let r = 0; r < n - 1; r++) {
       const md = [];
-      for (let i = 0; i < n / 2; i++) {
-        const a = t[i], b = t[n - 1 - i];
-        if (a && b) md.push(r % 2 === 0 ? [a, b] : [b, a]);
-      }
+      for (let i = 0; i < n / 2; i++) { const a = t[i], b = t[n - 1 - i]; if (a && b) md.push(r % 2 === 0 ? [a, b] : [b, a]); }
       rounds.push(md);
-      t.splice(1, 0, t.pop()); // Kreisverfahren: erstes Team fix, Rest rotiert
+      t.splice(1, 0, t.pop());
     }
     return rounds.concat(rounds.map(md => md.map(([h, a]) => [a, h])));
   }
-
-  // Zeitleiste einer Saison: Spieltage aller Ligen auf gemeinsame "Schritte" verteilt, Pokalrunden dazwischen
   function buildTimeline(DB, S) {
-    const L = leaguesOf(DB), maxMd = Math.max(...L.map(l => (S.leagues[l.id].length - 1) * 2));
-    const tl = [];
-    const cupAt = { 1: 'R1', 9: 'R2', 16: 'AF', 24: 'VF', 30: 'HF' };
+    const L = leaguesOf(DB), len = l => S.fix[l.id].length, maxMd = Math.max(...L.map(len));
+    const tl = [], cupAt = { 1: 'R1', 9: 'R2', 16: 'AF', 24: 'VF', 30: 'HF' };
     for (let step = 1; step <= maxMd; step++) {
       const scaled = Math.round(step * 38 / maxMd);
-      if (cupAt[scaled] && S.cup && !tl.some(e => e.k === 'cup' && e.r === cupAt[scaled])) tl.push({ k: 'cup', r: cupAt[scaled] });
+      if (S.cup && cupAt[scaled] && !tl.some(e => e.k === 'cup' && e.r === cupAt[scaled])) tl.push({ k: 'cup', r: cupAt[scaled] });
       const mds = {};
-      for (const l of L) {
-        const n = (S.leagues[l.id].length - 1) * 2;
-        // Spieltag j der Liga liegt bei Schritt round(j*maxMd/n)
-        for (let j = 1; j <= n; j++) if (Math.round(j * maxMd / n) === step) mds[l.id] = j;
-      }
+      for (const l of L) { const n = len(l); for (let j = 1; j <= n; j++) if (Math.round(j * maxMd / n) === step) mds[l.id] = j; }
       if (Object.keys(mds).length) tl.push({ k: 'md', step, mds });
     }
     tl.push({ k: 'rel' });
@@ -150,72 +165,94 @@ const Engine = (() => {
     tl.push({ k: 'end' });
     return tl;
   }
-
   function startSeason(DB, S) {
     S.fix = {}; S.res = {};
     for (const l of leaguesOf(DB)) { S.fix[l.id] = roundRobin(S, S.leagues[l.id]); S.res[l.id] = S.fix[l.id].map(md => md.map(() => null)); }
-    S.cup = setupCup(DB, S);
-    S.rel = null;
-    S.tl = buildTimeline(DB, S); S.pos = 0;
-    S.lastEvent = null;
+    S.cup = setupCup(DB, S); S.rel = null;
+    S.tl = buildTimeline(DB, S); S.pos = 0; S.lastEvent = null;
   }
 
   // ---------- Spiel ----------
-  function expGoals(sh, sa, home) { const d = (sh - sa) / 20; return Math.max(0.15, (home ? 1.45 : 1.12) * Math.exp(d * (home ? 1 : -1))); }
+  function expGoals(sh, sa, home) { const d = (sh - sa) / 24; return Math.min(4.2, Math.max(0.15, (home ? 1.45 : 1.12) * Math.exp(d * (home ? 1 : -1)))); }
   function playMatch(S, h, a, opts = {}) {
-    const sh = S.str[h] ?? 55, sa = S.str[a] ?? 55, n = !!opts.neutral;
+    const sh = S.str[h] ?? 45, sa = S.str[a] ?? 45, n = !!opts.neutral;
     const lh = n ? expGoals(sh, sa, true) * 0.88 : expGoals(sh, sa, true);
     const la = n ? expGoals(sa, sh, true) * 0.88 : expGoals(sh, sa, false);
     return { h, a, gh: poisson(S, lh), ga: poisson(S, la) };
   }
-  // K.-o.-Entscheidung nach Unentschieden: Verlängerung, dann Elfmeterschießen
-  function decide(S, m) {
+  function shootout(S, m) {
+    const p = (S.str[m.h] - S.str[m.a]) / 400; let ph = 0, pa = 0;
+    for (let i = 0; i < 5; i++) { if (rnd(S) < 0.76 + p) ph++; if (rnd(S) < 0.76 - p) pa++; }
+    while (ph === pa) { if (rnd(S) < 0.75) ph++; if (rnd(S) < 0.75) pa++; }
+    m.pen = 1; m.ph = ph; m.pa = pa;
+  }
+  function decide(S, m) { // Unentschieden im K.-o.-Spiel: Verlängerung, dann Elfmeterschießen
     if (m.gh !== m.ga) return m;
     const sh = S.str[m.h], sa = S.str[m.a];
     m.et = 1; m.gh += poisson(S, expGoals(sh, sa, true) / 3); m.ga += poisson(S, expGoals(sh, sa, false) / 3);
-    if (m.gh === m.ga) { m.pen = 1; const p = 0.5 + (sh - sa) / 400; let ph = 0, pa = 0; for (let i = 0; i < 5; i++) { if (rnd(S) < 0.76 + (p - 0.5) / 4) ph++; if (rnd(S) < 0.76 - (p - 0.5) / 4) pa++; }
-      while (ph === pa) { if (rnd(S) < 0.75) ph++; if (rnd(S) < 0.75) pa++; } m.ph = ph; m.pa = pa; }
+    if (m.gh === m.ga) shootout(S, m);
     return m;
   }
   const winner = m => m.pen ? (m.ph > m.pa ? m.h : m.a) : (m.gh > m.ga ? m.h : m.a);
+  // Hin- und Rückspiel; Rückspiel bei b. Bei Gleichstand im Rückspiel Verlängerung/Elfmeter.
+  function twoLegs(S, a, b) {
+    const m1 = playMatch(S, a, b), m2 = playMatch(S, b, a);
+    const ga = m1.gh + m2.ga, gb = m1.ga + m2.gh;
+    let w = ga > gb ? a : gb > ga ? b : null;
+    if (!w) { m2.et = 1; const sh = S.str[b], sa = S.str[a]; const x = poisson(S, expGoals(sh, sa, true) / 3), y = poisson(S, expGoals(sh, sa, false) / 3); m2.gh += x; m2.ga += y;
+      if (x > y) w = b; else if (y > x) w = a; else { shootout(S, m2); w = m2.ph > m2.pa ? b : a; } }
+    return { legs: [m1, m2], winner: w };
+  }
 
   // ---------- Tabelle ----------
-  function table(DB, S, lg, upto) {
+  function table(DB, S, lg) {
     const T = {}; const win = comp(DB, lg).win || 3;
     for (const id of S.leagues[lg]) T[id] = { id, sp: 0, s: 0, u: 0, n: 0, tf: 0, tg: 0, p: 0, form: [] };
-    S.res[lg].forEach((md, i) => { if (upto != null && i >= upto) return; md.forEach(r => { if (!r) return;
+    S.res[lg].forEach(md => md.forEach(r => { if (!r) return;
       const H = T[r.h], A = T[r.a]; H.sp++; A.sp++; H.tf += r.gh; H.tg += r.ga; A.tf += r.ga; A.tg += r.gh;
       if (r.gh > r.ga) { H.s++; A.n++; H.p += win; H.form.push('S'); A.form.push('N'); }
       else if (r.gh < r.ga) { A.s++; H.n++; A.p += win; H.form.push('N'); A.form.push('S'); }
-      else { H.u++; A.u++; H.p++; A.p++; H.form.push('U'); A.form.push('U'); } }); });
+      else { H.u++; A.u++; H.p++; A.p++; H.form.push('U'); A.form.push('U'); } }));
     return Object.values(T).sort((x, y) => y.p - x.p || (y.tf - y.tg) - (x.tf - x.tg) || y.tf - x.tf || x.id.localeCompare(y.id));
   }
 
   // ---------- DFB-Pokal ----------
   const CUP_ROUNDS = ['R1', 'R2', 'AF', 'VF', 'HF', 'F'];
   const CUP_NAMES = { R1: '1. Runde', R2: '2. Runde', AF: 'Achtelfinale', VF: 'Viertelfinale', HF: 'Halbfinale', F: 'Finale' };
-  function levelOf(DB, S, id) { for (const l of leaguesOf(DB)) if (S.leagues[l.id].includes(id)) return l.level; return 9; }
+  const EXTRA_LV = ['Bayern', 'Niedersachsen', 'Westfalen']; // Landesverbände mit zwei Startplätzen
+  function prevRank(DB, S, id) { // Rang im Vorjahr (Klasse*100+Platz), sonst nach Stärke
+    const prev = S.hist.length ? S.hist[S.hist.length - 1].tables : null;
+    if (prev) for (const [lg, rows] of Object.entries(prev)) { const i = rows.findIndex(r => r[0] === id); if (i >= 0) return comp(DB, lg).level * 100 + i; }
+    return levelOf(DB, S, id) * 100 + (100 - (S.str[id] || 0));
+  }
   function setupCup(DB, S) {
     const C = DB.comps.find(c => c.type === 'cup'); if (!C) return null;
-    // Teilnehmer: alle Ligamannschaften ohne zweite Mannschaften (die sind im DFB-Pokal nicht startberechtigt)
-    const teams = leaguesOf(DB).flatMap(l => S.leagues[l.id]).filter(id => !club(DB, id).reserveOf);
-    const slots = C.size || 64, byes = Math.max(0, slots - teams.length);
-    // Freilose: die stärksten Teams der höchsten Klasse (nach Vorjahresplatz bzw. Stärke)
-    const prev = S.hist.length ? S.hist[S.hist.length - 1].tables : null;
-    const rank = id => { const lv = levelOf(DB, S, id); if (prev) { for (const [lg, rows] of Object.entries(prev)) { const i = rows.findIndex(r => r[0] === id); if (i >= 0) return comp(DB, lg).level * 100 + i; } } return lv * 100 + (100 - (S.str[id] || 0)); };
-    const sorted = teams.slice().sort((a, b) => rank(a) - rank(b));
-    const bye = sorted.slice(0, byes), play = sorted.slice(byes);
-    return { id: C.id, name: C.name, teams, bye, alive: play.slice(), rounds: {}, winner: null, R1: play };
+    const slots = C.size || 64;
+    const ok = id => !club(DB, id).reserveOf; // zweite Mannschaften sind nicht startberechtigt
+    const byLevel = lv => leaguesOf(DB).filter(l => l.level === lv).flatMap(l => S.leagues[l.id]).filter(ok);
+    // 1.+2. Klasse fest, dazu die besten 4 der 3. Klasse; der Rest über die (simulierten) Landespokale
+    let teams = byLevel(1).concat(byLevel(2));
+    const third = byLevel(3).sort((a, b) => prevRank(DB, S, a) - prevRank(DB, S, b));
+    teams = teams.concat(third.slice(0, 4));
+    const pool = leaguesOf(DB).filter(l => l.level >= 3).flatMap(l => S.leagues[l.id]).filter(ok).filter(id => !teams.includes(id));
+    const lvs = [...new Set(DB.clubs.map(c => c.lv).filter(Boolean))].filter(lv => lv !== 'Ausland').sort();
+    const quota = lvs.concat(EXTRA_LV.filter(x => lvs.includes(x)));
+    const draw = cands => { const w = cands.map(id => Math.pow(Math.max(1, (S.str[id] || 40) - 25), 2)), t = w.reduce((a, b) => a + b, 0); let x = rnd(S) * t; for (let i = 0; i < cands.length; i++) { x -= w[i]; if (x <= 0) return cands[i]; } return cands[cands.length - 1]; };
+    const lp = {}; // Landespokalsieger
+    for (const lv of quota) { if (teams.length >= slots) break; const c = pool.filter(id => club(DB, id).lv === lv && !teams.includes(id)); if (!c.length) continue; const w = draw(c); teams.push(w); lp[w] = lv; }
+    while (teams.length < slots) { const c = pool.filter(id => !teams.includes(id)); if (!c.length) break; const w = draw(c); teams.push(w); lp[w] = club(DB, w).lv; }
+    // Freilose, falls weniger Teilnehmer als Startplätze: die Bestplatzierten
+    const sorted = teams.slice().sort((a, b) => prevRank(DB, S, a) - prevRank(DB, S, b));
+    const byes = Math.max(0, slots - teams.length), bye = sorted.slice(0, byes);
+    return { id: C.id, name: C.name, teams, lp, bye, alive: sorted.slice(byes), rounds: {}, winner: null };
   }
   function playCupRound(DB, S, r) {
     const cup = S.cup; if (!cup || cup.rounds[r]) return;
-    let pool = r === 'R1' ? cup.alive.slice() : cup.alive.concat(r === 'R2' ? cup.bye : []);
-    pool = shuffle(S, pool);
+    let pool = shuffle(S, r === 'R1' ? cup.alive.slice() : cup.alive.concat(r === 'R2' ? cup.bye : []));
     const ms = [];
     for (let i = 0; i + 1 < pool.length; i += 2) {
       let h = pool[i], a = pool[i + 1];
-      // Klassentieferes Team hat Heimrecht (außer im Finale: neutraler Ort)
-      if (r !== 'F' && levelOf(DB, S, a) > levelOf(DB, S, h)) [h, a] = [a, h];
+      if (r !== 'F' && levelOf(DB, S, a) > levelOf(DB, S, h)) [h, a] = [a, h]; // Klassentieferer hat Heimrecht
       const m = decide(S, playMatch(S, h, a, { neutral: r === 'F' }));
       if (r === 'F') m.neutral = 1;
       ms.push(m);
@@ -225,83 +262,102 @@ const Engine = (() => {
     if (r === 'F') cup.winner = cup.alive[0];
   }
 
-  // ---------- Relegation (Hin- und Rückspiel, Rückspiel beim Klassenhöheren) ----------
-  function eligibleUp(DB, S, rows, targetLeague) {
-    const T = comp(DB, targetLeague);
-    return rows.map(r => r.id).filter(id => {
-      const c = club(DB, id);
-      if (!c.reserveOf) return true;
-      if (!T.reserves) return false;
-      // Reserve darf nicht in dieselbe oder eine höhere Liga als die erste Mannschaft
-      const lvParent = levelOf(DB, S, c.reserveOf);
-      return T.level > lvParent;
-    });
+  // ---------- Auf- und Abstieg planen ----------
+  // Ergebnis: Liste von Wechseln {id, from, to, why} + Entscheidungsspiele (Relegation / Aufstiegsspiele)
+  function rotationLeague(DB, S) {
+    const rot = DB.comps.filter(c => c.type === 'league' && c.promo === 'Rotation');
+    if (!rot.length) return null;
+    const s = Math.max(0, rot.findIndex(c => c.rotStart));
+    return rot[(s + (S.year - S.start)) % rot.length].id;
   }
   function planMoves(DB, S) {
-    const L = leaguesOf(DB), up = {}, down = {}, rel = [];
-    const tabs = Object.fromEntries(L.map(l => [l.id, table(DB, S, l.id)]));
-    for (const l of L) {
-      up[l.id] = []; down[l.id] = [];
-    }
+    const L = leaguesOf(DB), tabs = Object.fromEntries(L.map(l => [l.id, table(DB, S, l.id)])), moves = [], ties = [];
+    const firstEligible = (rows, target, skip = []) => rows.map(r => r.id).filter(id => !skip.includes(id) && mayPlay(DB, S, id, target)).slice();
+    // 1) Klassische Ligen mit Auf-/Abstiegsplätzen
     for (const l of L) {
       const rows = tabs[l.id];
-      // Abstieg nur, wenn die Zielliga in der Datenbank existiert (sonst verschwindet niemand)
-      if (l.downTo && S.leagues[l.downTo] && l.down) down[l.id] = rows.slice(rows.length - l.down).map(r => r.id);
-      if (l.upTo && S.leagues[l.upTo] && l.up) {
-        const el = eligibleUp(DB, S, rows, l.upTo);
-        up[l.id] = el.slice(0, l.up);
-        if (l.relUp) {
-          const upper = comp(DB, l.upTo);
-          const cand = el[l.up]; // nächster aufstiegsberechtigter Platz
-          const relDownPos = upper.relDown;
-          if (cand && relDownPos) rel.push({ upper: upper.id, lower: l.id, hi: tabs[upper.id][relDownPos - 1].id, lo: cand });
-        }
+      if (l.down && canRelegate(DB, S, l)) rows.slice(rows.length - l.down).forEach(r => { const to = downTarget(DB, S, l, r.id); if (to) moves.push({ id: r.id, from: l.id, to, why: 'Abstieg' }); });
+      if (l.up && l.upTo && S.leagues[l.upTo] && !l.promo) {
+        const el = firstEligible(rows, l.upTo);
+        el.slice(0, l.up).forEach(id => moves.push({ id, from: l.id, to: l.upTo, why: 'Aufstieg' }));
+        const upper = comp(DB, l.upTo);
+        if (l.relUp && upper.relDown && el[l.up]) ties.push({ kind: 'rel', upper: upper.id, lower: l.id, hi: tabs[upper.id][upper.relDown - 1].id, lo: el[l.up] });
       }
     }
-    return { up, down, rel, tabs };
+    // 2) Meister-Aufstieg mehrerer Parallel-Ligen (direkt / Rotation / Aufstiegsspiele)
+    const groups = {};
+    L.filter(l => l.promo && l.upTo && S.leagues[l.upTo]).forEach(l => (groups[l.upTo] = groups[l.upTo] || []).push(l));
+    const rotNow = rotationLeague(DB, S);
+    for (const [target, ls] of Object.entries(groups)) {
+      const cand = {}; ls.forEach(l => { const el = firstEligible(tabs[l.id], target); if (el.length) cand[l.id] = el[0]; });
+      const playoff = [];
+      ls.forEach(l => { if (!cand[l.id]) return;
+        if (l.promo === 'direkt' || l.id === rotNow) moves.push({ id: cand[l.id], from: l.id, to: target, why: 'Aufstieg (Meister)' });
+        else playoff.push(l); });
+      if (playoff.length === 2) ties.push({ kind: 'po', upper: target, la: playoff[0].id, lb: playoff[1].id, a: cand[playoff[0].id], b: cand[playoff[1].id] });
+      else playoff.forEach(l => moves.push({ id: cand[l.id], from: l.id, to: target, why: 'Aufstieg (Meister)' }));
+    }
+    return { moves, ties, tabs, rotNow };
   }
-  function playRelegation(DB, S) {
+  function playTies(DB, S) {
     const plan = planMoves(DB, S);
-    plan.rel.forEach(R => {
-      const m1 = playMatch(S, R.lo, R.hi), m2 = playMatch(S, R.hi, R.lo);
-      const aggHi = m1.ga + m2.gh, aggLo = m1.gh + m2.ga;
-      let w = aggHi > aggLo ? R.hi : aggLo > aggHi ? R.lo : null;
-      if (!w) { const d = { h: R.hi, a: R.lo, gh: 0, ga: 0 }; decide(S, d); m2.et = d.et; m2.gh += d.gh; m2.ga += d.ga; if (d.pen) { m2.pen = 1; m2.ph = d.ph; m2.pa = d.pa; } w = winner(d); }
-      R.legs = [m1, m2]; R.winner = w;
+    plan.ties.forEach(T => {
+      const x = T.kind === 'rel' ? twoLegs(S, T.lo, T.hi) : twoLegs(S, T.a, T.b);
+      T.legs = x.legs; T.winner = x.winner;
     });
-    S.rel = plan.rel;
+    S.rel = plan.ties;
   }
 
   // ---------- Saisonende ----------
   function endSeason(DB, S) {
-    const plan = planMoves(DB, S), L = leaguesOf(DB);
-    const tables = Object.fromEntries(L.map(l => [l.id, plan.tabs[l.id].map(r => [r.id, r.p, r.s, r.u, r.n, r.tf, r.tg])]));
-    // Relegationsergebnisse anwenden
-    (S.rel || []).forEach(R => { if (R.winner === R.lo) { plan.up[R.lower].push(R.lo); plan.down[R.upper].push(R.hi); } });
-    const h = { year: S.year, label: seasonLabel(S.year), tables, champ: Object.fromEntries(L.map(l => [l.id, plan.tabs[l.id][0].id])),
-      cup: S.cup ? S.cup.winner : null, cupFinal: S.cup && S.cup.rounds.F ? S.cup.rounds.F[0] : null,
-      up: plan.up, down: plan.down, rel: (S.rel || []).map(R => ({ upper: R.upper, lower: R.lower, hi: R.hi, lo: R.lo, winner: R.winner, legs: R.legs.map(m => [m.h, m.a, m.gh, m.ga, m.et || 0, m.pen ? m.ph + ':' + m.pa : '']) })) };
-    S.hist.push(h);
-    // Stärke: Leistung gegenüber Erwartung + Zufall, Auf-/Abstieg, sanfter Zug zur Klassenbasis
-    for (const l of L) {
-      const rows = plan.tabs[l.id], exp = rows.slice().sort((a, b) => S.str[b.id] - S.str[a.id]).map(r => r.id);
-      rows.forEach((r, i) => { const e = exp.indexOf(r.id); S.str[r.id] += 0.25 * (e - i) + gauss(S) * 1.6; });
-    }
-    for (const l of L) {
-      plan.up[l.id].forEach(id => { S.str[id] += 1.5; });
-      plan.down[l.id].forEach(id => { S.str[id] -= 1.5; });
-    }
-    // Ligen neu zusammensetzen
+    const plan = planMoves(DB, S), L = leaguesOf(DB), tabs = plan.tabs, moves = plan.moves.slice();
+    (S.rel || []).forEach(T => {
+      if (T.kind === 'rel' && T.winner === T.lo) { moves.push({ id: T.lo, from: T.lower, to: T.upper, why: 'Aufstieg (Relegation)' }); moves.push({ id: T.hi, from: T.upper, to: T.lower, why: 'Abstieg (Relegation)' }); }
+      if (T.kind === 'po') moves.push({ id: T.winner, from: T.winner === T.a ? T.la : T.lb, to: T.upper, why: 'Aufstieg (Aufstiegsspiele)' });
+    });
     const next = Object.fromEntries(L.map(l => [l.id, S.leagues[l.id].slice()]));
-    for (const l of L) {
-      plan.up[l.id].forEach(id => { next[l.id] = next[l.id].filter(x => x !== id); next[l.upTo].push(id); });
-      plan.down[l.id].forEach(id => { next[l.id] = next[l.id].filter(x => x !== id); next[l.downTo].push(id); });
+    const apply = m => { next[m.from] = next[m.from].filter(x => x !== m.id); next[m.to].push(m.id); };
+    moves.forEach(apply);
+    const lvNext = id => { for (const l of L) if (next[l.id].includes(id)) return l.level; return 99; };
+    const posIn = (lg, id) => tabs[lg].findIndex(r => r.id === id);
+    // 3) Zwangsabstieg von Reserven, die zu hoch stehen (z. B. weil die erste Mannschaft abgestiegen ist)
+    for (let guard = 0; guard < 5; guard++) {
+      let changed = false;
+      for (const l of L) for (const id of next[l.id].slice()) {
+        const c = club(DB, id); if (!c.reserveOf || mayPlay(DB, S, id, l.id, lvNext(c.reserveOf))) continue;
+        const to = downTarget(DB, S, l, id); if (!to) continue; // keine tiefere Liga: Reserve bleibt vorerst
+        const m = { id, from: l.id, to, why: 'Zwangsabstieg (Reserve)' }; apply(m); moves.push(m); changed = true;
+        // dafür bleibt der bestplatzierte sportliche Absteiger dieser Liga drin
+        const spared = moves.filter(x => x.from === l.id && x.why === 'Abstieg' && x.id !== id && !x.undone).sort((a, b) => posIn(l.id, a.id) - posIn(l.id, b.id))[0];
+        if (spared) { spared.undone = true; next[spared.to] = next[spared.to].filter(x => x !== spared.id); next[l.id].push(spared.id); }
+      }
+      if (!changed) break;
     }
+    // 4) Feste Ligagrößen absichern (Ligen mit Abstieg): fehlen Vereine, bleiben Absteiger drin; sind es zu viele, steigt der Schlechteste zusätzlich ab
+    for (const l of L) {
+      if (!l.size || !canRelegate(DB, S, l)) continue;
+      while (next[l.id].length < l.size) { const back = moves.filter(x => x.from === l.id && /^Abstieg/.test(x.why) && !x.undone).sort((a, b) => posIn(l.id, a.id) - posIn(l.id, b.id))[0]; if (!back) break; back.undone = true; next[back.to] = next[back.to].filter(x => x !== back.id); next[l.id].push(back.id); }
+      while (next[l.id].length > l.size) { const worst = tabs[l.id].map(r => r.id).reverse().find(id => next[l.id].includes(id)) || next[l.id][next[l.id].length - 1]; const to = downTarget(DB, S, l, worst); if (!to) break; const m = { id: worst, from: l.id, to, why: 'Abstieg (Ligagröße)' }; apply(m); moves.push(m); }
+    }
+    const done = moves.filter(m => !m.undone);
+    const h = { year: S.year, label: seasonLabel(S.year),
+      tables: Object.fromEntries(L.map(l => [l.id, tabs[l.id].map(r => [r.id, r.p, r.s, r.u, r.n, r.tf, r.tg])])),
+      champ: Object.fromEntries(L.map(l => [l.id, tabs[l.id][0].id])),
+      cup: S.cup ? S.cup.winner : null, cupFinal: S.cup && S.cup.rounds.F ? S.cup.rounds.F[0] : null,
+      moves: done.map(m => [m.id, m.from, m.to, m.why]), rotNow: plan.rotNow,
+      ties: (S.rel || []).map(T => ({ ...T, legs: T.legs.map(m => [m.h, m.a, m.gh, m.ga, m.et || 0, m.pen ? m.ph + ':' + m.pa : '']) })) };
+    S.hist.push(h);
+    // Stärke: Leistung gegenüber Erwartung + Zufall, Auf-/Abstieg, sanfter Zug zu Potenzial und Klasse
+    for (const l of L) {
+      const rows = tabs[l.id], exp = rows.slice().sort((a, b) => S.str[b.id] - S.str[a.id]).map(r => r.id);
+      rows.forEach((r, i) => { S.str[r.id] += 0.25 * (exp.indexOf(r.id) - i) + gauss(S) * 1.6; });
+    }
+    done.forEach(m => { const up = comp(DB, m.to).level < comp(DB, m.from).level; S.str[m.id] += up ? 1.5 : -1.5; });
     S.leagues = next;
     for (const l of L) for (const id of S.leagues[l.id]) {
-      const target = 0.4 * (BASE[l.level] - (club(DB, id).reserveOf ? 3 : 0)) + 0.6 * (S.pot[id] ?? BASE[l.level]);
+      const target = 0.4 * (S.base[l.level] ?? DEFAULT_BASE[l.level]) + 0.6 * (S.pot[id] ?? S.base[l.level]);
       S.str[id] += 0.15 * (target - S.str[id]);
-      S.str[id] = Math.round(Math.min(95, Math.max(40, S.str[id])) * 10) / 10;
+      S.str[id] = Math.round(Math.min(97, Math.max(20, S.str[id])) * 10) / 10;
     }
     S.year++;
     startSeason(DB, S);
@@ -312,18 +368,23 @@ const Engine = (() => {
   function step(DB, S) {
     index(DB);
     const e = S.tl[S.pos]; if (!e) return null;
-    if (e.k === 'md') {
-      for (const [lg, j] of Object.entries(e.mds)) S.res[lg][j - 1] = S.fix[lg][j - 1].map(([h, a]) => playMatch(S, h, a));
-    } else if (e.k === 'cup') playCupRound(DB, S, e.r);
-    else if (e.k === 'rel') playRelegation(DB, S);
+    if (e.k === 'md') { for (const [lg, j] of Object.entries(e.mds)) S.res[lg][j - 1] = S.fix[lg][j - 1].map(([h, a]) => playMatch(S, h, a)); }
+    else if (e.k === 'cup') playCupRound(DB, S, e.r);
+    else if (e.k === 'rel') playTies(DB, S);
     else if (e.k === 'end') { const h = endSeason(DB, S); S.lastEvent = { k: 'end', h }; return S.lastEvent; }
     S.pos++; S.lastEvent = e; return e;
   }
-  function playSeason(DB, S) { const y = S.year; let guard = 0; while (S.year === y && guard++ < 500) step(DB, S); }
-  function nextLabel(S) { const e = S.tl[S.pos]; if (!e) return ''; if (e.k === 'md') { const m = Object.entries(e.mds); const top = m[0]; return m.length > 1 && m.every(x => x[1] === top[1]) ? `${top[1]}. Spieltag` : m.map(([lg, j]) => `${j}. Spieltag ${lg}`).join(' · '); } if (e.k === 'cup') return 'DFB-Pokal: ' + CUP_NAMES[e.r]; if (e.k === 'rel') return 'Relegation'; return 'Saisonabschluss'; }
+  function playSeason(DB, S) { const y = S.year; let g = 0; while (S.year === y && g++ < 999) step(DB, S); }
+  function nextLabel(S) {
+    const e = S.tl[S.pos]; if (!e) return '';
+    if (e.k === 'md') { const v = Object.values(e.mds), same = v.every(x => x === v[0]); return same ? `${v[0]}. Spieltag` : `${Math.max(...v)}. Spieltag`; }
+    if (e.k === 'cup') return 'DFB-Pokal: ' + CUP_NAMES[e.r];
+    if (e.k === 'rel') return 'Relegation & Aufstiegsspiele';
+    return 'Saisonabschluss';
+  }
   function currentMd(DB, S, lg) { let n = 0; S.res[lg].forEach((md, i) => { if (md.some(Boolean)) n = i + 1; }); return n; }
 
-  return { VERSION, index, newGame, step, playSeason, table, seasonLabel, leaguesOf, club, comp, levelOf, CUP_ROUNDS, CUP_NAMES, winner, nextLabel, currentMd, planMoves };
+  return { VERSION, index, newGame, startSeason, step, playSeason, table, seasonLabel, leaguesOf, club, comp, levelOf, leagueIdOf, CUP_ROUNDS, CUP_NAMES, winner, nextLabel, currentMd, planMoves, rotationLeague, canRelegate, minLevelReserve };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 
@@ -355,28 +416,34 @@ if (typeof module !== 'undefined') module.exports = Engine;
     $('seasonLbl').innerHTML = `<b>Saison ${Engine.seasonLabel(S.year)}</b><span>Als Nächstes: ${esc(Engine.nextLabel(S))}</span>`;
     $('bNew').textContent = confirmNew ? 'Wirklich neu?' : '⟲';
     $('bNew').title = 'Neues Spiel';
-    const tabs = [['home', 'Übersicht'], ...L().map(l => ['lg:' + l.id, l.name]), ...(S.cup ? [['cup', S.cup.name]] : []), ['clubs', 'Vereine'], ['hist', 'Historie']];
+    const tabs = [['home', 'Übersicht'], ...levels().map(g => g.length === 1 ? ['lg:' + g[0].id, g[0].name] : ['grp:' + g[0].level, groupName(g)]), ...(S.cup ? [['cup', S.cup.name]] : []), ['clubs', 'Vereine'], ['hist', 'Historie']];
     $('tabs').innerHTML = tabs.map(([k, n]) => `<button data-a="${k}" class="${cur() === k ? 'on' : ''}">${esc(n)}</button>`).join('');
   }
-  const cur = () => view.p === 'lg' ? 'lg:' + view.lg : view.p === 'club' ? 'clubs' : view.p;
+  const cur = () => { if (view.p === 'lg') { const g = levels().find(g => g.some(l => l.id === view.lg)); return g && g.length > 1 ? 'grp:' + g[0].level : 'lg:' + view.lg; } return view.p === 'club' ? 'clubs' : view.p; };
+  // Ligen je Spielklasse gruppiert (z. B. fünf Regionalligen = eine Gruppe)
+  function levels() { const m = {}; L().forEach(l => (m[l.level] = m[l.level] || []).push(l)); return Object.keys(m).sort((a, b) => a - b).map(k => m[k]); }
+  function groupName(g) { const n = g[0].name.replace(/\s+\S+$/, ''); return g.every(l => l.name.startsWith(n)) ? n + 'en' : g[0].level + '. Spielklasse'; }
 
   // ---------- Tabelle ----------
-  function zones(lg) {
+  // Zonen nach Platz; bei Meister-Aufstieg wird der erste aufstiegsberechtigte Verein markiert
+  function zones(lg, rows) {
     const c = DB._comp[lg], n = S.leagues[lg].length, z = {};
-    const upOk = c.upTo && S.leagues[c.upTo], downOk = c.downTo && S.leagues[c.downTo];
-    if (upOk) { for (let i = 1; i <= (c.up || 0); i++) z[i] = 'zu'; if (c.relUp) z[c.relUp] = 'zr'; }
+    const upOk = c.upTo && S.leagues[c.upTo], downOk = Engine.canRelegate(DB, S, c);
+    if (upOk && c.promo) { const T = DB._comp[c.upTo]; const i = rows.findIndex(r => !C(r.id).reserveOf || (T.reserves && T.level >= Engine.minLevelReserve(Engine.levelOf(DB, S, C(r.id).reserveOf))));
+      if (i >= 0) z[i + 1] = c.promo === 'direkt' || Engine.rotationLeague(DB, S) === lg ? 'zu' : 'zr'; }
+    else if (upOk) { for (let i = 1; i <= (c.up || 0); i++) z[i] = 'zu'; if (c.relUp) z[c.relUp] = 'zr'; }
     if (downOk) { for (let i = n - (c.down || 0) + 1; i <= n; i++) z[i] = 'zd'; if (c.relDown) z[c.relDown] = 'zr'; }
     return z;
   }
   function tableHTML(lg, opts = {}) {
-    const rows = Engine.table(DB, S, lg), z = zones(lg), c = DB._comp[lg];
+    const rows = Engine.table(DB, S, lg), z = zones(lg, rows), c = DB._comp[lg];
     const show = opts.compact ? rows.filter((r, i) => i < 4 || i >= rows.length - 3) : rows;
     const resv = id => C(id).reserveOf ? ' <span class="pill" title="Zweite Mannschaft – nicht aufstiegsberechtigt in Ligen ohne Reserven">II</span>' : '';
     return `<div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Verein</th><th>Sp</th>${opts.compact ? '' : '<th class="hide-s">S</th><th class="hide-s">U</th><th class="hide-s">N</th>'}<th>Tore</th><th>Diff</th><th>Pkt</th>${opts.compact ? '' : '<th class="l hide-s">Form</th>'}</tr></thead><tbody>
     ${show.map(r => { const i = rows.indexOf(r) + 1; const gap = opts.compact && i === rows.length - 2 && rows.length > 7 ? '<tr><td colspan="9" class="meta" style="text-align:center">…</td></tr>' : '';
       return gap + `<tr class="${z[i] || ''}"><td class="pos l">${i}</td><td class="l">${tl(r.id, opts.compact)}${resv(r.id)}</td><td>${r.sp}</td>${opts.compact ? '' : `<td class="hide-s">${r.s}</td><td class="hide-s">${r.u}</td><td class="hide-s">${r.n}</td>`}<td>${r.tf}:${r.tg}</td><td>${r.tf - r.tg > 0 ? '+' : ''}${r.tf - r.tg}</td><td class="pts">${r.p}</td>${opts.compact ? '' : `<td class="l hide-s"><span class="form">${r.form.slice(-5).map(f => `<i class="${f}">${f}</i>`).join('')}</span></td>`}</tr>`; }).join('')}
     </tbody></table></div>
-    ${opts.compact ? '' : `<div class="legend">${Object.values(z).includes('zu') ? `<span class="u">Aufstieg</span>` : ''}${Object.values(z).includes('zr') ? '<span class="r">Relegation</span>' : ''}${Object.values(z).includes('zd') ? '<span class="d">Abstieg</span>' : ''}${!(c.downTo && S.leagues[c.downTo]) && c.down ? `<span>Kein Abstieg: ${esc(c.downTo || 'tiefere Liga')} ist noch nicht in der Datenbank</span>` : ''}</div>`}`;
+    ${opts.compact ? '' : `<div class="legend">${Object.values(z).includes('zu') ? `<span class="u">Aufstieg</span>` : ''}${Object.values(z).includes('zr') ? `<span class="r">${c.promo ? 'Aufstiegsspiele' : 'Relegation'}</span>` : ''}${Object.values(z).includes('zd') ? '<span class="d">Abstieg</span>' : ''}${!Engine.canRelegate(DB, S, c) ? `<span>Noch kein Abstieg – die Liga darunter ist noch nicht in der Datenbank</span>` : ''}${c.promo ? `<span>Meister steigt ${c.promo === 'direkt' ? 'direkt' : Engine.rotationLeague(DB, S) === c.id ? 'diese Saison direkt (Rotation)' : 'über Aufstiegsspiele (Rotation)'} auf</span>` : ''}</div>`}`;
   }
   function matchHTML(m, opts = {}) {
     if (!m) return '';
@@ -397,31 +464,41 @@ if (typeof module !== 'undefined') module.exports = Engine;
     const start = !S.pos && !S.hist.length ? `<div class="card"><h2>Willkommen!</h2><p>Die Saison ${Engine.seasonLabel(S.year)} ist angelegt: ${L().map(l => `${S.leagues[l.id].length} Vereine in der ${esc(l.name)}`).join(', ')}${S.cup ? `, dazu der ${esc(S.cup.name)}` : ''}. Mit <b>▶ Weiter</b> geht es Schritt für Schritt, mit <b>⏩ Saison</b> spielst du die ganze Saison durch.</p>
       <p class="note">Die Vereinsstärken sind im Moment noch geschätzt (Spielklasse + Zufall), weil die Datenbank keine Stärkewerte enthält. Mit einer Spalte „Stärke“ in der Vereins-Datei werden sie realistisch.</p></div>` : '';
     return `${start}<div class="grid"><div>${news}${last && !(lastEv && lastEv.k === 'end') ? `<div class="card"><h3>Vorsaison ${esc(last.label)}</h3>${champsLine(last)}</div>` : ''}</div>
-      <div>${L().map(l => `<div class="card"><div class="hd"><h3 style="margin:0">${esc(l.name)}</h3><button class="tl meta" data-a="lg:${l.id}">ganze Tabelle →</button></div>${tableHTML(l.id, { compact: true })}</div>`).join('')}</div></div>`;
+      <div>${levels().map(g => g.length === 1 ? `<div class="card"><div class="hd"><h3 style="margin:0">${esc(g[0].name)}</h3><button class="tl meta" data-a="lg:${g[0].id}">ganze Tabelle →</button></div>${tableHTML(g[0].id, { compact: true })}</div>`
+        : `<div class="card"><div class="hd"><h3 style="margin:0">${esc(groupName(g))}</h3><button class="tl meta" data-a="grp:${g[0].level}">alle Tabellen →</button></div>${g.map(l => { const r = Engine.table(DB, S, l.id); return `<div class="meta" style="margin-top:6px">${esc(l.name)}</div>${r.slice(0, 2).map((x, i) => `<div class="match" style="grid-template-columns:22px 1fr 44px"><b>${i + 1}.</b>${tl(x.id, true)}<b style="text-align:right">${x.p}</b></div>`).join('')}`; }).join('')}</div>`).join('')}</div></div>`;
   }
-  function champsLine(h) { return `<div class="facts">${L().map(l => `<dt>Meister ${esc(l.name)}</dt><dd>${tl(h.champ[l.id])}</dd>`).join('')}${h.cup ? `<dt>${esc(DB.comps.find(c => c.type === 'cup').name)}</dt><dd>${tl(h.cup)}</dd>` : ''}</div>`; }
+  function champsLine(h) { return `<div class="facts">${L().filter(l => h.champ[l.id]).map(l => `<dt>Meister ${esc(l.name)}</dt><dd>${tl(h.champ[l.id])}</dd>`).join('')}${h.cup ? `<dt>${esc(DB.comps.find(c => c.type === 'cup').name)}</dt><dd>${tl(h.cup)}</dd>` : ''}</div>`; }
   function seasonSummary(h) {
-    const moves = L().map(l => { const u = h.up[l.id] || [], d = h.down[l.id] || []; if (!u.length && !d.length) return ''; return `<dt>${esc(l.name)}</dt><dd>${u.length ? `<span class="pill up">Auf</span> ${u.map(id => tl(id, true)).join(', ')} ` : ''}${d.length ? `<span class="pill down">Ab</span> ${d.map(id => tl(id, true)).join(', ')}` : ''}</dd>`; }).join('');
-    return `<div class="card"><h2>Saison ${esc(h.label)} beendet</h2>${champsLine(h)}${h.cupFinal ? `<h3 style="margin-top:12px">Pokalfinale</h3>${matchHTML(h.cupFinal)}` : ''}<h3 style="margin-top:12px">Auf- und Abstieg</h3><dl class="facts">${moves}</dl></div>`;
+    const by = {}; (h.moves || []).forEach(([id, from, to, why]) => (by[from] = by[from] || []).push({ id, to, why }));
+    const moves = L().filter(l => by[l.id]).map(l => { const u = by[l.id].filter(m => DB._comp[m.to].level < l.level), d = by[l.id].filter(m => DB._comp[m.to].level > l.level);
+      return `<dt>${esc(l.name)}</dt><dd>${u.length ? `<div><span class="pill up">Auf</span> ${u.map(m => tl(m.id, true)).join(', ')}</div>` : ''}${d.length ? `<div><span class="pill down">Ab</span> ${d.map(m => tl(m.id, true) + (m.why.startsWith('Zwang') ? ' <span class="meta">(Zwangsabstieg Reserve)</span>' : '')).join(', ')}</div>` : ''}</dd>`; }).join('');
+    return `<div class="card"><h2>Saison ${esc(h.label)} beendet</h2>${champsLine(h)}${h.cupFinal ? `<h3 style="margin-top:12px">Pokalfinale</h3>${matchHTML(h.cupFinal)}` : ''}<h3 style="margin-top:12px">Auf- und Abstieg</h3><dl class="facts">${moves}</dl></div>${relHTML(h.ties)}`;
   }
-  function relHTML(rel) {
-    if (!rel || !rel.length) return '';
-    return `<div class="card"><h3>Relegation</h3>${rel.map(R => { const leg = (m, i) => m.legs ? m.legs[i] : null; return `<div class="meta" style="margin-top:6px">${esc(DB._comp[R.upper].name)} gegen ${esc(DB._comp[R.lower].name)}</div>${R.legs.map((m, i) => matchHTML(Array.isArray(m) ? { h: m[0], a: m[1], gh: m[2], ga: m[3], et: m[4], pen: !!m[5], ph: m[5] ? +m[5].split(':')[0] : 0, pa: m[5] ? +m[5].split(':')[1] : 0 } : m, { x: i ? 'Rückspiel' : 'Hinspiel' })).join('')}<div class="meta" style="text-align:center;margin:4px 0 8px">${R.winner === R.lo ? 'Aufsteiger' : 'Klassenerhalt'}: <b>${esc(C(R.winner).name)}</b></div>`; }).join('')}</div>`;
+  function legM(m) { return Array.isArray(m) ? { h: m[0], a: m[1], gh: m[2], ga: m[3], et: m[4], pen: !!m[5], ph: m[5] ? +m[5].split(':')[0] : 0, pa: m[5] ? +m[5].split(':')[1] : 0 } : m; }
+  function relHTML(ties) {
+    if (!ties || !ties.length) return '';
+    return `<div class="card"><h3>Relegation & Aufstiegsspiele</h3>${ties.map(T => {
+      const title = T.kind === 'rel' ? `Relegation ${esc(DB._comp[T.upper].name)} / ${esc(DB._comp[T.lower].name)}` : `Aufstiegsspiele zur ${esc(DB._comp[T.upper].name)}: Meister ${esc(DB._comp[T.la].name)} gegen Meister ${esc(DB._comp[T.lb].name)}`;
+      const res = T.kind === 'rel' ? (T.winner === T.lo ? 'Aufsteiger' : 'Klassenerhalt') : 'Aufsteiger';
+      return `<div class="meta" style="margin-top:8px">${title}</div>${T.legs.map((m, i) => matchHTML(legM(m), { x: i ? 'Rückspiel' : 'Hinspiel' })).join('')}<div class="meta" style="text-align:center;margin:4px 0 8px">${res}: <b>${esc(C(T.winner).name)}</b></div>`; }).join('')}</div>`;
   }
   function pageLeague() {
     const lg = view.lg, c = DB._comp[lg], nMd = S.fix[lg].length, played = Engine.currentMd(DB, S, lg);
     const md = Math.min(nMd, Math.max(1, view.md || played || 1));
     const games = S.fix[lg][md - 1].map(([h, a], i) => S.res[lg][md - 1][i] || { h, a, gh: '–', ga: '–' });
-    return `<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)"><div class="card"><div class="hd"><div><div class="meta">${c.level}. Spielklasse · ${S.leagues[lg].length} Vereine · Saison ${Engine.seasonLabel(S.year)}</div><h2>${esc(c.name)}</h2></div><span class="pill">${played} von ${nMd} Spieltagen</span></div>${tableHTML(lg)}</div>
+    const grp = levels().find(g => g.some(x => x.id === lg));
+    const chips = grp.length > 1 ? `<div class="chips">${grp.map(x => `<button data-a="lg:${x.id}" class="${x.id === lg ? 'on' : ''}">${esc(x.name.replace(/^Regionalliga /, ''))}</button>`).join('')}</div>` : '';
+    return `${chips}<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)"><div class="card"><div class="hd"><div><div class="meta">${c.level}. Spielklasse · ${S.leagues[lg].length} Vereine · Saison ${Engine.seasonLabel(S.year)}</div><h2>${esc(c.name)}</h2></div><span class="pill">${played} von ${nMd} Spieltagen</span></div>${tableHTML(lg)}</div>
       <div class="card"><h3>Spieltag</h3><div class="mdsel"><button data-a="md:${md - 1}" ${md <= 1 ? 'disabled' : ''}>‹</button><select id="mdSel">${S.fix[lg].map((_, i) => `<option value="${i + 1}"${i + 1 === md ? ' selected' : ''}>${i + 1}. Spieltag</option>`).join('')}</select><button data-a="md:${md + 1}" ${md >= nMd ? 'disabled' : ''}>›</button></div>
       ${games.map(m => matchHTML(m)).join('')}${c.note ? `<p class="meta" style="margin-top:10px">${esc(c.note)}</p>` : ''}</div></div>`;
   }
   function pageCup() {
     const cup = S.cup;
     const rounds = Engine.CUP_ROUNDS.filter(r => cup.rounds[r]).reverse();
-    return `<div class="card"><div class="hd"><div><div class="meta">Saison ${Engine.seasonLabel(S.year)} · ${cup.teams.length} Teilnehmer · ${cup.bye.length} Freilose in der 1. Runde</div><h2>${esc(cup.name)}</h2></div>${cup.winner ? `<span class="pill gold">Pokalsieger: ${esc(C(cup.winner).name)}</span>` : ''}</div>
-      <p class="meta">Zweite Mannschaften sind nicht startberechtigt. Der klassentiefere Verein hat Heimrecht. Amateurvereine kommen dazu, sobald die Landespokale in der Datenbank sind.</p>
-      ${rounds.length ? rounds.map(r => `<div class="cuprd"><h3>${Engine.CUP_NAMES[r]}</h3>${cup.rounds[r].map(m => matchHTML(m)).join('')}</div>`).join('') : `<div class="empty">Die 1. Runde wird zu Saisonbeginn ausgelost. Freilose: ${cup.bye.map(id => esc(C(id).short)).join(', ')}</div>`}</div>`;
+    return `<div class="card"><div class="hd"><div><div class="meta">Saison ${Engine.seasonLabel(S.year)} · ${cup.teams.length} Teilnehmer${cup.bye.length ? ` · ${cup.bye.length} Freilose` : ''}</div><h2>${esc(cup.name)}</h2></div>${cup.winner ? `<span class="pill gold">Pokalsieger: ${esc(C(cup.winner).name)}</span>` : ''}</div>
+      <p class="meta">Startplätze: alle Vereine der Bundesliga und 2. Bundesliga, die vier Besten der 3. Liga und die Landespokalsieger (bis die Landespokale in der Datenbank sind, werden sie unter den Vereinen der 3. Liga und Regionalligen je Landesverband ausgelost). Zweite Mannschaften sind nicht startberechtigt, der klassentiefere Verein hat Heimrecht.</p>
+      ${!rounds.length ? '' : ''}<details style="margin:6px 0 10px"><summary class="meta" style="cursor:pointer">Landespokalsieger (${Object.keys(cup.lp || {}).length})</summary><div style="margin-top:6px">${Object.entries(cup.lp || {}).sort((a, b) => a[1].localeCompare(b[1])).map(([id, lv]) => `<div class="match" style="grid-template-columns:170px 1fr"><span class="meta">${esc(lv)}</span>${tl(id)}</div>`).join('')}</div></details>
+      ${rounds.length ? rounds.map(r => `<div class="cuprd"><h3>${Engine.CUP_NAMES[r]}</h3>${cup.rounds[r].map(m => matchHTML(m)).join('')}</div>`).join('') : `<div class="empty">Die 1. Runde wird zu Saisonbeginn ausgelost.</div>`}</div>`;
   }
   function leagueOf(id) { return L().find(l => S.leagues[l.id].includes(id)); }
   function pageClubs() {
@@ -449,13 +526,16 @@ if (typeof module !== 'undefined') module.exports = Engine;
   }
   function pageHist() {
     if (!S.hist.length) return `<div class="card"><h2>Historie</h2><div class="empty">Noch keine Saison abgeschlossen.</div></div>`;
-    const count = {}; S.hist.forEach(h => L().forEach(l => { const k = l.id + '|' + h.champ[l.id]; count[k] = (count[k] || 0) + 1; }));
+    const cnt = {}; S.hist.forEach(h => L().forEach(l => { const k = l.id + '|' + h.champ[l.id]; cnt[k] = (cnt[k] || 0) + 1; }));
     const cupC = {}; S.hist.forEach(h => { if (h.cup) cupC[h.cup] = (cupC[h.cup] || 0) + 1; });
-    const rek = (lg) => Object.entries(count).filter(([k]) => k.startsWith(lg + '|')).map(([k, v]) => [k.split('|')[1], v]).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    return `<div class="card"><h2>Historie</h2><div class="scroll"><table><thead><tr><th class="l">Saison</th>${L().map(l => `<th class="l">Meister ${esc(l.name)}</th>`).join('')}<th class="l">DFB-Pokal</th></tr></thead><tbody>
-      ${S.hist.slice().reverse().map(h => `<tr><td class="l"><b>${esc(h.label)}</b></td>${L().map(l => `<td class="l">${tl(h.champ[l.id], true)}</td>`).join('')}<td class="l">${h.cup ? tl(h.cup, true) : '–'}</td></tr>`).join('')}</tbody></table></div></div>
-      <div class="grid">${L().map(l => `<div class="card"><h3>Rekordmeister ${esc(l.name)}</h3>${rek(l.id).map(([id, n], i) => `<div class="match" style="grid-template-columns:24px 1fr 40px"><b>${i + 1}.</b>${tl(id)}<b style="text-align:right">${n}×</b></div>`).join('')}</div>`).join('')}
-      <div class="card"><h3>Rekord-Pokalsieger</h3>${Object.entries(cupC).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n], i) => `<div class="match" style="grid-template-columns:24px 1fr 40px"><b>${i + 1}.</b>${tl(id)}<b style="text-align:right">${n}×</b></div>`).join('')}</div></div>`;
+    const rek = lg => Object.entries(cnt).filter(([k]) => k.startsWith(lg + '|')).map(([k, v]) => [k.split('|')[1], v]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const list = arr => arr.map(([id, n], i) => `<div class="match" style="grid-template-columns:24px 1fr 40px"><b>${i + 1}.</b>${tl(id)}<b style="text-align:right">${n}×</b></div>`).join('');
+    const top = levels().filter(g => g.length === 1).map(g => g[0]), grp = levels().filter(g => g.length > 1);
+    return `<div class="card"><h2>Historie</h2><div class="scroll"><table><thead><tr><th class="l">Saison</th>${top.map(l => `<th class="l">${esc(l.name)}</th>`).join('')}<th class="l">DFB-Pokal</th></tr></thead><tbody>
+      ${S.hist.slice().reverse().map(h => `<tr><td class="l"><b>${esc(h.label)}</b></td>${top.map(l => `<td class="l">${tl(h.champ[l.id], true)}</td>`).join('')}<td class="l">${h.cup ? tl(h.cup, true) : '–'}</td></tr>`).join('')}</tbody></table></div></div>
+      ${grp.map(g => `<div class="card"><h3>Meister der ${esc(groupName(g))}</h3><div class="scroll"><table><thead><tr><th class="l">Saison</th>${g.map(l => `<th class="l">${esc(l.name.replace(/^Regionalliga /, ''))}</th>`).join('')}</tr></thead><tbody>
+      ${S.hist.slice().reverse().map(h => `<tr><td class="l"><b>${esc(h.label)}</b></td>${g.map(l => `<td class="l">${h.champ[l.id] ? tl(h.champ[l.id], true) : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}
+      <div class="grid">${L().map(l => `<div class="card"><h3>Rekordmeister ${esc(l.name)}</h3>${list(rek(l.id))}</div>`).join('')}<div class="card"><h3>Rekord-Pokalsieger</h3>${list(Object.entries(cupC).sort((a, b) => b[1] - a[1]).slice(0, 5))}</div></div>`;
   }
 
   // ---------- Rendern & Aktionen ----------
@@ -472,6 +552,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
     if (k !== 'new') confirmNew = false;
     if (k === 'home' || k === 'clubs' || k === 'hist' || k === 'cup') view = { p: k, q: view.q };
     else if (k === 'lg') view = { p: 'lg', lg: v };
+    else if (k === 'grp') view = { p: 'lg', lg: levels().find(g => g[0].level === +v)[0].id };
     else if (k === 'md') view.md = +v;
     else if (k === 'club') { view = { p: 'club', id: v }; window.scrollTo(0, 0); }
     else if (k === 'step') { const y = S.year; const e = Engine.step(DB, S); save(); if (S.year !== y) { toast(`Saison ${Engine.seasonLabel(y)} beendet`); view = { p: 'home' }; } else if (view.p === 'lg') view.md = null; }
