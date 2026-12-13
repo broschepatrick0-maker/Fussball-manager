@@ -175,9 +175,10 @@ for key, sh, rows in real_raw:
     if not lg: errors.append(f'Stand {key}: Blatt „{sh}“ passt zu keinem Wettbewerb'); continue
     members = seasons.get(key, {}).get(lg, [])
     nm = {byid[c]['name']: c for c in members}
-    out, seen = [], set()
+    out, seen, half = [], set(), []
     for i, r in enumerate(rows, 2):
         if not r or (not S(r[2]) and not S(r[3])): continue
+        if not S(r[2]) or not S(r[3]): half.append(num(r[0])); continue  # halb ausgefüllt: noch nicht fertig -> übergehen
         md, h, a = num(r[0]), nm.get(S(r[2])), nm.get(S(r[3]))
         if not h or not a: errors.append(f'Stand {key} {sh} Zeile {i}: Verein „{S(r[2]) if not h else S(r[3])}“ nicht in dieser Liga'); continue
         gh, ga = (num(r[4]) if len(r) > 4 else None), (num(r[5]) if len(r) > 5 else None)
@@ -189,11 +190,12 @@ for key, sh, rows in real_raw:
     for md, t in mdteams.items():
         d = [k for k, v in collections.Counter(t).items() if v > 1]
         if d: errors.append(f"Stand {key} {sh}: {', '.join(byid[x]['name'] for x in d)} mehrfach am {md}. Spieltag")
+    if half: notes.insert(0, f"Stand {key} {sh}: {len(half)} halb ausgefüllte Zeilen (Spieltag {', '.join(str(x) for x in sorted(set(half)))}) übergangen")
     if out: real[key][lg] = out
 db = {'meta': {'built': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'files': [os.path.basename(f) for f in files]},
       'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons), 'real': dict(real)}
 print(f"Dateien: {', '.join(db['meta']['files'])}")
-for key, lgs in real.items(): print(f"Echter Stand {key}: " + ', '.join(f"{lg} {sum(1 for x in r if x[4] is not None)} Spiele bis Spieltag {max(x[0] for x in r)}" for lg, r in lgs.items()))
+for key, lgs in real.items(): print(f"Echter Stand {key}: " + ', '.join(f"{lg} {sum(1 for x in r if x[4] is not None)} Spiele bis Spieltag {max([x[0] for x in r if x[4] is not None] or [0])}" + (f" + {sum(1 for x in r if x[4] is None)} Ansetzungen bis Spieltag {max(x[0] for x in r)}" if any(x[4] is None for x in r) else '') for lg, r in lgs.items()))
 print(f"Vereine {len(clubs)} ({sum(1 for c in clubs if c.get('reserveOf'))} Reserven) · Ereignisse {len(events)} · Wettbewerbe {len(comps)} · Regionen {len(regions)} · Aufstiegsrunden {len(rounds)} · Zuordnungen {len(overrides)} · Saisons {', '.join(f'{k} ({sum(len(v) for v in s.values())})' for k, s in seasons.items())}")
 if notes: print('Hinweis:', '; '.join(notes[:3]) + (f' (+{len(notes) - 3} weitere)' if len(notes) > 3 else ''))
 for e in errors: print('FEHLER:', e)

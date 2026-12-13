@@ -92,7 +92,7 @@
   function seasonSummary(h) {
     const by = {}; (h.moves || []).forEach(([id, from, to, why]) => (by[from] = by[from] || []).push({ id, to, why }));
     const moves = L().filter(l => by[l.id]).map(l => { const u = by[l.id].filter(m => DB._comp[m.to].level < l.level), d = by[l.id].filter(m => DB._comp[m.to].level > l.level);
-      return `<dt>${esc(l.name)}</dt><dd>${u.length ? `<div><span class="pill up">Auf</span> ${u.map(m => tl(m.id, true)).join(', ')}</div>` : ''}${d.length ? `<div><span class="pill down">Ab</span> ${d.map(m => tl(m.id, true) + (m.why.startsWith('Zwang') ? ' <span class="meta">(Zwangsabstieg Reserve)</span>' : '')).join(', ')}</div>` : ''}</dd>`; }).join('');
+      return `<dt>${esc(l.name)}</dt><dd>${u.length ? `<div><span class="pill up">Auf</span> ${u.map(m => tl(m.id, true) + (/Nachr/.test(m.why) ? ' <span class="meta">(Nachrücker)</span>' : '')).join(', ')}</div>` : ''}${d.length ? `<div><span class="pill down">Ab</span> ${d.map(m => tl(m.id, true) + (m.why.startsWith('Zwang') ? ' <span class="meta">(Zwangsabstieg Reserve)</span>' : '')).join(', ')}</div>` : ''}</dd>`; }).join('');
     return `<div class="card"><h2>Saison ${esc(h.label)} beendet</h2>${champsLine(h)}${h.cupFinal ? `<h3 style="margin-top:12px">Pokalfinale</h3>${matchHTML(h.cupFinal)}` : ''}<h3 style="margin-top:12px">Auf- und Abstieg</h3><dl class="facts">${moves}</dl></div>${relHTML(h.ties)}`;
   }
   function legM(m) { return Array.isArray(m) ? { h: m[0], a: m[1], gh: m[2], ga: m[3], et: m[4], pen: !!m[5], ph: m[5] ? +m[5].split(':')[0] : 0, pa: m[5] ? +m[5].split(':')[1] : 0 } : m; }

@@ -141,13 +141,16 @@ const Engine = (() => {
       const nMd = S.fix[lg].length, fix = completeSchedule(S, S.leagues[lg], games, nMd);
       if (!fix) continue; // passt nicht -> Liga wird normal simuliert
       S.fix[lg] = fix; S.res[lg] = fix.map(md => md.map(() => null));
+      const last = Math.max(0, ...games.filter(g => g[4] != null && g[5] != null).map(g => g[0]));
+      // ohne Tore: bis zum Stichtag (oder als verlegt markiert) = verlegtes Spiel, danach = echte Ansetzung, die normal gespielt wird
       games.forEach(g => { const i = fix[g[0] - 1].findIndex(([h, a]) => h === g[2] && a === g[3]); if (i < 0) return;
         if (g[4] != null && g[5] != null) S.res[lg][g[0] - 1][i] = { h: g[2], a: g[3], gh: g[4], ga: g[5], real: 1 };
-        else (S.hold = S.hold || {})[lg + '|' + (g[0] - 1) + '|' + i] = g[6] || 'verlegt'; });
-      target[lg] = Math.max(0, ...games.filter(g => g[4] != null).map(g => g[0]));
+        else if (g[0] <= last || /verleg|abgesag|ausgefall|nachhol/i.test(g[6] || '')) (S.hold = S.hold || {})[lg + '|' + (g[0] - 1) + '|' + i] = g[6] || 'verlegt'; });
+      if (!last) continue;
+      target[lg] = last;
     }
-    if (!Object.keys(target).length) return;
     S.tl = buildTimeline(DB, S);
+    if (!Object.keys(target).length) return;
     // Stichtag: das letzte Zeitleisten-Ereignis, das einen echten Spieltag enthält
     let stop = -1; S.tl.forEach((e, i) => { if (e.k === 'md' && Object.entries(target).some(([lg, j]) => e.mds[lg] === j)) stop = Math.max(stop, i); });
     S.catchup = true;
@@ -384,6 +387,14 @@ const Engine = (() => {
       for (const l of L) {
         if (!l.size || !canRelegate(DB, S, l)) continue;
         while (next[l.id].length < l.size) { const back = moves.filter(x => x.from === l.id && /^Abstieg/.test(x.why) && !x.undone).sort((a, b) => posIn(l.id, a.id) - posIn(l.id, b.id))[0]; if (!back) break; back.undone = true; next[back.to] = next[back.to].filter(x => x !== back.id); next[l.id].push(back.id); }
+        // reicht das nicht: Nachrücker aus den zuführenden Ligen (bestplatzierter zulässiger Verein, der nicht schon wechselt)
+        while (next[l.id].length < l.size) {
+          const cands = L.filter(f => f.upTo === l.id && f.level === l.level + 1).flatMap(f => tabs[f.id].map((r, i) => ({ id: r.id, f: f.id, i })))
+            .filter(x => next[x.f].includes(x.id) && mayPlay(DB, S, x.id, l.id, club(DB, x.id).reserveOf ? lvNext(club(DB, x.id).reserveOf) : undefined))
+            .sort((a, b) => a.i - b.i || S.str[b.id] - S.str[a.id]);
+          if (!cands.length) break;
+          const m = { id: cands[0].id, from: cands[0].f, to: l.id, why: 'Aufstieg (Nachrücker)' }; apply(m); moves.push(m);
+        }
         while (next[l.id].length > l.size) { const worst = tabs[l.id].map(r => r.id).reverse().find(id => next[l.id].includes(id)) || next[l.id][next[l.id].length - 1]; const to = downTarget(DB, S, l, worst); if (!to) break; const m = { id: worst, from: l.id, to, why: 'Abstieg (Ligagröße)' }; apply(m); moves.push(m); }
       }
       if (JSON.stringify(next) === before) break;
