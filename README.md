@@ -7,7 +7,7 @@ Fußball-Simulation, die ausschließlich aus einer Excel-Datenbank gespeist wird
 - `tools/import.py` – prüft die Excel-Dateien und schreibt `data/db.json`
 - `src/engine.js` – Spielmotor (Spielplan, Spiele, Tabellen, Auf-/Abstieg, Relegation, DFB-Pokal)
 - `src/ui.js`, `src/style.css`, `src/index.html` – Oberfläche
-- `build.mjs` – baut `dist/index.html` (eine Datei, Daten eingebettet)
+- `build.mjs` – baut `dist/index.html` (eine Datei, Daten eingebettet) und die installierbare App im Hauptverzeichnis (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`) für GitHub Pages
 - `tests/` – Langzeittest des Motors (100 Saisons) und Oberflächentest
 
 ## Ablauf
