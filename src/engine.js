@@ -144,6 +144,10 @@ const Engine = (() => {
       const nMd = S.fix[lg].length, fix = completeSchedule(S, S.leagues[lg], games, nMd);
       if (!fix) continue; // passt nicht -> Liga wird normal simuliert
       S.fix[lg] = fix; S.res[lg] = fix.map(md => md.map(() => null));
+      // Datum je Spieltag (frühestes eingetragenes), für den Saisonablauf
+      const dd = Array(nMd).fill(null); games.forEach(g => { if (!/^\d{2}\.\d{2}\.\d{4}$/.test(g[1] || '')) return; const j = g[0] - 1, k = v => v.split('.').reverse().join('');
+        if (!dd[j] || k(g[1]) < k(dd[j])) dd[j] = g[1]; });
+      if (dd.some(Boolean)) (S.mdDate = S.mdDate || {})[lg] = dd;
       const last = Math.max(0, ...games.filter(g => g[4] != null && g[5] != null).map(g => g[0]));
       // ohne Tore: bis zum Stichtag (oder als verlegt markiert) = verlegtes Spiel, danach = echte Ansetzung, die normal gespielt wird
       games.forEach(g => { const i = fix[g[0] - 1].findIndex(([h, a]) => h === g[2] && a === g[3]); if (i < 0) return;
@@ -174,13 +178,35 @@ const Engine = (() => {
     return rounds.concat(rounds.map(md => md.map(([h, a]) => [a, h])));
   }
   function buildTimeline(DB, S) {
-    const L = leaguesOf(DB), len = l => S.fix[l.id].length, maxMd = Math.max(...L.map(len));
+    const L = leaguesOf(DB), len = l => S.fix[l.id].length;
+    let G = Math.max(...L.map(len)); // Anzahl Schritte der Saison
     const tl = [], cupAt = { 1: 'R1', 9: 'R2', 16: 'AF', 24: 'VF', 30: 'HF' };
-    for (let step = 1; step <= maxMd; step++) {
-      const scaled = Math.round(step * 38 / maxMd);
+    // Ligen mit echten Spieltagsdaten: im Wochenraster (Fr–Do) nach Datum einordnen (Saison bis ca. Mitte Mai)
+    const place = {};
+    if (S.mdDate) {
+      const day = d => { const [dd, mm, yy] = d.split('.').map(Number); return Date.UTC(yy, mm - 1, dd) / 864e5; };
+      const all = Object.values(S.mdDate).flatMap(a => a.filter(Boolean).map(day));
+      let t0 = Math.min(...all); t0 -= ((new Date(t0 * 864e5).getUTCDay() + 2) % 7); // auf den Freitag davor
+      const t1 = Math.max(Date.UTC(S.year + 1, 4, 16) / 864e5, Math.max(...all) + 7);
+      G = Math.max(G, Math.floor((t1 - t0) / 7) + 1);
+      for (const [lg, dates] of Object.entries(S.mdDate)) {
+        const n = S.fix[lg] ? S.fix[lg].length : 0; if (!n) continue;
+        const x = Array.from({ length: n }, (_, j) => dates[j] ? 1 + Math.floor((day(dates[j]) - t0) / 7) : null);
+        // ohne Datum: gleichmäßig zwischen den Nachbarn mit Datum (bzw. dem Saisonende) verteilen
+        for (let j = 0; j < n; j++) if (x[j] == null) {
+          let a = j - 1; while (a >= 0 && x[a] == null) a--; let b = j + 1; while (b < n && x[b] == null) b++;
+          const xa = a >= 0 ? x[a] : 0;
+          x[j] = b < n ? xa + (x[b] - xa) * (j - a) / (b - a) : xa + (G - xa) * (j - a) / (n - 1 - a || 1);
+        }
+        const at = []; for (let j = 0; j < n; j++) at[j] = Math.min(G - (n - 1 - j), Math.max(Math.round(x[j]), j ? at[j - 1] + 1 : 1));
+        place[lg] = at;
+      }
+    }
+    for (let step = 1; step <= G; step++) {
+      const scaled = Math.round(step * 38 / G);
       if (S.cup && cupAt[scaled] && !tl.some(e => e.k === 'cup' && e.r === cupAt[scaled])) tl.push({ k: 'cup', r: cupAt[scaled] });
       const mds = {};
-      for (const l of L) { const n = len(l); for (let j = 1; j <= n; j++) if (Math.round(j * maxMd / n) === step) mds[l.id] = j; }
+      for (const l of L) { const n = len(l), at = place[l.id]; for (let j = 1; j <= n; j++) if ((at ? at[j - 1] : Math.round(j * G / n)) === step) mds[l.id] = j; }
       if (Object.keys(mds).length) tl.push({ k: 'md', step, mds });
     }
     tl.push({ k: 'rel' });
@@ -189,7 +215,7 @@ const Engine = (() => {
     return tl;
   }
   function startSeason(DB, S) {
-    S.fix = {}; S.res = {};
+    S.fix = {}; S.res = {}; S.mdDate = null;
     for (const l of leaguesOf(DB)) { S.fix[l.id] = roundRobin(S, S.leagues[l.id]); S.res[l.id] = S.fix[l.id].map(md => md.map(() => null)); }
     S.cup = setupCup(DB, S); S.rel = null;
     S.tl = buildTimeline(DB, S); S.pos = 0; S.lastEvent = null;

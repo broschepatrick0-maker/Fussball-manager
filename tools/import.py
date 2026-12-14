@@ -175,7 +175,7 @@ for key, sh, rows in real_raw:
     if not lg: errors.append(f'Stand {key}: Blatt „{sh}“ passt zu keinem Wettbewerb'); continue
     members = seasons.get(key, {}).get(lg, [])
     nm = {byid[c]['name']: c for c in members}
-    out, seen, half = [], set(), []
+    out, seen, half, bad = [], set(), [], {}
     for i, r in enumerate(rows, 2):
         if not r or (not S(r[2]) and not S(r[3])): continue
         if not S(r[2]) or not S(r[3]): half.append(num(r[0])); continue  # halb ausgefüllt: noch nicht fertig -> übergehen
@@ -184,12 +184,16 @@ for key, sh, rows in real_raw:
         gh, ga = (num(r[4]) if len(r) > 4 else None), (num(r[5]) if len(r) > 5 else None)
         if (h, a) in seen: errors.append(f'Stand {key} {sh}: Paarung {S(r[2])} – {S(r[3])} doppelt'); continue
         seen.add((h, a))
-        out.append([md, S(r[1]), h, a, gh, ga, S(r[6]) if len(r) > 6 else ''])
+        dt = S(r[1]); y0 = int(key[:4])
+        if re.fullmatch(r'\d{2}\.\d{2}\.\d{4}', dt or '') and not (f'{y0}0701' <= ''.join(reversed(dt.split('.'))) <= f'{y0 + 1}0630'):
+            bad.setdefault(md, set()).add(dt); dt = ''
+        out.append([md, dt, h, a, gh, ga, S(r[6]) if len(r) > 6 else ''])
     mdteams = collections.defaultdict(list)
     for x in out: mdteams[x[0]] += [x[2], x[3]]
     for md, t in mdteams.items():
         d = [k for k, v in collections.Counter(t).items() if v > 1]
         if d: errors.append(f"Stand {key} {sh}: {', '.join(byid[x]['name'] for x in d)} mehrfach am {md}. Spieltag")
+    if bad: notes.insert(0, f"Stand {key} {sh}: Datum außerhalb der Saison ignoriert – " + '; '.join(f"{m}. Spieltag ({', '.join(sorted(d))})" for m, d in sorted(bad.items())))
     if half: notes.insert(0, f"Stand {key} {sh}: {len(half)} halb ausgefüllte Zeilen (Spieltag {', '.join(str(x) for x in sorted(set(half)))}) übergangen")
     if out: real[key][lg] = out
 db = {'meta': {'built': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'files': [os.path.basename(f) for f in files]},
