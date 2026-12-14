@@ -34,6 +34,7 @@ errors, notes = [], []
 clubs, events, comps, regions, seasons = [], [], {}, collections.defaultdict(list), collections.defaultdict(dict)
 rounds, downs, overrides = {}, {}, {}
 real_raw = []   # echte Ergebnisse: (Dateiname, Blatt, Zeilen)
+cup_raw = []    # echte DFB-Pokal-Ergebnisse: (Saison, Zeilen)
 intl, ecomps, eslots, epart_raw = [], {}, [], {}   # Europapokal
 seen_in_season = collections.defaultdict(dict)
 CLUB = {'ID': 'id', 'Name im Spiel': 'name', 'Kurzname': 'short', 'Ort': 'city', 'Landesverband': 'lv',
@@ -117,8 +118,11 @@ for f in files:
                     overrides[cid] = lg
         elif re.search(r'Stand_(\d{4})-(\d{2})', fn) and sh not in ('Anleitung', 'Tabellen (Kontrolle)'):
             rows = list(ws.iter_rows(values_only=True))
+            y = re.search(r'Stand_(\d{4})-(\d{2})', fn)
             if rows and [S(x) for x in rows[0][:4]] == ['Spieltag', 'Datum', 'Heim', 'Gast']:
-                y = re.search(r'Stand_(\d{4})-(\d{2})', fn); real_raw.append((f'{y.group(1)}/{y.group(2)}', sh, rows[1:]))
+                real_raw.append((f'{y.group(1)}/{y.group(2)}', sh, rows[1:]))
+            elif rows and [S(x) for x in rows[0][:4]] == ['Runde', 'Datum', 'Heim', 'Gast']:
+                cup_raw.append((f'{y.group(1)}/{y.group(2)}', rows[1:]))
         else:
             m = re.fullmatch(r'Saison (\d{4})-(\d{2})', sh)
             if not m: continue
@@ -187,35 +191,6 @@ for c in comps.values():
         if k == 'downTo' and c.get('type') == 'league' and not any(x.get('level') == (c.get('level') or 0) + 1 for x in comps.values() if x.get('type') == 'league'):
             notes.append(f"{c['id']}: noch keine Liga eine Klasse tiefer – kein Abstieg")
 
-# ---------- echte Ergebnisse ----------
-real = collections.defaultdict(dict)
-byname = {c['name']: c['id'] for c in comps.values()}
-for key, sh, rows in real_raw:
-    lg = byname.get(sh)
-    if not lg: errors.append(f'Stand {key}: Blatt „{sh}“ passt zu keinem Wettbewerb'); continue
-    members = seasons.get(key, {}).get(lg, [])
-    nm = {byid[c]['name']: c for c in members}
-    out, seen, half, bad = [], set(), [], {}
-    for i, r in enumerate(rows, 2):
-        if not r or (not S(r[2]) and not S(r[3])): continue
-        if not S(r[2]) or not S(r[3]): half.append(num(r[0])); continue  # halb ausgefüllt: noch nicht fertig -> übergehen
-        md, h, a = num(r[0]), nm.get(S(r[2])), nm.get(S(r[3]))
-        if not h or not a: errors.append(f'Stand {key} {sh} Zeile {i}: Verein „{S(r[2]) if not h else S(r[3])}“ nicht in dieser Liga'); continue
-        gh, ga = (num(r[4]) if len(r) > 4 else None), (num(r[5]) if len(r) > 5 else None)
-        if (h, a) in seen: errors.append(f'Stand {key} {sh}: Paarung {S(r[2])} – {S(r[3])} doppelt'); continue
-        seen.add((h, a))
-        dt = S(r[1]); y0 = int(key[:4])
-        if re.fullmatch(r'\d{2}\.\d{2}\.\d{4}', dt or '') and not (f'{y0}0701' <= ''.join(reversed(dt.split('.'))) <= f'{y0 + 1}0630'):
-            bad.setdefault(md, set()).add(dt); dt = ''
-        out.append([md, dt, h, a, gh, ga, S(r[6]) if len(r) > 6 else ''])
-    mdteams = collections.defaultdict(list)
-    for x in out: mdteams[x[0]] += [x[2], x[3]]
-    for md, t in mdteams.items():
-        d = [k for k, v in collections.Counter(t).items() if v > 1]
-        if d: errors.append(f"Stand {key} {sh}: {', '.join(byid[x]['name'] for x in d)} mehrfach am {md}. Spieltag")
-    if bad: notes.insert(0, f"Stand {key} {sh}: Datum außerhalb der Saison ignoriert – " + '; '.join(f"{m}. Spieltag ({', '.join(sorted(d))})" for m, d in sorted(bad.items())))
-    if half: notes.insert(0, f"Stand {key} {sh}: {len(half)} halb ausgefüllte Zeilen (Spieltag {', '.join(str(x) for x in sorted(set(half)))}) übergangen")
-    if out: real[key][lg] = out
 # ---------- Europapokal ----------
 euro = None
 if intl or ecomps:
@@ -244,11 +219,80 @@ if intl or ecomps:
             if len(P[cmp]) != C['teams']: errors.append(f"Teilnehmer {key}: {cmp} hat {len(P[cmp])} statt {C['teams']} Vereine")
         part[key] = dict(P)
     euro = {'comps': sorted(ecomps.values(), key=lambda c: c['rank']), 'slots': eslots, 'part': part}
+# ---------- echte Ergebnisse ----------
+real = collections.defaultdict(dict)
+real_euro = collections.defaultdict(dict)
+byname = {c['name']: c['id'] for c in comps.values()}
+eunames = {c['name']: c['id'] for c in (euro['comps'] if euro else [])}
+for key, sh, rows in real_raw:
+    lg, ec = byname.get(sh), eunames.get(sh)
+    if not lg and not ec: errors.append(f'Stand {key}: Blatt „{sh}“ passt zu keinem Wettbewerb'); continue
+    if ec:
+        members = [x[0] for x in (euro['part'].get(key, {}).get(ec, []))]
+        ib = {c['id']: c for c in intl}
+        nm = {}
+        for c in members:
+            x = byid.get(c) or ib.get(c)
+            nm[x['name']] = c
+            if x.get('official'): nm.setdefault(x['official'], c)
+    else:
+        members = seasons.get(key, {}).get(lg, [])
+        nm = {byid[c]['name']: c for c in members}
+    out, seen, half, bad = [], set(), [], {}
+    for i, r in enumerate(rows, 2):
+        if not r or (not S(r[2]) and not S(r[3])): continue
+        if not S(r[2]) or not S(r[3]): half.append(num(r[0])); continue  # halb ausgefüllt: noch nicht fertig -> übergehen
+        md, h, a = num(r[0]), nm.get(S(r[2])), nm.get(S(r[3]))
+        if not h or not a: errors.append(f'Stand {key} {sh} Zeile {i}: Verein „{S(r[2]) if not h else S(r[3])}“ nicht in dieser Liga'); continue
+        gh, ga = (num(r[4]) if len(r) > 4 else None), (num(r[5]) if len(r) > 5 else None)
+        if (h, a) in seen or (ec and (a, h) in seen): errors.append(f'Stand {key} {sh}: Paarung {S(r[2])} – {S(r[3])} doppelt'); continue
+        seen.add((h, a))
+        dt = S(r[1]); y0 = int(key[:4])
+        if re.fullmatch(r'\d{2}\.\d{2}\.\d{4}', dt or '') and not (f'{y0}0701' <= ''.join(reversed(dt.split('.'))) <= f'{y0 + 1}0630'):
+            bad.setdefault(md, set()).add(dt); dt = ''
+        out.append([md, dt, h, a, gh, ga, S(r[6]) if len(r) > 6 else ''])
+    mdteams = collections.defaultdict(list)
+    for x in out: mdteams[x[0]] += [x[2], x[3]]
+    for md, t in mdteams.items():
+        d = [k for k, v in collections.Counter(t).items() if v > 1]
+        if d: errors.append(f"Stand {key} {sh}: {', '.join({**{c['id']: c['name'] for c in clubs}, **{c['id']: c['name'] for c in intl}}.get(x, x) for x in d)} mehrfach am {md}. Spieltag")
+    if bad: notes.insert(0, f"Stand {key} {sh}: Datum außerhalb der Saison ignoriert – " + '; '.join(f"{m}. Spieltag ({', '.join(sorted(d))})" for m, d in sorted(bad.items())))
+    if half: notes.insert(0, f"Stand {key} {sh}: {len(half)} halb ausgefüllte Zeilen (Spieltag {', '.join(str(x) for x in sorted(set(half)))}) übergangen")
+    if out and ec: real_euro[key][ec] = out
+    elif out: real[key][lg] = out
+# ---------- echte DFB-Pokal-Ergebnisse (Amateurvereine ohne Datenbank-Eintrag werden Pokal-Gäste) ----------
+RUNDE = {'1. Runde': 'R1', '2. Runde': 'R2', 'Achtelfinale': 'AF', 'Viertelfinale': 'VF', 'Halbfinale': 'HF', 'Finale': 'F'}
+real_cup, guests = collections.defaultdict(list), []
+allnm = {c['name']: c['id'] for c in clubs}
+for c in clubs: allnm.setdefault(c.get('official', ''), c['id'])
+gid = {}
+for key, rows in cup_raw:
+    seen = set()
+    for i, r in enumerate(rows, 2):
+        if not r or (not S(r[2]) and not S(r[3])): continue
+        rd = RUNDE.get(S(r[0]))
+        if not rd: errors.append(f'Stand {key} DFB-Pokal Zeile {i}: Runde „{S(r[0])}“ unbekannt'); continue
+        if not S(r[2]) or not S(r[3]): continue
+        ids_ = []
+        for n in (S(r[2]), S(r[3])):
+            if n in allnm: ids_.append(allnm[n]); continue
+            if n not in gid:
+                gid[n] = 'GAST' + str(len(gid) + 1); guests.append({'id': gid[n], 'name': n, 'guest': True})
+            ids_.append(gid[n])
+        h, a = ids_
+        if (rd, h) in seen or (rd, a) in seen: errors.append(f'Stand {key} DFB-Pokal: {S(r[2])} oder {S(r[3])} doppelt in der {S(r[0])}'); continue
+        seen |= {(rd, h), (rd, a)}
+        gh, ga, ph, pa = num(r[4]), num(r[5]), num(r[7]) if len(r) > 7 else None, num(r[8]) if len(r) > 8 else None
+        if gh is not None and gh == ga and (ph is None or pa is None or ph == pa): errors.append(f'Stand {key} DFB-Pokal Zeile {i}: Unentschieden ohne entschiedenes Elfmeterschießen'); continue
+        real_cup[key].append([rd, S(r[1]), h, a, gh, ga, 1 if S(r[6]) == 'ja' else 0, ph, pa])
+    if gid: notes.insert(0, f"Stand {key} DFB-Pokal: {len(gid)} Amateurvereine ohne Datenbank-Eintrag als Pokal-Gäste übernommen ({', '.join(list(gid)[:4])}{' …' if len(gid) > 4 else ''})")
 db = {'meta': {'built': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'files': [os.path.basename(f) for f in files]},
-      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons), 'real': dict(real), 'intl': intl, 'euro': euro}
+      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons), 'real': dict(real), 'intl': intl, 'euro': euro, 'guests': guests, 'realCup': dict(real_cup), 'realEuro': dict(real_euro)}
 print(f"Dateien: {', '.join(db['meta']['files'])}")
 for key, lgs in real.items(): print(f"Echter Stand {key}: " + ', '.join(f"{lg} {sum(1 for x in r if x[4] is not None)} Spiele bis Spieltag {max([x[0] for x in r if x[4] is not None] or [0])}" + (f" + {sum(1 for x in r if x[4] is None)} Ansetzungen bis Spieltag {max(x[0] for x in r)}" if any(x[4] is None for x in r) else '') for lg, r in lgs.items()))
 print(f"Vereine {len(clubs)} ({sum(1 for c in clubs if c.get('reserveOf'))} Reserven) · Ereignisse {len(events)} · Wettbewerbe {len(comps)} · Regionen {len(regions)} · Aufstiegsrunden {len(rounds)} · Zuordnungen {len(overrides)} · Saisons {', '.join(f'{k} ({sum(len(v) for v in s.values())})' for k, s in seasons.items())}")
+for key, g in real_cup.items(): print(f"Echter DFB-Pokal {key}: " + ', '.join(f"{r} {sum(1 for x in g if x[0] == r and x[4] is not None)}/{sum(1 for x in g if x[0] == r)}" for r in ('R1', 'R2', 'AF', 'VF', 'HF', 'F') if any(x[0] == r for x in g)))
+for key, lgs in real_euro.items(): print(f"Echter Europapokal {key}: " + ', '.join(f"{c} {sum(1 for x in r if x[4] is not None)} Spiele bis Spieltag {max([x[0] for x in r if x[4] is not None] or [0])}" for c, r in lgs.items()))
 if euro: print(f"Europapokal: {len(intl)} internationale Vereine · " + ', '.join(f"{c['id']} ({c['teams']} Teams)" for c in euro['comps']) + f" · Startplätze {len(eslots)} · Teilnehmer {', '.join(euro['part'])}")
 if notes: print('Hinweis:', '; '.join(notes[:3]) + (f' (+{len(notes) - 3} weitere)' if len(notes) > 3 else ''))
 for e in errors: print('FEHLER:', e)

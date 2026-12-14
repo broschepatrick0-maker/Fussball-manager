@@ -24,7 +24,7 @@ const Engine = (() => {
   const leaguesOf = DB => DB._leagues;
   function index(DB) {
     if (DB._club) return DB;
-    DB._club = Object.fromEntries(DB.clubs.concat(DB.intl || []).map(c => [c.id, c]));
+    DB._club = Object.fromEntries(DB.clubs.concat(DB.intl || [], DB.guests || []).map(c => [c.id, c]));
     DB._comp = Object.fromEntries(DB.comps.map(c => [c.id, c]));
     DB._leagues = DB.comps.filter(c => c.type === 'league').sort((a, b) => a.level - b.level || DB.comps.indexOf(a) - DB.comps.indexOf(b));
     // Regionen: Landesverband -> Liste von Ligen (je Spielklasse eine); ältere Datenbanken hatten nur eine Liga je Verband
@@ -82,6 +82,7 @@ const Engine = (() => {
       S.pot[id] = S.str[id]; // langfristiges Vereinspotenzial – zieht die Stärke über Jahre zurück
     }
     for (const c of DB.intl || []) { S.str[c.id] = +c.strength || 60; S.pot[c.id] = S.str[c.id]; }
+    for (const c of DB.guests || []) S.str[c.id] = +c.strength || 32; // Pokal-Gäste (Amateurvereine ohne Datenbank-Eintrag)
     startSeason(DB, S);
     if (opts.real !== false) applyReal(DB, S, startKey);
     return S;
@@ -157,6 +158,7 @@ const Engine = (() => {
       if (!last) continue;
       target[lg] = last;
     }
+    applyRealCup(DB, S, key); applyRealEuro(DB, S, key);
     S.tl = buildTimeline(DB, S);
     if (!Object.keys(target).length) return;
     // Stichtag: das letzte Zeitleisten-Ereignis, das einen echten Spieltag enthält
@@ -164,6 +166,46 @@ const Engine = (() => {
     S.catchup = true;
     while (S.pos <= stop) step(DB, S);
     S.catchup = false; S.lastEvent = null; S.realUntil = Object.fromEntries(Object.entries(target).map(([lg, j]) => [lg, j])); S.realKey = key;
+  }
+
+  // Echter DFB-Pokal: komplett eingetragene Runden übernehmen, Ansetzungen ohne Ergebnis als feste Paarungen
+  function applyRealCup(DB, S, key) {
+    const G = (DB.realCup || {})[key], cup = S.cup; if (!G || !cup) return;
+    const size = { R1: 32, R2: 16, AF: 8, VF: 4, HF: 2, F: 1 };
+    let last = null;
+    for (const r of CUP_ROUNDS) {
+      const g = G.filter(x => x[0] === r); if (!g.length) break;
+      const done = g.filter(x => x[4] != null && x[5] != null);
+      if (done.length === size[r]) {
+        cup.rounds[r] = done.map(x => { const m = { h: x[2], a: x[3], gh: x[4], ga: x[5], real: 1 }; if (x[6]) m.et = 1; if (x[7] != null && x[8] != null && x[4] === x[5]) { m.pen = 1; m.ph = x[7]; m.pa = x[8]; } if (r === 'F') m.neutral = 1; return m; });
+        last = r;
+        if (r === 'R1') { cup.teams = g.flatMap(x => [x[2], x[3]]); cup.bye = []; cup.lp = Object.fromEntries(cup.teams.filter(id => levelOf(DB, S, id) > 2).map(id => [id, club(DB, id).lv || 'Amateurverein'])); }
+      } else { (cup.plan = cup.plan || {})[r] = g.map(x => [x[2], x[3]]); break; }
+    }
+    if (last) { cup.alive = cup.rounds[last].map(winner); if (last === 'F') cup.winner = cup.alive[0]; S.realCup = last; }
+  }
+  // Echter Europapokal: echte Paarungen/Ergebnisse der Ligaphase; fehlende Spieltage passend ergänzen (keine Gegner doppelt, möglichst nicht aus demselben Land)
+  function applyRealEuro(DB, S, key) {
+    const R = (DB.realEuro || {})[key]; if (!R || !S.euro) return;
+    for (const [c, games] of Object.entries(R)) {
+      const E = S.euro[c]; if (!E) continue;
+      const nMd = E.fix.length, fix = Array.from({ length: nMd }, () => []);
+      games.forEach(g => { if (g[0] >= 1 && g[0] <= nMd) fix[g[0] - 1].push([g[2], g[3]]); });
+      const met = new Set(games.map(g => pairKey(g[2], g[3]))), home = Object.fromEntries(E.teams.map(t => [t, 0])); games.forEach(g => home[g[2]]++);
+      const pickHome = (a, b) => { const x = home[a] <= home[b] ? [a, b] : [b, a]; home[x[0]]++; return x; };
+      let ok = true;
+      for (let j = 0; j < nMd && ok; j++) {
+        const busy = new Set(fix[j].flat()), free = E.teams.filter(t => !busy.has(t)); if (!free.length) continue;
+        let add = null;
+        for (const strict of [true, false]) { add = factorize(S, free, 1, (a, b) => !met.has(pairKey(a, b)) && (!strict || countryOf(DB, a) !== countryOf(DB, b)), pickHome); if (add) break; }
+        if (!add) { ok = false; break; }
+        add[0].forEach(([a, b]) => { met.add(pairKey(a, b)); fix[j].push([a, b]); });
+      }
+      if (!ok) continue; // passt nicht -> Ligaphase bleibt ausgelost und simuliert
+      E.fix = fix; E.res = fix.map(md => md.map(() => null));
+      games.forEach(g => { if (g[4] == null || g[5] == null) return; const i = fix[g[0] - 1].findIndex(([h, a]) => h === g[2] && a === g[3]); if (i >= 0) E.res[g[0] - 1][i] = { h: g[2], a: g[3], gh: g[4], ga: g[5], real: 1 }; });
+      E.realMd = Math.max(0, ...games.filter(g => g[4] != null).map(g => g[0]));
+    }
   }
 
   // ---------- Spielplan ----------
@@ -308,10 +350,12 @@ const Engine = (() => {
   function playCupRound(DB, S, r) {
     const cup = S.cup; if (!cup || cup.rounds[r]) return;
     let pool = shuffle(S, r === 'R1' ? cup.alive.slice() : cup.alive.concat(r === 'R2' ? cup.bye : []));
+    const plan = (cup.plan && cup.plan[r] || []).filter(([h, a]) => pool.includes(h) && pool.includes(a));
+    if (plan.length) { const fixed = plan.flat(); pool = fixed.concat(pool.filter(x => !fixed.includes(x))); }
     const ms = [];
     for (let i = 0; i + 1 < pool.length; i += 2) {
       let h = pool[i], a = pool[i + 1];
-      if (r !== 'F' && levelOf(DB, S, a) > levelOf(DB, S, h)) [h, a] = [a, h]; // Klassentieferer hat Heimrecht
+      if (r !== 'F' && i >= plan.length * 2 && levelOf(DB, S, a) > levelOf(DB, S, h)) [h, a] = [a, h]; // Klassentieferer hat Heimrecht (außer bei echten Ansetzungen)
       const m = decide(S, playMatch(S, h, a, { neutral: r === 'F' }));
       if (r === 'F') m.neutral = 1;
       ms.push(m);

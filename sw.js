@@ -1,5 +1,5 @@
 // Service Worker: App offline verfügbar. Netz zuerst – mit Verbindung immer die neueste Fassung.
-const VERSION = 'kbm-6f5ec4fbc7';
+const VERSION = 'kbm-962818755f';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // alte Caches löschen – auch die der früheren Fassung des Spiels
