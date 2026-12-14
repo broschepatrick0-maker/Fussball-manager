@@ -5,7 +5,7 @@
 // damit ein Spielstand exakt reproduzierbar ist.
 // =====================================================================
 const Engine = (() => {
-  const VERSION = 4;
+  const VERSION = 5;
 
   // ---------- Zufall (mulberry32, Zustand in S.seed) ----------
   function rnd(S) {
@@ -24,7 +24,7 @@ const Engine = (() => {
   const leaguesOf = DB => DB._leagues;
   function index(DB) {
     if (DB._club) return DB;
-    DB._club = Object.fromEntries(DB.clubs.map(c => [c.id, c]));
+    DB._club = Object.fromEntries(DB.clubs.concat(DB.intl || []).map(c => [c.id, c]));
     DB._comp = Object.fromEntries(DB.comps.map(c => [c.id, c]));
     DB._leagues = DB.comps.filter(c => c.type === 'league').sort((a, b) => a.level - b.level || DB.comps.indexOf(a) - DB.comps.indexOf(b));
     // Regionen: Landesverband -> Liste von Ligen (je Spielklasse eine); ältere Datenbanken hatten nur eine Liga je Verband
@@ -81,6 +81,7 @@ const Engine = (() => {
       S.str[id] = Math.round((v > 0 ? v : S.base[L.level] + gauss(S) * 4) * 10) / 10;
       S.pot[id] = S.str[id]; // langfristiges Vereinspotenzial – zieht die Stärke über Jahre zurück
     }
+    for (const c of DB.intl || []) { S.str[c.id] = +c.strength || 60; S.pot[c.id] = S.str[c.id]; }
     startSeason(DB, S);
     if (opts.real !== false) applyReal(DB, S, startKey);
     return S;
@@ -183,12 +184,14 @@ const Engine = (() => {
     const tl = [], cupAt = { 1: 'R1', 9: 'R2', 16: 'AF', 24: 'VF', 30: 'HF' };
     // Ligen mit echten Spieltagsdaten: im Wochenraster (Fr–Do) nach Datum einordnen (Saison bis ca. Mitte Mai)
     const place = {};
+    let stepOfDay = d => { const a = Date.UTC(S.year, 7, 1) / 864e5, b = Date.UTC(S.year + 1, 4, 20) / 864e5; return 1 + Math.round((d - a) / (b - a) * (G - 1)); };
     if (S.mdDate) {
       const day = d => { const [dd, mm, yy] = d.split('.').map(Number); return Date.UTC(yy, mm - 1, dd) / 864e5; };
       const all = Object.values(S.mdDate).flatMap(a => a.filter(Boolean).map(day));
       let t0 = Math.min(...all); t0 -= ((new Date(t0 * 864e5).getUTCDay() + 2) % 7); // auf den Freitag davor
       const t1 = Math.max(Date.UTC(S.year + 1, 4, 16) / 864e5, Math.max(...all) + 7);
       G = Math.max(G, Math.floor((t1 - t0) / 7) + 1);
+      stepOfDay = d => 1 + Math.floor((d - t0) / 7);
       for (const [lg, dates] of Object.entries(S.mdDate)) {
         const n = S.fix[lg] ? S.fix[lg].length : 0; if (!n) continue;
         const x = Array.from({ length: n }, (_, j) => dates[j] ? 1 + Math.floor((day(dates[j]) - t0) / 7) : null);
@@ -202,13 +205,19 @@ const Engine = (() => {
         place[lg] = at;
       }
     }
+    // Europapokal: Termine ins Raster, je Wettbewerb streng nacheinander
+    const euroAt = {}, lastStep = {};
+    for (const x of euroDates(DB, S)) { const st = Math.min(G, Math.max(lastStep[x.c] + 1 || 1, stepOfDay(x.day))); lastStep[x.c] = st; const { day, ...it } = x; (euroAt[st] = euroAt[st] || []).push(it); }
     for (let step = 1; step <= G; step++) {
       const scaled = Math.round(step * 38 / G);
       if (S.cup && cupAt[scaled] && !tl.some(e => e.k === 'cup' && e.r === cupAt[scaled])) tl.push({ k: 'cup', r: cupAt[scaled] });
       const mds = {};
       for (const l of L) { const n = len(l), at = place[l.id]; for (let j = 1; j <= n; j++) if ((at ? at[j - 1] : Math.round(j * G / n)) === step) mds[l.id] = j; }
       if (Object.keys(mds).length) tl.push({ k: 'md', step, mds });
+      if (euroAt[step]) tl.push({ k: 'euro', step, items: euroAt[step] });
     }
+    // was über das Saisonende hinausgeht (Finale nach dem letzten Schritt), kommt vor die Relegation
+    Object.keys(euroAt).filter(st => +st > G).sort((a, b) => a - b).forEach(st => tl.push({ k: 'euro', step: +st, items: euroAt[st] }));
     tl.push({ k: 'rel' });
     if (S.cup) tl.push({ k: 'cup', r: 'F' });
     tl.push({ k: 'end' });
@@ -217,7 +226,7 @@ const Engine = (() => {
   function startSeason(DB, S) {
     S.fix = {}; S.res = {}; S.mdDate = null;
     for (const l of leaguesOf(DB)) { S.fix[l.id] = roundRobin(S, S.leagues[l.id]); S.res[l.id] = S.fix[l.id].map(md => md.map(() => null)); }
-    S.cup = setupCup(DB, S); S.rel = null;
+    S.cup = setupCup(DB, S); S.rel = null; S.euro = setupEuro(DB, S);
     S.tl = buildTimeline(DB, S); S.pos = 0; S.lastEvent = null;
   }
 
@@ -244,8 +253,9 @@ const Engine = (() => {
   }
   const winner = m => m.pen ? (m.ph > m.pa ? m.h : m.a) : (m.gh > m.ga ? m.h : m.a);
   // Hin- und Rückspiel; Rückspiel bei b. Bei Gleichstand im Rückspiel Verlängerung/Elfmeter.
-  function twoLegs(S, a, b) {
-    const m1 = playMatch(S, a, b), m2 = playMatch(S, b, a);
+  function twoLegs(S, a, b) { return secondLeg(S, playMatch(S, a, b), a, b); }
+  function secondLeg(S, m1, a, b) {
+    const m2 = playMatch(S, b, a);
     const ga = m1.gh + m2.ga, gb = m1.ga + m2.gh;
     let w = ga > gb ? a : gb > ga ? b : null;
     if (!w) { m2.et = 1; const sh = S.str[b], sa = S.str[a]; const x = poisson(S, expGoals(sh, sa, true) / 3), y = poisson(S, expGoals(sh, sa, false) / 3); m2.gh += x; m2.ga += y;
@@ -309,6 +319,170 @@ const Engine = (() => {
     const free = pool.length % 2 ? [pool[pool.length - 1]] : [];
     cup.rounds[r] = ms; cup.alive = ms.map(winner).concat(free);
     if (r === 'F') cup.winner = cup.alive[0];
+  }
+
+  // ---------- Europapokal (Champions League, Europa League, Conference League) ----------
+  // Ligaphase: alle Teams in einer Tabelle, Gegner nach Töpfen ausgelost; danach Play-offs (Platz 9–24),
+  // Achtelfinale (Platz 1–8 gegen die Play-off-Sieger), Viertel-, Halbfinale (je Hin- und Rückspiel), Finale auf neutralem Platz.
+  const EURO_ROUNDS = ['PO', 'AF', 'VF', 'HF', 'F'];
+  const EURO_NAMES = { LP: 'Ligaphase', PO: 'Play-offs', AF: 'Achtelfinale', VF: 'Viertelfinale', HF: 'Halbfinale', F: 'Finale' };
+  // ungefährer Kalender (Tag.Monat), Spiele unter der Woche
+  const EURO_CAL = {
+    CL: { LP: ['16.09', '30.09', '21.10', '04.11', '25.11', '09.12', '20.01', '27.01'], PO: ['17.02', '24.02'], AF: ['10.03', '17.03'], VF: ['07.04', '14.04'], HF: ['28.04', '05.05'], F: ['29.05'] },
+    EL: { LP: ['24.09', '01.10', '22.10', '05.11', '26.11', '10.12', '21.01', '28.01'], PO: ['19.02', '26.02'], AF: ['12.03', '19.03'], VF: ['09.04', '16.04'], HF: ['30.04', '07.05'], F: ['19.05'] },
+    ECL: { LP: ['01.10', '22.10', '05.11', '26.11', '10.12', '17.12'], PO: ['19.02', '26.02'], AF: ['12.03', '19.03'], VF: ['09.04', '16.04'], HF: ['30.04', '07.05'], F: ['26.05'] },
+  };
+  const countryOf = (DB, id) => club(DB, id).country || 'Deutschland';
+  const euroComps = DB => (DB.euro && DB.euro.comps) || [];
+  // Wer spielt diese Saison mit? Aus der Datenbank (echte Saison) oder über die Startplätze + Auslosung der ausländischen Vereine
+  function euroQuota(DB) { // Plätze je Land und Wettbewerb aus der ersten Saison mit Teilnehmerliste
+    if (DB._quota) return DB._quota;
+    const key = Object.keys(DB.euro.part || {}).sort()[0], q = {};
+    if (key) for (const [c, list] of Object.entries(DB.euro.part[key])) for (const [id] of list) { const x = club(DB, id); if (x && x.intl) { q[x.country] = q[x.country] || {}; q[x.country][c] = (q[x.country][c] || 0) + 1; } }
+    return (DB._quota = q);
+  }
+  function euroParticipants(DB, S) {
+    const key = seasonLabel(S.year), given = DB.euro.part && DB.euro.part[key];
+    if (given) return Object.fromEntries(euroComps(DB).map(C => [C.id, (given[C.id] || []).map(([id, pot]) => ({ id, pot }))]));
+    const out = Object.fromEntries(euroComps(DB).map(C => [C.id, []])), taken = new Set();
+    const put = (c, id) => { if (out[c] && id && !taken.has(id) && club(DB, id)) { out[c].push({ id }); taken.add(id); } };
+    const prev = S.hist[S.hist.length - 1], ids = euroComps(DB).map(c => c.id);
+    // Titelverteidiger: CL- und EL-Sieger in die CL, Conference-League-Sieger in die EL
+    if (prev && prev.euro) { put(ids[0], prev.euro[ids[0]] && prev.euro[ids[0]].w); put(ids[0], prev.euro[ids[1]] && prev.euro[ids[1]].w); put(ids[1], prev.euro[ids[2]] && prev.euro[ids[2]].w); }
+    // deutsche Startplätze: Bundesliga-Plätze der Vorsaison, DFB-Pokalsieger (ist er schon dabei, rückt der Nächste der Tabelle nach)
+    const top = leaguesOf(DB).find(l => l.level === 1), bl = prev && top && prev.tables[top.id] ? prev.tables[top.id].map(r => r[0]) : [];
+    const slots = (DB.euro.slots || []).slice().sort((a, b) => ids.indexOf(a.comp) - ids.indexOf(b.comp) || (a.who === 'cup') - (b.who === 'cup') || (a.place || 0) - (b.place || 0));
+    let ptr = 0; const nextBl = () => { while (ptr < bl.length && taken.has(bl[ptr])) ptr++; return bl[ptr++]; };
+    for (const x of slots) {
+      if (x.who === 'cup' && prev && prev.cup && !taken.has(prev.cup) && !club(DB, prev.cup).reserveOf) put(x.comp, prev.cup);
+      else if (bl.length) put(x.comp, nextBl());
+    }
+    // ausländische Vereine: Länderkontingente wie in der ersten echten Saison; innerhalb eines Landes nach aktueller Stärke (mit etwas Zufall)
+    const q = euroQuota(DB), k = {}; for (const c of DB.intl || []) k[c.id] = S.str[c.id] + gauss(S) * 3;
+    const byCty = {}; for (const c of DB.intl || []) if (!taken.has(c.id)) (byCty[c.country] = byCty[c.country] || []).push(c.id);
+    const spare = [];
+    for (const [cty, list] of Object.entries(byCty)) {
+      list.sort((a, b) => k[b] - k[a]);
+      for (const c of ids) { let n = ((q[cty] || {})[c] || 0) - out[c].filter(x => countryOf(DB, x.id) === cty).length; while (n-- > 0 && list.length) put(c, list.shift()); }
+      spare.push(...list);
+    }
+    // Größen angleichen: zu viele -> der Schwächste rutscht eine Stufe tiefer; zu wenige -> der Stärkste von unten bzw. aus dem Rest rückt auf
+    const fi = id => !!club(DB, id).intl;
+    ids.forEach((c, i) => {
+      const C = euroComps(DB)[i];
+      while (out[c].length > C.teams) { const w = out[c].filter(x => fi(x.id)).sort((a, b) => k[a.id] - k[b.id])[0]; if (!w) break; out[c] = out[c].filter(x => x !== w); taken.delete(w.id); if (ids[i + 1]) put(ids[i + 1], w.id); else spare.push(w.id); }
+      while (out[c].length < C.teams) {
+        const below = ids.slice(i + 1).flatMap(d => out[d].filter(x => fi(x.id)).map(x => ({ d, x }))).concat(spare.filter(id => !taken.has(id)).map(id => ({ d: null, x: { id } })));
+        if (!below.length) break; below.sort((a, b) => k[b.x.id] - k[a.x.id]); const b = below[0];
+        if (b.d) { out[b.d] = out[b.d].filter(x => x !== b.x); taken.delete(b.x.id); }
+        put(c, b.x.id);
+      }
+    });
+    return out;
+  }
+  // Auslosung der Ligaphase: je Topf k Gegner (CL/EL 4 Töpfe × 2, ECL 6 Töpfe × 1), keine Gegner aus demselben Land,
+  // Aufteilung auf Spieltage (jedes Team genau ein Spiel je Spieltag), Heim/Auswärts ausgeglichen
+  function drawLeaguePhase(DB, S, pots, games) {
+    const k = Math.max(1, Math.round(games / pots.length)), all = pots.flat();
+    const keyOf = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+    for (let attempt = 0; attempt < 400; attempt++) {
+      const used = new Set(), edges = []; let ok = true;
+      const add = (a, b) => { const q = keyOf(a, b); if (a === b || used.has(q)) return false; used.add(q); edges.push([a, b]); return true; };
+      const clash = (a, b) => used.has(keyOf(a, b)) || a === b ? 99 : countryOf(DB, a) === countryOf(DB, b) && attempt < 300 ? 1 : 0;
+      for (const P of pots) {
+        if (k >= 2) { // Ring durch den Topf: jedes Team 2 Gegner aus dem eigenen Topf
+          let best = null, bs = 1e9; for (let t = 0; t < 40 && bs; t++) { const o = shuffle(S, P); let sc = 0; for (let i = 0; i < o.length; i++) sc += clash(o[i], o[(i + 1) % o.length]) ; if (sc < bs) { bs = sc; best = o; } }
+          for (let i = 0; i < best.length; i++) ok = add(best[i], best[(i + 1) % best.length]) && ok;
+        } else { // je ein Gegner aus dem eigenen Topf
+          let best = null, bs = 1e9; for (let t = 0; t < 40 && bs; t++) { const o = shuffle(S, P); let sc = o.length % 2 ? 99 : 0; for (let i = 0; i + 1 < o.length; i += 2) sc += clash(o[i], o[i + 1]); if (sc < bs) { bs = sc; best = o; } }
+          for (let i = 0; i + 1 < best.length; i += 2) ok = add(best[i], best[i + 1]) && ok; if (best.length % 2) ok = false;
+        }
+      }
+      for (let p = 0; p < pots.length && ok; p++) for (let q = p + 1; q < pots.length && ok; q++) for (let t = 0; t < k && ok; t++) {
+        let best = null, bs = 1e9; for (let u = 0; u < 60 && bs; u++) { const o = shuffle(S, pots[q]); let sc = 0; pots[p].forEach((a, i) => { sc += clash(a, o[i]); }); if (sc < bs) { bs = sc; best = o; } }
+        pots[p].forEach((a, i) => { ok = add(a, best[i]) && ok; });
+      }
+      if (!ok) continue;
+      const rounds = splitRounds(S, all, edges, games); if (!rounds) continue;
+      // Heim/Auswärts: Euler-Orientierung – jedes Team gleich viele Heim- wie Auswärtsspiele
+      const adj = {}; all.forEach(id => adj[id] = []); edges.forEach((e, i) => { adj[e[0]].push(i); adj[e[1]].push(i); });
+      const dir = {}, done = new Set();
+      for (const v0 of all) for (;;) { const i0 = adj[v0].find(i => !done.has(i)); if (i0 === undefined) break; let v = v0, i = i0;
+        while (i !== undefined) { done.add(i); const [a, b] = edges[i], w = a === v ? b : a; dir[keyOf(a, b)] = [v, w]; v = w; i = adj[v].find(j => !done.has(j)); } }
+      return rounds.map(r => r.map(([a, b]) => dir[keyOf(a, b)]));
+    }
+    return null;
+  }
+  function splitRounds(S, teams, edges, nr) { // Kanten in nr perfekte Paarungen zerlegen (Backtracking, Neustarts)
+    for (let restart = 0; restart < 60; restart++) {
+      const left = new Set(edges.map((e, i) => i)), rounds = [];
+      for (let r = 0; r < nr; r++) {
+        const inc = {}; teams.forEach(t => inc[t] = []); for (const i of left) { inc[edges[i][0]].push(i); inc[edges[i][1]].push(i); }
+        let budget = 4000; const free = new Set(teams), pick = [];
+        const go = () => { if (!free.size) return true; if (--budget < 0) return false;
+          let v = null, opts = null; for (const t of free) { const o = inc[t].filter(i => free.has(edges[i][0]) && free.has(edges[i][1])); if (!opts || o.length < opts.length) { v = t; opts = o; if (o.length < 2) break; } }
+          for (const i of shuffle(S, opts)) { const [a, b] = edges[i]; free.delete(a); free.delete(b); pick.push(i); if (go()) return true; pick.pop(); free.add(a); free.add(b); }
+          return false; };
+        if (!go()) break;
+        pick.forEach(i => left.delete(i)); rounds.push(pick.map(i => edges[i]));
+      }
+      if (rounds.length === nr) return rounds;
+    }
+    return null;
+  }
+  function setupEuro(DB, S) {
+    if (!euroComps(DB).length) return null;
+    const P = euroParticipants(DB, S), E = {};
+    for (const C of euroComps(DB)) {
+      const list = P[C.id] || []; if (list.length < 4) continue;
+      let nP = Math.max(...list.map(x => x.pot || 0));
+      if (!nP || list.some(x => !x.pot) || list.length % nP) { // Töpfe nach Stärke bilden
+        nP = C.games % 4 === 0 ? 4 : C.games; if (list.length % nP) nP = 4;
+        const per = list.length / nP; list.sort((a, b) => S.str[b.id] - S.str[a.id]).forEach((x, i) => x.pot = Math.floor(i / per) + 1);
+      }
+      const pots = Array.from({ length: nP }, (_, i) => list.filter(x => x.pot === i + 1).map(x => x.id));
+      const fix = drawLeaguePhase(DB, S, pots, C.games) || roundRobin(S, list.map(x => x.id)).slice(0, C.games);
+      E[C.id] = { id: C.id, name: C.name, teams: list.map(x => x.id), pot: Object.fromEntries(list.map(x => [x.id, x.pot])), fix, res: fix.map(md => md.map(() => null)), ko: {}, winner: null };
+    }
+    return E;
+  }
+  function euroTable(DB, S, c) {
+    const E = S.euro[c], T = {};
+    for (const id of E.teams) T[id] = { id, sp: 0, s: 0, u: 0, n: 0, tf: 0, tg: 0, p: 0, form: [] };
+    E.res.forEach(md => md.forEach(r => { if (!r) return; const H = T[r.h], A = T[r.a]; H.sp++; A.sp++; H.tf += r.gh; H.tg += r.ga; A.tf += r.ga; A.tg += r.gh;
+      if (r.gh > r.ga) { H.s++; A.n++; H.p += 3; } else if (r.gh < r.ga) { A.s++; H.n++; A.p += 3; } else { H.u++; A.u++; H.p++; A.p++; } }));
+    return Object.values(T).sort((x, y) => y.p - x.p || (y.tf - y.tg) - (x.tf - x.tg) || y.tf - x.tf || y.s - x.s || S.str[y.id] - S.str[x.id]);
+  }
+  // eine Runde/Hälfte spielen: LP mit Spieltag, K.-o.-Runden mit leg 1/2
+  function playEuro(DB, S, it) {
+    const C = euroComps(DB).find(x => x.id === it.c), E = S.euro && S.euro[it.c]; if (!E) return;
+    if (it.r === 'LP') { for (let d = 0; d < it.md; d++) E.fix[d].forEach(([h, a], i) => { if (!E.res[d][i]) E.res[d][i] = playMatch(S, h, a); }); return; }
+    if (!E.ko[it.r]) { // Auslosung / Paarungen
+      const tab = euroTable(DB, S, it.c).map(r => r.id), rank = id => tab.indexOf(id), dir = C.direct || 8, a0 = (C.poFrom || 9) - 1, a1 = (C.poTo || 24);
+      const pair = (x, y) => rank(x) < rank(y) ? { a: y, b: x } : { a: x, b: y }; // Rückspiel beim Besserplatzierten
+      let ties = [];
+      if (it.r === 'PO') { const po = tab.slice(a0, a1); for (let i = 0; i < po.length / 2; i++) ties.push(pair(po[i], po[po.length - 1 - i])); }
+      else if (it.r === 'AF') { const po = E.ko.PO || [], seeds = tab.slice(0, dir), order = [1, 8, 4, 5, 2, 7, 3, 6].filter(x => x <= dir);
+        ties = order.map(s => { const t = po[dir - s]; return pair(seeds[s - 1], t ? t.winner : tab[a1 + s]); }); }
+      else { const prev = E.ko[EURO_ROUNDS[EURO_ROUNDS.indexOf(it.r) - 1]] || []; for (let i = 0; i + 1 < prev.length; i += 2) ties.push(pair(prev[i].winner, prev[i + 1].winner)); }
+      E.ko[it.r] = ties;
+    }
+    const ties = E.ko[it.r];
+    if (it.r === 'F') { ties.forEach(t => { if (t.winner) return; const m = decide(S, playMatch(S, t.b, t.a, { neutral: C.neutral !== false })); m.neutral = 1; t.legs = [m]; t.winner = winner(m); }); E.winner = ties[0] && ties[0].winner; return; }
+    if (it.leg === 1) ties.forEach(t => { if (!t.legs) t.legs = [playMatch(S, t.a, t.b)]; });
+    else ties.forEach(t => { if (t.winner) return; if (!t.legs) t.legs = [playMatch(S, t.a, t.b)]; const x = secondLeg(S, t.legs[0], t.a, t.b); t.legs = x.legs; t.winner = x.winner; });
+  }
+  // Termine der Europapokal-Runden (Tag im Saisonjahr) – je Wettbewerb in zeitlicher Reihenfolge
+  function euroDates(DB, S) {
+    const out = [];
+    for (const C of euroComps(DB)) {
+      if (!S.euro || !S.euro[C.id]) continue;
+      const cal = EURO_CAL[C.id] || EURO_CAL.CL, lp = cal.LP.length === C.games ? cal.LP : Array.from({ length: C.games }, (_, j) => EURO_CAL.CL.LP[Math.round(j * 7 / Math.max(1, C.games - 1))]);
+      const day = dm => { const [d, m] = dm.split('.').map(Number); return Date.UTC(m >= 7 ? S.year : S.year + 1, m - 1, d) / 864e5; };
+      lp.forEach((dm, j) => out.push({ c: C.id, r: 'LP', md: j + 1, day: day(dm) }));
+      for (const r of EURO_ROUNDS) (cal[r] || EURO_CAL.CL[r]).forEach((dm, i) => out.push(r === 'F' ? { c: C.id, r, day: day(dm) } : { c: C.id, r, leg: i + 1, day: day(dm) }));
+    }
+    return out;
   }
 
   // ---------- Auf- und Abstieg planen ----------
@@ -383,6 +557,12 @@ const Engine = (() => {
     S.rel = plan.ties;
   }
 
+  // wie weit ein Verein im Europapokal kam: LP, PO, AF, VF, HF, F, W (Sieger)
+  function euroReached(E, id) {
+    if (E.winner === id) return 'W';
+    let r = 'LP'; for (const k of EURO_ROUNDS) if ((E.ko[k] || []).some(t => t.a === id || t.b === id)) r = k;
+    return r;
+  }
   // ---------- Saisonende ----------
   function endSeason(DB, S) {
     const plan = planMoves(DB, S), L = leaguesOf(DB), tabs = plan.tabs, moves = plan.moves.slice();
@@ -433,6 +613,9 @@ const Engine = (() => {
       tables: Object.fromEntries(L.map(l => [l.id, tabs[l.id].map(r => [r.id, r.p, r.s, r.u, r.n, r.tf, r.tg])])),
       champ: Object.fromEntries(L.map(l => [l.id, tabs[l.id][0].id])),
       cup: S.cup ? S.cup.winner : null, cupFinal: S.cup && S.cup.rounds.F ? S.cup.rounds.F[0] : null,
+      euro: S.euro ? Object.fromEntries(Object.values(S.euro).map(E => { const F = E.ko.F && E.ko.F[0], m = F && F.legs && F.legs[0];
+        return [E.id, { w: E.winner, f: m ? [m.h, m.a, m.gh, m.ga, m.et || 0, m.pen ? m.ph + ':' + m.pa : ''] : null,
+          t: E.teams.map(id => [id, euroReached(E, id)]) }]; })) : null,
       moves: done.map(m => [m.id, m.from, m.to, m.why]), rotNow: plan.rotNow,
       ties: (S.rel || []).map(T => { const pack = m => [m.h, m.a, m.gh, m.ga, m.et || 0, m.pen ? m.ph + ':' + m.pa : ''];
         return T.kind === 'round' ? { ...T, games: T.games.map(pack) } : { ...T, legs: T.legs.map(pack) }; }) };
@@ -443,6 +626,8 @@ const Engine = (() => {
       rows.forEach((r, i) => { S.str[r.id] += 0.25 * (exp.indexOf(r.id) - i) + gauss(S) * 1.6; });
     }
     done.forEach(m => { const up = comp(DB, m.to).level < comp(DB, m.from).level; S.str[m.id] += up ? 1.5 : -1.5; });
+    // ausländische Vereine: Zufall und Zug zum Potenzial (sie spielen keine Liga im Spiel)
+    for (const c of DB.intl || []) { const id = c.id; S.str[id] += 0.25 * (S.pot[id] - S.str[id]) + gauss(S) * 1.8; S.str[id] = Math.round(Math.min(97, Math.max(20, S.str[id])) * 10) / 10; }
     // Merken, in welcher Liga jeder Verein je Spielklasse zuletzt war (für den Rückweg nach einem Abstieg)
     S.lastIn = S.lastIn || {};
     for (const l of L) for (const id of S.leagues[l.id]) (S.lastIn[id] = S.lastIn[id] || {})[l.level] = l.id;
@@ -470,6 +655,7 @@ const Engine = (() => {
       });
     }
     else if (e.k === 'cup') playCupRound(DB, S, e.r);
+    else if (e.k === 'euro') e.items.forEach(it => playEuro(DB, S, it));
     else if (e.k === 'rel') playTies(DB, S);
     else if (e.k === 'end') { const h = endSeason(DB, S); S.lastEvent = { k: 'end', h }; return S.lastEvent; }
     S.pos++; S.lastEvent = e; return e;
@@ -479,11 +665,12 @@ const Engine = (() => {
     const e = S.tl[S.pos]; if (!e) return '';
     if (e.k === 'md') { const v = Object.values(e.mds), same = v.every(x => x === v[0]); return same ? `${v[0]}. Spieltag` : `${v[0]}. Spieltag (${Object.keys(e.mds)[0] === 'BL1' ? 'Bundesliga' : Object.keys(e.mds)[0]})`; }
     if (e.k === 'cup') return 'DFB-Pokal: ' + CUP_NAMES[e.r];
+    if (e.k === 'euro') { const it = e.items[0], cs = [...new Set(e.items.map(x => x.c))]; return (cs.length === 1 ? ({ CL: 'Champions League', EL: 'Europa League', ECL: 'Conference League' }[cs[0]] || cs[0]) : 'Europapokal') + ': ' + (it.r === 'LP' ? `${it.md}. Spieltag Ligaphase` : EURO_NAMES[it.r] + (it.r === 'F' ? '' : it.leg === 1 ? ' (Hinspiele)' : ' (Rückspiele)')); }
     if (e.k === 'rel') return 'Relegation & Aufstiegsspiele';
     return 'Saisonabschluss';
   }
   function currentMd(DB, S, lg) { let n = 0; S.res[lg].forEach((md, i) => { if (md.some(Boolean)) n = i + 1; }); return n; }
 
-  return { VERSION, index, newGame, startSeason, step, playSeason, table, seasonLabel, leaguesOf, club, comp, levelOf, leagueIdOf, CUP_ROUNDS, CUP_NAMES, winner, nextLabel, currentMd, planMoves, rotationLeague, canRelegate, minLevelReserve };
+  return { VERSION, euroTable, euroReached, EURO_ROUNDS, EURO_NAMES, index, newGame, startSeason, step, playSeason, table, seasonLabel, leaguesOf, club, comp, levelOf, leagueIdOf, CUP_ROUNDS, CUP_NAMES, winner, nextLabel, currentMd, planMoves, rotationLeague, canRelegate, minLevelReserve };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

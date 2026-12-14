@@ -1,7 +1,8 @@
 {
  "meta": {
-  "built": "14.12.2026 23:39",
+  "built": "14.12.2026 23:51",
   "files": [
+   "Europapokal.xlsx",
    "Oberligen.xlsx",
    "Regionalligen.xlsx",
    "Stand_2026-27.xlsx",
@@ -14425,6 +14426,1440 @@
      ""
     ]
    ]
+  }
+ },
+ "intl": [
+  {
+   "id": "PSG1970",
+   "official": "Paris Saint-Germain FC",
+   "name": "Paris Saint-Germain",
+   "country": "Frankreich",
+   "strength": 90,
+   "founded": 1970,
+   "intl": true
+  },
+  {
+   "id": "RMA1902",
+   "official": "Real Madrid Club de Fútbol",
+   "name": "Real Madrid",
+   "country": "Spanien",
+   "strength": 92,
+   "founded": 1902,
+   "intl": true
+  },
+  {
+   "id": "LIV1892",
+   "official": "Liverpool FC",
+   "name": "Liverpool",
+   "country": "England",
+   "strength": 89,
+   "founded": 1892,
+   "intl": true
+  },
+  {
+   "id": "INT1908",
+   "official": "FC Internazionale Milano",
+   "name": "Inter Mailand",
+   "country": "Italien",
+   "strength": 86,
+   "founded": 1908,
+   "intl": true
+  },
+  {
+   "id": "MCI1880",
+   "official": "Manchester City FC",
+   "name": "Manchester City",
+   "country": "England",
+   "strength": 89,
+   "founded": 1880,
+   "intl": true
+  },
+  {
+   "id": "ARS1886",
+   "official": "Arsenal FC",
+   "name": "Arsenal",
+   "country": "England",
+   "strength": 90,
+   "founded": 1886,
+   "intl": true
+  },
+  {
+   "id": "BAR1899",
+   "official": "FC Barcelona",
+   "name": "Barcelona",
+   "country": "Spanien",
+   "strength": 90,
+   "founded": 1899,
+   "intl": true
+  },
+  {
+   "id": "ATM1903",
+   "official": "Club Atlético de Madrid",
+   "name": "Atlético Madrid",
+   "country": "Spanien",
+   "strength": 85,
+   "founded": 1903,
+   "intl": true
+  },
+  {
+   "id": "ROM1927",
+   "official": "AS Roma",
+   "name": "AS Rom",
+   "country": "Italien",
+   "strength": 80,
+   "founded": 1927,
+   "intl": true
+  },
+  {
+   "id": "SPO1906",
+   "official": "Sporting Clube de Portugal",
+   "name": "Sporting Lissabon",
+   "country": "Portugal",
+   "strength": 80,
+   "founded": 1906,
+   "intl": true
+  },
+  {
+   "id": "AVL1874",
+   "official": "Aston Villa FC",
+   "name": "Aston Villa",
+   "country": "England",
+   "strength": 82,
+   "founded": 1874,
+   "intl": true
+  },
+  {
+   "id": "POR1893",
+   "official": "FC Porto",
+   "name": "FC Porto",
+   "country": "Portugal",
+   "strength": 80,
+   "founded": 1893,
+   "intl": true
+  },
+  {
+   "id": "MUN1878",
+   "official": "Manchester United FC",
+   "name": "Manchester United",
+   "country": "England",
+   "strength": 83,
+   "founded": 1878,
+   "intl": true
+  },
+  {
+   "id": "BRU1891",
+   "official": "Club Brugge KV",
+   "name": "Club Brügge",
+   "country": "Belgien",
+   "strength": 76,
+   "founded": 1891,
+   "intl": true
+  },
+  {
+   "id": "BET1907",
+   "official": "Real Betis Balompié",
+   "name": "Real Betis",
+   "country": "Spanien",
+   "strength": 78,
+   "founded": 1907,
+   "intl": true
+  },
+  {
+   "id": "PSV1913",
+   "official": "PSV Eindhoven",
+   "name": "PSV Eindhoven",
+   "country": "Niederlande",
+   "strength": 78,
+   "founded": 1913,
+   "intl": true
+  },
+  {
+   "id": "FEY1908",
+   "official": "Feyenoord Rotterdam",
+   "name": "Feyenoord",
+   "country": "Niederlande",
+   "strength": 76,
+   "founded": 1908,
+   "intl": true
+  },
+  {
+   "id": "LIL1944",
+   "official": "LOSC Lille",
+   "name": "OSC Lille",
+   "country": "Frankreich",
+   "strength": 77,
+   "founded": 1944,
+   "intl": true
+  },
+  {
+   "id": "BOD1916",
+   "official": "FK Bodø/Glimt",
+   "name": "Bodø/Glimt",
+   "country": "Norwegen",
+   "strength": 72,
+   "founded": 1916,
+   "intl": true
+  },
+  {
+   "id": "NAP1926",
+   "official": "SSC Napoli",
+   "name": "SSC Neapel",
+   "country": "Italien",
+   "strength": 84,
+   "founded": 1926,
+   "intl": true
+  },
+  {
+   "id": "VIL1923",
+   "official": "Villarreal CF",
+   "name": "FC Villarreal",
+   "country": "Spanien",
+   "strength": 79,
+   "founded": 1923,
+   "intl": true
+  },
+  {
+   "id": "FEN1907",
+   "official": "Fenerbahçe SK",
+   "name": "Fenerbahçe",
+   "country": "Türkei",
+   "strength": 77,
+   "founded": 1907,
+   "intl": true
+  },
+  {
+   "id": "SHA1936",
+   "official": "FK Schachtar Donezk",
+   "name": "Schachtar Donezk",
+   "country": "Ukraine",
+   "strength": 72,
+   "founded": 1936,
+   "intl": true
+  },
+  {
+   "id": "GAL1905",
+   "official": "Galatasaray SK",
+   "name": "Galatasaray",
+   "country": "Türkei",
+   "strength": 78,
+   "founded": 1905,
+   "intl": true
+  },
+  {
+   "id": "SLA1892",
+   "official": "SK Slavia Prag",
+   "name": "Slavia Prag",
+   "country": "Tschechien",
+   "strength": 70,
+   "founded": 1892,
+   "intl": true
+  },
+  {
+   "id": "SLO1919",
+   "official": "ŠK Slovan Bratislava",
+   "name": "Slovan Bratislava",
+   "country": "Slowakei",
+   "strength": 62,
+   "founded": 1919,
+   "intl": true
+  },
+  {
+   "id": "AEK1924",
+   "official": "AEK Athen FC",
+   "name": "AEK Athen",
+   "country": "Griechenland",
+   "strength": 68,
+   "founded": 1924,
+   "intl": true
+  },
+  {
+   "id": "LAS1908",
+   "official": "LASK",
+   "name": "LASK",
+   "country": "Österreich",
+   "strength": 64,
+   "founded": 1908,
+   "intl": true
+  },
+  {
+   "id": "COM1907",
+   "official": "Como 1907",
+   "name": "Como",
+   "country": "Italien",
+   "strength": 76,
+   "founded": 1907,
+   "intl": true
+  },
+  {
+   "id": "LEN1906",
+   "official": "RC Lens",
+   "name": "RC Lens",
+   "country": "Frankreich",
+   "strength": 76,
+   "founded": 1906,
+   "intl": true
+  },
+  {
+   "id": "VIK1899",
+   "official": "Viking FK",
+   "name": "Viking Stavanger",
+   "country": "Norwegen",
+   "strength": 60,
+   "founded": 1899,
+   "intl": true
+  },
+  {
+   "id": "SAB2017",
+   "official": "Sabah FK",
+   "name": "Sabah Baku",
+   "country": "Aserbaidschan",
+   "strength": 58,
+   "founded": 2017,
+   "intl": true
+  },
+  {
+   "id": "BEN1904",
+   "official": "SL Benfica",
+   "name": "Benfica Lissabon",
+   "country": "Portugal",
+   "strength": 80,
+   "founded": 1904,
+   "intl": true
+  },
+  {
+   "id": "JUV1897",
+   "official": "Juventus FC",
+   "name": "Juventus Turin",
+   "country": "Italien",
+   "strength": 83,
+   "founded": 1897,
+   "intl": true
+  },
+  {
+   "id": "ACM1899",
+   "official": "AC Milan",
+   "name": "AC Mailand",
+   "country": "Italien",
+   "strength": 83,
+   "founded": 1899,
+   "intl": true
+  },
+  {
+   "id": "LYO1950",
+   "official": "Olympique Lyonnais",
+   "name": "Olympique Lyon",
+   "country": "Frankreich",
+   "strength": 77,
+   "founded": 1950,
+   "intl": true
+  },
+  {
+   "id": "AZA1967",
+   "official": "AZ Alkmaar",
+   "name": "AZ Alkmaar",
+   "country": "Niederlande",
+   "strength": 73,
+   "founded": 1967,
+   "intl": true
+  },
+  {
+   "id": "OLY1925",
+   "official": "Olympiacos FC",
+   "name": "Olympiakos Piräus",
+   "country": "Griechenland",
+   "strength": 72,
+   "founded": 1925,
+   "intl": true
+  },
+  {
+   "id": "RSO1909",
+   "official": "Real Sociedad de Fútbol",
+   "name": "Real Sociedad",
+   "country": "Spanien",
+   "strength": 77,
+   "founded": 1909,
+   "intl": true
+  },
+  {
+   "id": "OMA1899",
+   "official": "Olympique de Marseille",
+   "name": "Olympique Marseille",
+   "country": "Frankreich",
+   "strength": 79,
+   "founded": 1899,
+   "intl": true
+  },
+  {
+   "id": "FTC1899",
+   "official": "Ferencvárosi TC",
+   "name": "Ferencváros",
+   "country": "Ungarn",
+   "strength": 65,
+   "founded": 1899,
+   "intl": true
+  },
+  {
+   "id": "PLZ1911",
+   "official": "FC Viktoria Plzeň",
+   "name": "Viktoria Pilsen",
+   "country": "Tschechien",
+   "strength": 65,
+   "founded": 1911,
+   "intl": true
+  },
+  {
+   "id": "USG1897",
+   "official": "Royale Union Saint-Gilloise",
+   "name": "Union Saint-Gilloise",
+   "country": "Belgien",
+   "strength": 70,
+   "founded": 1897,
+   "intl": true
+  },
+  {
+   "id": "DZG1945",
+   "official": "GNK Dinamo Zagreb",
+   "name": "Dinamo Zagreb",
+   "country": "Kroatien",
+   "strength": 67,
+   "founded": 1945,
+   "intl": true
+  },
+  {
+   "id": "SAL1933",
+   "official": "FC Red Bull Salzburg",
+   "name": "RB Salzburg",
+   "country": "Österreich",
+   "strength": 70,
+   "founded": 1933,
+   "intl": true
+  },
+  {
+   "id": "CEL1887",
+   "official": "Celtic FC",
+   "name": "Celtic Glasgow",
+   "country": "Schottland",
+   "strength": 70,
+   "founded": 1887,
+   "intl": true
+  },
+  {
+   "id": "SPA1893",
+   "official": "AC Sparta Prag",
+   "name": "Sparta Prag",
+   "country": "Tschechien",
+   "strength": 66,
+   "founded": 1893,
+   "intl": true
+  },
+  {
+   "id": "REN1901",
+   "official": "Stade Rennais FC",
+   "name": "Stade Rennes",
+   "country": "Frankreich",
+   "strength": 74,
+   "founded": 1901,
+   "intl": true
+  },
+  {
+   "id": "AND1908",
+   "official": "RSC Anderlecht",
+   "name": "RSC Anderlecht",
+   "country": "Belgien",
+   "strength": 68,
+   "founded": 1908,
+   "intl": true
+  },
+  {
+   "id": "STU1909",
+   "official": "SK Sturm Graz",
+   "name": "Sturm Graz",
+   "country": "Österreich",
+   "strength": 64,
+   "founded": 1909,
+   "intl": true
+  },
+  {
+   "id": "LEC1922",
+   "official": "Lech Posen",
+   "name": "Lech Posen",
+   "country": "Polen",
+   "strength": 60,
+   "founded": 1922,
+   "intl": true
+  },
+  {
+   "id": "CRY1905",
+   "official": "Crystal Palace FC",
+   "name": "Crystal Palace",
+   "country": "England",
+   "strength": 79,
+   "founded": 1905,
+   "intl": true
+  },
+  {
+   "id": "BOU1899",
+   "official": "AFC Bournemouth",
+   "name": "Bournemouth",
+   "country": "England",
+   "strength": 78,
+   "founded": 1899,
+   "intl": true
+  },
+  {
+   "id": "SUN1879",
+   "official": "Sunderland AFC",
+   "name": "Sunderland",
+   "country": "England",
+   "strength": 76,
+   "founded": 1879,
+   "intl": true
+  },
+  {
+   "id": "CEJ1919",
+   "official": "NK Celje",
+   "name": "NK Celje",
+   "country": "Slowenien",
+   "strength": 58,
+   "founded": 1919,
+   "intl": true
+  },
+  {
+   "id": "JAG1920",
+   "official": "Jagiellonia Białystok",
+   "name": "Jagiellonia Białystok",
+   "country": "Polen",
+   "strength": 58,
+   "founded": 1920,
+   "intl": true
+  },
+  {
+   "id": "OMO1948",
+   "official": "AC Omonia Nikosia",
+   "name": "Omonia Nikosia",
+   "country": "Zypern",
+   "strength": 57,
+   "founded": 1948,
+   "intl": true
+  },
+  {
+   "id": "CEV1923",
+   "official": "RC Celta de Vigo",
+   "name": "Celta Vigo",
+   "country": "Spanien",
+   "strength": 75,
+   "founded": 1923,
+   "intl": true
+  },
+  {
+   "id": "BJK1903",
+   "official": "Beşiktaş JK",
+   "name": "Beşiktaş",
+   "country": "Türkei",
+   "strength": 74,
+   "founded": 1903,
+   "intl": true
+  },
+  {
+   "id": "TOR1917",
+   "official": "SCU Torreense",
+   "name": "Torreense",
+   "country": "Portugal",
+   "strength": 55,
+   "founded": 1917,
+   "intl": true
+  },
+  {
+   "id": "HBS1949",
+   "official": "Hapoel Be'er Sheva FC",
+   "name": "Hapoel Be'er Sheva",
+   "country": "Israel",
+   "strength": 60,
+   "founded": 1949,
+   "intl": true
+  },
+  {
+   "id": "NEC1900",
+   "official": "N.E.C. Nijmegen",
+   "name": "NEC Nijmegen",
+   "country": "Niederlande",
+   "strength": 68,
+   "founded": 1900,
+   "intl": true
+  },
+  {
+   "id": "OFI1925",
+   "official": "OFI Kreta",
+   "name": "OFI Kreta",
+   "country": "Griechenland",
+   "strength": 56,
+   "founded": 1925,
+   "intl": true
+  },
+  {
+   "id": "LSK1917",
+   "official": "Lillestrøm SK",
+   "name": "Lillestrøm",
+   "country": "Norwegen",
+   "strength": 55,
+   "founded": 1917,
+   "intl": true
+  },
+  {
+   "id": "LEW1914",
+   "official": "PFC Lewski Sofia",
+   "name": "Lewski Sofia",
+   "country": "Bulgarien",
+   "strength": 57,
+   "founded": 1914,
+   "intl": true
+  },
+  {
+   "id": "ARA2017",
+   "official": "FC Ararat-Armenia",
+   "name": "Ararat-Armenia",
+   "country": "Armenien",
+   "strength": 50,
+   "founded": 2017,
+   "intl": true
+  },
+  {
+   "id": "ATA1907",
+   "official": "Atalanta BC",
+   "name": "Atalanta Bergamo",
+   "country": "Italien",
+   "strength": 80,
+   "founded": 1907,
+   "intl": true
+  },
+  {
+   "id": "BRA1921",
+   "official": "SC Braga",
+   "name": "Sporting Braga",
+   "country": "Portugal",
+   "strength": 72,
+   "founded": 1921,
+   "intl": true
+  },
+  {
+   "id": "AJA1900",
+   "official": "AFC Ajax",
+   "name": "Ajax Amsterdam",
+   "country": "Niederlande",
+   "strength": 74,
+   "founded": 1900,
+   "intl": true
+  },
+  {
+   "id": "MON1924",
+   "official": "AS Monaco FC",
+   "name": "AS Monaco",
+   "country": "Frankreich",
+   "strength": 76,
+   "founded": 1924,
+   "intl": true
+  },
+  {
+   "id": "KOP1992",
+   "official": "FC København",
+   "name": "FC Kopenhagen",
+   "country": "Dänemark",
+   "strength": 66,
+   "founded": 1992,
+   "intl": true
+  },
+  {
+   "id": "MID1999",
+   "official": "FC Midtjylland",
+   "name": "FC Midtjylland",
+   "country": "Dänemark",
+   "strength": 66,
+   "founded": 1999,
+   "intl": true
+  },
+  {
+   "id": "CZV1945",
+   "official": "FK Crvena zvezda",
+   "name": "Roter Stern Belgrad",
+   "country": "Serbien",
+   "strength": 66,
+   "founded": 1945,
+   "intl": true
+  },
+  {
+   "id": "GEN1900",
+   "official": "KAA Gent",
+   "name": "KAA Gent",
+   "country": "Belgien",
+   "strength": 66,
+   "founded": 1900,
+   "intl": true
+  },
+  {
+   "id": "PAO1908",
+   "official": "Panathinaikos FC",
+   "name": "Panathinaikos",
+   "country": "Griechenland",
+   "strength": 66,
+   "founded": 1908,
+   "intl": true
+  },
+  {
+   "id": "PAF2014",
+   "official": "Pafos FC",
+   "name": "Pafos FC",
+   "country": "Zypern",
+   "strength": 58,
+   "founded": 2014,
+   "intl": true
+  },
+  {
+   "id": "BHA1901",
+   "official": "Brighton & Hove Albion FC",
+   "name": "Brighton",
+   "country": "England",
+   "strength": 79,
+   "founded": 1901,
+   "intl": true
+  },
+  {
+   "id": "LUG1908",
+   "official": "FC Lugano",
+   "name": "FC Lugano",
+   "country": "Schweiz",
+   "strength": 60,
+   "founded": 1908,
+   "intl": true
+  },
+  {
+   "id": "GET1983",
+   "official": "Getafe CF",
+   "name": "FC Getafe",
+   "country": "Spanien",
+   "strength": 72,
+   "founded": 1983,
+   "intl": true
+  },
+  {
+   "id": "KUP1923",
+   "official": "Kuopion Palloseura",
+   "name": "KuPS Kuopio",
+   "country": "Finnland",
+   "strength": 50,
+   "founded": 1923,
+   "intl": true
+  },
+  {
+   "id": "TWE1965",
+   "official": "FC Twente",
+   "name": "Twente Enschede",
+   "country": "Niederlande",
+   "strength": 68,
+   "founded": 1965,
+   "intl": true
+  },
+  {
+   "id": "LRI1976",
+   "official": "Lincoln Red Imps FC",
+   "name": "Lincoln Red Imps",
+   "country": "Gibraltar",
+   "strength": 38,
+   "founded": 1976,
+   "intl": true
+  },
+  {
+   "id": "BOR1926",
+   "official": "FK Borac Banja Luka",
+   "name": "Borac Banja Luka",
+   "country": "Bosnien und Herzegowina",
+   "strength": 48,
+   "founded": 1926,
+   "intl": true
+  },
+  {
+   "id": "STV1924",
+   "official": "K. Sint-Truidense VV",
+   "name": "VV St. Truiden",
+   "country": "Belgien",
+   "strength": 62,
+   "founded": 1924,
+   "intl": true
+  },
+  {
+   "id": "BRN1908",
+   "official": "SK Brann",
+   "name": "Brann Bergen",
+   "country": "Norwegen",
+   "strength": 58,
+   "founded": 1908,
+   "intl": true
+  },
+  {
+   "id": "HMF1874",
+   "official": "Heart of Midlothian FC",
+   "name": "Hearts",
+   "country": "Schottland",
+   "strength": 60,
+   "founded": 1874,
+   "intl": true
+  },
+  {
+   "id": "KAI1954",
+   "official": "FC Kairat Almaty",
+   "name": "Kairat Almaty",
+   "country": "Kasachstan",
+   "strength": 52,
+   "founded": 1954,
+   "intl": true
+  },
+  {
+   "id": "TRA1967",
+   "official": "Trabzonspor",
+   "name": "Trabzonspor",
+   "country": "Türkei",
+   "strength": 70,
+   "founded": 1967,
+   "intl": true
+  },
+  {
+   "id": "UCV1948",
+   "official": "CS Universitatea Craiova",
+   "name": "Universitatea Craiova",
+   "country": "Rumänien",
+   "strength": 55,
+   "founded": 1948,
+   "intl": true
+  },
+  {
+   "id": "RFC2014",
+   "official": "Riga FC",
+   "name": "Riga FC",
+   "country": "Lettland",
+   "strength": 48,
+   "founded": 2014,
+   "intl": true
+  },
+  {
+   "id": "HAJ1911",
+   "official": "HNK Hajduk Split",
+   "name": "Hajduk Split",
+   "country": "Kroatien",
+   "strength": 60,
+   "founded": 1911,
+   "intl": true
+  },
+  {
+   "id": "JAB1945",
+   "official": "FK Jablonec",
+   "name": "FK Jablonec",
+   "country": "Tschechien",
+   "strength": 56,
+   "founded": 1945,
+   "intl": true
+  },
+  {
+   "id": "NOR1991",
+   "official": "FC Nordsjælland",
+   "name": "FC Nordsjælland",
+   "country": "Dänemark",
+   "strength": 60,
+   "founded": 1991,
+   "intl": true
+  },
+  {
+   "id": "AGF1880",
+   "official": "Aarhus GF",
+   "name": "AGF Aarhus",
+   "country": "Dänemark",
+   "strength": 60,
+   "founded": 1880,
+   "intl": true
+  },
+  {
+   "id": "IES1991",
+   "official": "Inter Club d'Escaldes",
+   "name": "Inter Escaldes",
+   "country": "Andorra",
+   "strength": 30,
+   "founded": 1991,
+   "intl": true
+  },
+  {
+   "id": "THU1898",
+   "official": "FC Thun",
+   "name": "FC Thun",
+   "country": "Schweiz",
+   "strength": 54,
+   "founded": 1898,
+   "intl": true
+  },
+  {
+   "id": "CSK1948",
+   "official": "PFC ZSKA Sofia",
+   "name": "ZSKA Sofia",
+   "country": "Bulgarien",
+   "strength": 56,
+   "founded": 1948,
+   "intl": true
+  },
+  {
+   "id": "KZA2004",
+   "official": "FK Kauno Žalgiris",
+   "name": "Kauno Žalgiris",
+   "country": "Litauen",
+   "strength": 42,
+   "founded": 2004,
+   "intl": true
+  },
+  {
+   "id": "MJA1939",
+   "official": "Mjällby AIF",
+   "name": "Mjällby AIF",
+   "country": "Schweden",
+   "strength": 54,
+   "founded": 1939,
+   "intl": true
+  },
+  {
+   "id": "IBE1999",
+   "official": "FC Iberia 1999 Tiflis",
+   "name": "Iberia 1999 Tiflis",
+   "country": "Georgien",
+   "strength": 45,
+   "founded": 1999,
+   "intl": true
+  },
+  {
+   "id": "EGN1964",
+   "official": "KF Egnatia",
+   "name": "Egnatia Rrogozhinë",
+   "country": "Albanien",
+   "strength": 40,
+   "founded": 1964,
+   "intl": true
+  }
+ ],
+ "euro": {
+  "comps": [
+   {
+    "id": "CL",
+    "name": "Champions League",
+    "rank": 1,
+    "teams": 36,
+    "games": 8,
+    "direct": 8,
+    "poFrom": 9,
+    "poTo": 24,
+    "neutral": true
+   },
+   {
+    "id": "EL",
+    "name": "Europa League",
+    "rank": 2,
+    "teams": 36,
+    "games": 8,
+    "direct": 8,
+    "poFrom": 9,
+    "poTo": 24,
+    "neutral": true
+   },
+   {
+    "id": "ECL",
+    "name": "Conference League",
+    "rank": 3,
+    "teams": 36,
+    "games": 6,
+    "direct": 8,
+    "poFrom": 9,
+    "poTo": 24,
+    "neutral": true
+   }
+  ],
+  "slots": [
+   {
+    "comp": "CL",
+    "who": "bl",
+    "place": 1,
+    "entry": "Ligaphase"
+   },
+   {
+    "comp": "CL",
+    "who": "bl",
+    "place": 2,
+    "entry": "Ligaphase"
+   },
+   {
+    "comp": "CL",
+    "who": "bl",
+    "place": 3,
+    "entry": "Ligaphase"
+   },
+   {
+    "comp": "CL",
+    "who": "bl",
+    "place": 4,
+    "entry": "Ligaphase"
+   },
+   {
+    "comp": "EL",
+    "who": "bl",
+    "place": 5,
+    "entry": "Ligaphase"
+   },
+   {
+    "comp": "EL",
+    "who": "cup",
+    "place": null,
+    "entry": "Ligaphase"
+   },
+   {
+    "comp": "ECL",
+    "who": "bl",
+    "place": 6,
+    "entry": "Play-offs"
+   }
+  ],
+  "part": {
+   "2026/27": {
+    "CL": [
+     [
+      "PSG1970",
+      1
+     ],
+     [
+      "FCB1900",
+      1
+     ],
+     [
+      "RMA1902",
+      1
+     ],
+     [
+      "LIV1892",
+      1
+     ],
+     [
+      "INT1908",
+      1
+     ],
+     [
+      "MCI1880",
+      1
+     ],
+     [
+      "ARS1886",
+      1
+     ],
+     [
+      "BAR1899",
+      1
+     ],
+     [
+      "ATM1903",
+      1
+     ],
+     [
+      "BVB1909",
+      2
+     ],
+     [
+      "ROM1927",
+      2
+     ],
+     [
+      "SPO1906",
+      2
+     ],
+     [
+      "AVL1874",
+      2
+     ],
+     [
+      "POR1893",
+      2
+     ],
+     [
+      "MUN1878",
+      2
+     ],
+     [
+      "BRU1891",
+      2
+     ],
+     [
+      "BET1907",
+      2
+     ],
+     [
+      "PSV1913",
+      2
+     ],
+     [
+      "FEY1908",
+      3
+     ],
+     [
+      "LIL1944",
+      3
+     ],
+     [
+      "BOD1916",
+      3
+     ],
+     [
+      "NAP1926",
+      3
+     ],
+     [
+      "RBL2009",
+      3
+     ],
+     [
+      "VIL1923",
+      3
+     ],
+     [
+      "FEN1907",
+      3
+     ],
+     [
+      "SHA1936",
+      3
+     ],
+     [
+      "GAL1905",
+      3
+     ],
+     [
+      "SLA1892",
+      4
+     ],
+     [
+      "SLO1919",
+      4
+     ],
+     [
+      "VFB1893",
+      4
+     ],
+     [
+      "AEK1924",
+      4
+     ],
+     [
+      "LAS1908",
+      4
+     ],
+     [
+      "COM1907",
+      4
+     ],
+     [
+      "LEN1906",
+      4
+     ],
+     [
+      "VIK1899",
+      4
+     ],
+     [
+      "SAB2017",
+      4
+     ]
+    ],
+    "EL": [
+     [
+      "LEV1904",
+      1
+     ],
+     [
+      "BEN1904",
+      1
+     ],
+     [
+      "JUV1897",
+      1
+     ],
+     [
+      "ACM1899",
+      1
+     ],
+     [
+      "LYO1950",
+      1
+     ],
+     [
+      "AZA1967",
+      1
+     ],
+     [
+      "OLY1925",
+      1
+     ],
+     [
+      "RSO1909",
+      1
+     ],
+     [
+      "OMA1899",
+      1
+     ],
+     [
+      "FTC1899",
+      2
+     ],
+     [
+      "PLZ1911",
+      2
+     ],
+     [
+      "USG1897",
+      2
+     ],
+     [
+      "DZG1945",
+      2
+     ],
+     [
+      "SAL1933",
+      2
+     ],
+     [
+      "CEL1887",
+      2
+     ],
+     [
+      "SPA1893",
+      2
+     ],
+     [
+      "REN1901",
+      2
+     ],
+     [
+      "AND1908",
+      2
+     ],
+     [
+      "STU1909",
+      3
+     ],
+     [
+      "LEC1922",
+      3
+     ],
+     [
+      "CRY1905",
+      3
+     ],
+     [
+      "BOU1899",
+      3
+     ],
+     [
+      "SUN1879",
+      3
+     ],
+     [
+      "CEJ1919",
+      3
+     ],
+     [
+      "JAG1920",
+      3
+     ],
+     [
+      "OMO1948",
+      3
+     ],
+     [
+      "CEV1923",
+      3
+     ],
+     [
+      "TSG1899",
+      4
+     ],
+     [
+      "BJK1903",
+      4
+     ],
+     [
+      "TOR1917",
+      4
+     ],
+     [
+      "HBS1949",
+      4
+     ],
+     [
+      "NEC1900",
+      4
+     ],
+     [
+      "OFI1925",
+      4
+     ],
+     [
+      "LSK1917",
+      4
+     ],
+     [
+      "LEW1914",
+      4
+     ],
+     [
+      "ARA2017",
+      4
+     ]
+    ],
+    "ECL": [
+     [
+      "ATA1907",
+      1
+     ],
+     [
+      "BRA1921",
+      1
+     ],
+     [
+      "AJA1900",
+      1
+     ],
+     [
+      "SCF1904",
+      1
+     ],
+     [
+      "MON1924",
+      1
+     ],
+     [
+      "KOP1992",
+      1
+     ],
+     [
+      "MID1999",
+      2
+     ],
+     [
+      "CZV1945",
+      2
+     ],
+     [
+      "GEN1900",
+      2
+     ],
+     [
+      "PAO1908",
+      2
+     ],
+     [
+      "PAF2014",
+      2
+     ],
+     [
+      "BHA1901",
+      2
+     ],
+     [
+      "LUG1908",
+      3
+     ],
+     [
+      "GET1983",
+      3
+     ],
+     [
+      "KUP1923",
+      3
+     ],
+     [
+      "TWE1965",
+      3
+     ],
+     [
+      "LRI1976",
+      3
+     ],
+     [
+      "BOR1926",
+      3
+     ],
+     [
+      "STV1924",
+      4
+     ],
+     [
+      "BRN1908",
+      4
+     ],
+     [
+      "HMF1874",
+      4
+     ],
+     [
+      "KAI1954",
+      4
+     ],
+     [
+      "TRA1967",
+      4
+     ],
+     [
+      "UCV1948",
+      4
+     ],
+     [
+      "RFC2014",
+      5
+     ],
+     [
+      "HAJ1911",
+      5
+     ],
+     [
+      "JAB1945",
+      5
+     ],
+     [
+      "NOR1991",
+      5
+     ],
+     [
+      "AGF1880",
+      5
+     ],
+     [
+      "IES1991",
+      5
+     ],
+     [
+      "THU1898",
+      6
+     ],
+     [
+      "CSK1948",
+      6
+     ],
+     [
+      "KZA2004",
+      6
+     ],
+     [
+      "MJA1939",
+      6
+     ],
+     [
+      "IBE1999",
+      6
+     ],
+     [
+      "EGN1964",
+      6
+     ]
+    ]
+   }
   }
  }
 }

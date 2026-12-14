@@ -6,6 +6,7 @@
 #   „Wettbewerbe“ (Überschrift in Zeile 1) -> Wettbewerbe
 #   „Regionen“                             -> Landesverband -> Liga (für Abstieg in regionale Ligen)
 #   „Saison JJJJ-JJ“                       -> Wer spielt in welcher Liga
+#   Europapokal: „Internationale Vereine“, „Wettbewerbe“ (mit Spalte „Teams Ligaphase“), „Startplätze Deutschland“, „Teilnehmer JJJJ-JJ“
 import sys, json, re, datetime, collections, os, glob, warnings
 warnings.filterwarnings('ignore')
 import openpyxl
@@ -33,6 +34,7 @@ errors, notes = [], []
 clubs, events, comps, regions, seasons = [], [], {}, collections.defaultdict(list), collections.defaultdict(dict)
 rounds, downs, overrides = {}, {}, {}
 real_raw = []   # echte Ergebnisse: (Dateiname, Blatt, Zeilen)
+intl, ecomps, eslots, epart_raw = [], {}, [], {}   # Europapokal
 seen_in_season = collections.defaultdict(dict)
 CLUB = {'ID': 'id', 'Name im Spiel': 'name', 'Kurzname': 'short', 'Ort': 'city', 'Landesverband': 'lv',
         'Gegründet (Jahr)': 'founded', 'Status': 'status', 'Offizieller Name': 'official', 'Gründungsdatum': 'fdate',
@@ -66,6 +68,24 @@ for f in files:
                 e = {k: r.get(h, '') for h, k in EV.items() if r.get(h, '')}
                 if 'year' in e: e['year'] = num(e['year']) or e['year']
                 events.append(e)
+        elif sh == 'Internationale Vereine':
+            for r in table(ws, 1):
+                c = {'id': r.get('ID', ''), 'official': r.get('Name', ''), 'name': r.get('Name im Spiel', '') or r.get('Name', ''), 'country': r.get('Land', ''),
+                     'strength': num(r.get('Stärke')), 'founded': num(r.get('Gründungsjahr')), 'note': r.get('Bemerkung', ''), 'intl': True, '_file': fn}
+                intl.append({k: v for k, v in c.items() if v not in ('', None)})
+        elif sh == 'Wettbewerbe' and 'Teams Ligaphase' in [S(x) for x in next(ws.iter_rows(max_row=1, values_only=True))]:
+            for r in table(ws, 1):
+                if not re.fullmatch(r'[A-Za-z0-9]{1,8}', r.get('ID', '')): continue
+                ecomps[r['ID']] = {'id': r['ID'], 'name': r.get('Name', r['ID']), 'rank': num(r.get('Rang')) or len(ecomps) + 1, 'teams': num(r.get('Teams Ligaphase')) or 36,
+                                   'games': num(r.get('Spiele je Team')) or 8, 'direct': num(r.get('Direkt ins Achtelfinale bis Platz')) or 8,
+                                   'poFrom': num(r.get('Play-offs Platz von')) or 9, 'poTo': num(r.get('Play-offs Platz bis')) or 24, 'neutral': r.get('Finale auf neutralem Platz', 'ja') != 'nein'}
+        elif sh == 'Startplätze Deutschland':
+            for r in table(ws, 1):
+                if r.get('Wettbewerb') and r.get('Wer'):
+                    eslots.append({'comp': r['Wettbewerb'], 'who': 'cup' if 'Pokal' in r['Wer'] else 'bl', 'place': num(r.get('Bundesliga-Platz')), 'entry': r.get('Einstieg', 'Ligaphase')})
+        elif re.fullmatch(r'Teilnehmer (\d{4})-(\d{2})', sh):
+            m = re.fullmatch(r'Teilnehmer (\d{4})-(\d{2})', sh)
+            epart_raw[f'{m.group(1)}/{m.group(2)}'] = [(r.get('Wettbewerb'), r.get('Verein'), num(r.get('Topf'))) for r in table(ws, 1) if r.get('Verein')]
         elif sh == 'Wettbewerbe':
             for r in table(ws, 1):
                 if not re.fullmatch(r'[A-Za-z0-9]+', r.get('ID', '')): continue
@@ -196,11 +216,40 @@ for key, sh, rows in real_raw:
     if bad: notes.insert(0, f"Stand {key} {sh}: Datum außerhalb der Saison ignoriert – " + '; '.join(f"{m}. Spieltag ({', '.join(sorted(d))})" for m, d in sorted(bad.items())))
     if half: notes.insert(0, f"Stand {key} {sh}: {len(half)} halb ausgefüllte Zeilen (Spieltag {', '.join(str(x) for x in sorted(set(half)))}) übergangen")
     if out: real[key][lg] = out
+# ---------- Europapokal ----------
+euro = None
+if intl or ecomps:
+    iid = [c['id'] for c in intl]
+    for i, n in collections.Counter(iid).items():
+        if n > 1: errors.append(f'Internationale Vereine: ID {i} doppelt')
+    for c in intl:
+        if c['id'] in idset: errors.append(f"Internationale Vereine: ID {c['id']} gibt es schon als deutschen Verein")
+        if not re.fullmatch(r'[A-Za-z0-9]{1,12}', c['id']): errors.append(f"Internationale Vereine: ID-Format {c['id']}")
+        if not c.get('country') or not c.get('strength'): errors.append(f"Internationale Vereine: {c['id']} ohne Land oder Stärke")
+        c.pop('_file', None)
+    for x in eslots:
+        if x['comp'] not in ecomps: errors.append(f"Startplätze: Wettbewerb {x['comp']} unbekannt")
+    nm = {c['official']: c['id'] for c in intl if c.get('official')}; nm.update({c['name']: c['id'] for c in intl})
+    de = {c['name']: c['id'] for c in clubs}
+    part = {}
+    for key, rows in epart_raw.items():
+        P, seen = collections.defaultdict(list), set()
+        for cmp, name, pot in rows:
+            cid = nm.get(name) or de.get(name)
+            if cmp not in ecomps: errors.append(f'Teilnehmer {key}: Wettbewerb {cmp} unbekannt'); continue
+            if not cid: errors.append(f'Teilnehmer {key}: Verein „{name}“ unbekannt'); continue
+            if cid in seen: errors.append(f'Teilnehmer {key}: „{name}“ mehrfach'); continue
+            seen.add(cid); P[cmp].append([cid, pot])
+        for cmp, C in ecomps.items():
+            if len(P[cmp]) != C['teams']: errors.append(f"Teilnehmer {key}: {cmp} hat {len(P[cmp])} statt {C['teams']} Vereine")
+        part[key] = dict(P)
+    euro = {'comps': sorted(ecomps.values(), key=lambda c: c['rank']), 'slots': eslots, 'part': part}
 db = {'meta': {'built': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'files': [os.path.basename(f) for f in files]},
-      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons), 'real': dict(real)}
+      'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons), 'real': dict(real), 'intl': intl, 'euro': euro}
 print(f"Dateien: {', '.join(db['meta']['files'])}")
 for key, lgs in real.items(): print(f"Echter Stand {key}: " + ', '.join(f"{lg} {sum(1 for x in r if x[4] is not None)} Spiele bis Spieltag {max([x[0] for x in r if x[4] is not None] or [0])}" + (f" + {sum(1 for x in r if x[4] is None)} Ansetzungen bis Spieltag {max(x[0] for x in r)}" if any(x[4] is None for x in r) else '') for lg, r in lgs.items()))
 print(f"Vereine {len(clubs)} ({sum(1 for c in clubs if c.get('reserveOf'))} Reserven) · Ereignisse {len(events)} · Wettbewerbe {len(comps)} · Regionen {len(regions)} · Aufstiegsrunden {len(rounds)} · Zuordnungen {len(overrides)} · Saisons {', '.join(f'{k} ({sum(len(v) for v in s.values())})' for k, s in seasons.items())}")
+if euro: print(f"Europapokal: {len(intl)} internationale Vereine · " + ', '.join(f"{c['id']} ({c['teams']} Teams)" for c in euro['comps']) + f" · Startplätze {len(eslots)} · Teilnehmer {', '.join(euro['part'])}")
 if notes: print('Hinweis:', '; '.join(notes[:3]) + (f' (+{len(notes) - 3} weitere)' if len(notes) > 3 else ''))
 for e in errors: print('FEHLER:', e)
 if errors: sys.exit(1)
