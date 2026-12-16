@@ -285,7 +285,12 @@ for key, rows in cup_raw:
         gh, ga, ph, pa = num(r[4]), num(r[5]), num(r[7]) if len(r) > 7 else None, num(r[8]) if len(r) > 8 else None
         if gh is not None and gh == ga and (ph is None or pa is None or ph == pa): errors.append(f'Stand {key} DFB-Pokal Zeile {i}: Unentschieden ohne entschiedenes Elfmeterschießen'); continue
         real_cup[key].append([rd, S(r[1]), h, a, gh, ga, 1 if S(r[6]) == 'ja' else 0, ph, pa])
-    if gid: notes.insert(0, f"Stand {key} DFB-Pokal: {len(gid)} Amateurvereine ohne Datenbank-Eintrag als Pokal-Gäste übernommen ({', '.join(list(gid)[:4])}{' …' if len(gid) > 4 else ''})")
+    if gid:
+        import difflib
+        def tip(n):
+            m = difflib.get_close_matches(n, list(allnm), n=1, cutoff=0.6) or [x for x in allnm if x and (n.lower() in x.lower() or x.lower().endswith(n.lower().split()[-1]))][:1]
+            return f"{n} (meintest du „{m[0]}“?)" if m else n
+        notes.insert(0, f"Stand {key} DFB-Pokal: {len(gid)} Vereine ohne Datenbank-Eintrag als Pokal-Gäste übernommen: {', '.join(tip(n) for n in gid)}")
 db = {'meta': {'built': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'files': [os.path.basename(f) for f in files]},
       'clubs': clubs, 'events': events, 'comps': list(comps.values()), 'regions': dict(regions), 'overrides': overrides, 'rounds': list(rounds.values()), 'seasons': dict(seasons), 'real': dict(real), 'intl': intl, 'euro': euro, 'guests': guests, 'realCup': dict(real_cup), 'realEuro': dict(real_euro)}
 print(f"Dateien: {', '.join(db['meta']['files'])}")
